@@ -1,4 +1,17 @@
-const ragOriginal = (file, width, height, alt, caption, first = false) => `<figure style="margin:1.45rem 0"><img src="./${file}.png" width="${width}" height="${height}"${first ? '' : ' loading="lazy"'} decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="${alt}"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">${caption} <a href="./${file}.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：${alt}</span></a></figcaption></figure>`;
+// Display caps in rem, selected per diagram to match the size of nearby prose.
+const ragFigureWidths = {
+  'rag-original-workflow': 48,
+  'rag-original-chunking': 43,
+  'rag-original-embedding': 41,
+  'rag-original-vector-store': 44,
+  'rag-original-cosine': 38,
+  'rag-original-retrieval-stages': 45,
+  'rag-original-hybrid-retrieval': 43,
+  'rag-original-encoder-comparison': 47,
+  'rag-original-prompt': 45,
+};
+
+const ragOriginal = (file, width, height, alt, caption, first = false) => `<figure style="width:100%;max-width:${ragFigureWidths[file] ?? 44}rem;margin:1.45rem auto"><img src="./${file}.png" width="${width}" height="${height}"${first ? '' : ' loading="lazy"'} decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="${alt}"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">${caption} <a href="./${file}.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：${alt}</span></a></figcaption></figure>`;
 
 export const posts = [
 {
