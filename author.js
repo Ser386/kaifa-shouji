@@ -5,13 +5,177 @@ const blog='https://ser386.github.io/kaifa-shouji/';
 let data,current,dirty=false,bodyTouched=false,busy=false,selection;
 const tell=(message='',error=false)=>{status.textContent=message;status.classList.toggle('error',error);};
 const isPreview=()=>!preview.hidden;
-const setPending=value=>{busy=value;q('#publish').disabled=value;q('#new').disabled=value;q('#draft').disabled=value;};
+const updateButtons=()=>{const pending=busy||readingImages;q('#publish').disabled=pending;q('#new').disabled=pending;q('#draft').disabled=pending;q('#upload-image').disabled=pending;};
+const setPending=value=>{busy=value;updateButtons();};
 const key=p=>baseline+(p?.revision?p.slug:'new');
 const localDate=()=>{const now=new Date();return new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);};
 const blank=()=>({title:'',slug:'',column:data.columns[0].id,date:localDate(),minutes:5,topic:'',summary:'',body:''});
 const val=()=>Object.fromEntries(['title','slug','column','date','minutes','topic','summary'].map(k=>[k,fields[k].value]));
-const input=()=>({...val(),revision:current.revision,body:bodyTouched?editor.innerHTML:current.body});
+const input=()=>({...val(),revision:current.revision,body:bodyTouched?bodyHTML():current.body});
 const titleFor=p=>data.columns.find(c=>c.id===p.column)?.name||p.column;
+const imageTypes=new Set(['image/png','image/jpeg','image/webp']);
+const maxImage=6*1024*1024, maxImageTotal=15*1024*1024;
+const sizePanel=q('#image-size'), range=q('#image-width'), widthValue=q('#image-width-value');
+let activeImage, readingImages=false;
+const imageURL=/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/i;
+function bodyHTML(){
+  const clone=editor.cloneNode(true);
+  for(const img of clone.querySelectorAll('[data-author-selected]')) img.removeAttribute('data-author-selected');
+  return clone.innerHTML;
+}
+function setSelectedImage(img){
+  if(activeImage) activeImage.removeAttribute('data-author-selected');
+  activeImage=img&&editor.contains(img)?img:null;
+  sizePanel.hidden=!activeImage||isPreview();
+  if(!activeImage)return;
+  activeImage.setAttribute('data-author-selected','');
+  const style=activeImage.closest('figure')?.style||activeImage.style;
+  const stored=style.width.endsWith('%') && (!style.maxWidth||style.maxWidth==='100%')?parseInt(style.width,10):null;
+  const display=editor.clientWidth-2*parseFloat(getComputedStyle(editor).paddingLeft);
+  setWidthCaption(stored??(display>0?Math.round(activeImage.getBoundingClientRect().width/display*100):80));
+  q('#selected-image-alt').value=activeImage.alt;
+}
+function setWidthCaption(value){
+  const n=Math.max(10,Math.min(100,Math.round(value)||80));
+  range.value=String(n);widthValue.value=String(n)+'%';
+  for(const b of sizePanel.querySelectorAll('[data-width]')) b.setAttribute('aria-pressed',String(Number(b.dataset.width)===n));
+}
+function resizeImage(value){
+  if(!activeImage||!editor.contains(activeImage)){setSelectedImage(null);return;}
+  const n=Math.max(10,Math.min(100,Math.round(value)||80));
+  const fig=activeImage.closest('figure');
+  const target=fig||activeImage;
+  target.style.width=String(n)+'%';target.style.maxWidth='100%';target.style.margin='1rem auto';
+  activeImage.style.display='block';activeImage.style.height='auto';
+  if(fig)activeImage.style.width='100%';
+  setWidthCaption(n);bodyTouched=true;dirty=true;
+}
+range.addEventListener('input',()=>resizeImage(Number(range.value)));
+sizePanel.addEventListener('click',e=>{
+  const pick=e.target.closest('[data-width]');if(pick)resizeImage(Number(pick.dataset.width));
+});
+q('#selected-image-alt').addEventListener('input',e=>{
+  if(activeImage&&editor.contains(activeImage)){
+    activeImage.alt=e.target.value.trim();
+    bodyTouched=true;dirty=true;
+  }
+});
+editor.addEventListener('click',e=>{setSelectedImage(e.target.closest('img'));});
+function clipboardImages(clip){
+  if(!clip)return [];
+  const files=Array.from(clip.items||[]).filter(x=>x.kind==='file'&&x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);
+  if(files.length)return files;
+  const listed=Array.from(clip.files||[]).filter(x=>x.type.startsWith('image/'));
+  if(listed.length)return listed;
+  const html=clip.getData('text/html');
+  if(!html||html.length>maxImageTotal*1.42)return [];
+  const template=document.createElement('template');template.innerHTML=html;
+  return Array.from(template.content.querySelectorAll('img')).flatMap(img=>{
+    const m=imageURL.exec(img.getAttribute('src')||'');
+    if(!m||m[1].length>Math.ceil(maxImage/3)*4)return [];
+    try{
+      const data=Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0));
+      return [new File([data],'clipboard-image',{type:img.getAttribute('src').slice(5,img.getAttribute('src').indexOf(';')).toLowerCase()})];
+    }catch{return [];}
+  });
+}
+function dataFor(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onerror=()=>reject(new Error('读取图片失败，请重新粘贴。'));
+    reader.onload=()=>resolve(String(reader.result));
+    reader.readAsDataURL(file);
+  });
+}
+function figurePosition(){
+  const sel=window.getSelection();
+  const caret=(sel?.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode))?sel.getRangeAt(0):selection;
+  if(!caret||!editor.contains(caret.startContainer))return null;
+  if(caret.startContainer===editor)return editor.childNodes[caret.startOffset]||null;
+  let node=caret.startContainer;
+  while(node.parentNode&&node.parentNode!==editor)node=node.parentNode;
+  return node.parentNode===editor?node.nextSibling:null;
+}
+async function insertPhotos(files){
+  if(readingImages||busy||!files.length)return;
+  if(files.some(f=>!imageTypes.has(f.type)))return tell('请粘贴 PNG、JPEG 或 WebP 图片，也可以用「插入本地图片」。',true);
+  if(files.some(f=>f.size>maxImage))return tell('单张图片不能超过 6 MB，请先压缩再插入。',true);
+  const count=src=>(imageURL.exec(src)?.[1].length||0)*0.75;
+  const already=Array.from(editor.querySelectorAll('img')).reduce((sum,img)=>sum+count(img.getAttribute('src')||''),0);
+  if(files.reduce((sum,f)=>sum+f.size,already)>maxImageTotal)return tell('新图片合计不能超过 15 MB。请先压缩或减少图片。',true);
+  const at=figurePosition();
+  const opened=current;
+  readingImages=true;updateButtons();
+  try{
+    const figures=await Promise.all(files.map(async f=>{
+      const img=document.createElement('img');
+      const src=await dataFor(f);
+      if(!imageURL.test(src))throw new Error('无法读取这张图片。');
+      img.src=src;
+      try{await img.decode();}catch{throw new Error('无法读取这张图片，请重新复制或插入原图文件。');}
+      if(img.naturalHeight*img.naturalWidth>40000000)throw new Error('图片分辨率过大，请先缩小原图。');
+      img.alt=f.name==='clipboard-image'||f.name==='image.png'?'粘贴的图片':f.name.replace(/\.[^.]+$/,'').slice(0,160);
+      img.loading='lazy';img.decoding='async';
+      img.width=img.naturalWidth;img.height=img.naturalHeight;
+      img.style.cssText='display:block;width:100%;height:auto';
+      const fig=document.createElement('figure');
+      fig.style.cssText='width:80%;max-width:100%;margin:1rem auto';
+      fig.append(img);return fig;
+    }));
+    if(current!==opened)return;
+    const before=at?.parentNode===editor?at:null;
+    for(const fig of figures)editor.insertBefore(fig,before);
+    const last=figures.at(-1);
+    setSelectedImage(last.firstElementChild);
+    if(!last.nextSibling){
+      const line=document.createElement('p');line.append(document.createElement('br'));editor.append(line);
+      const cursor=document.createRange();cursor.setStart(line,0);cursor.collapse(true);
+      const sel=window.getSelection();editor.focus();sel.removeAllRanges();sel.addRange(cursor);
+    }
+    bodyTouched=true;dirty=true;tell('图片已插入。拖动「图片宽度」可等比缩放，发布前仅在这里可见。');
+  }catch(error){tell(error.message,true);}
+  finally {readingImages=false;updateButtons();}
+}
+q('#upload-image').addEventListener('click',()=>q('#local-image').click());
+q('#local-image').addEventListener('change',e=>{
+  const files=Array.from(e.target.files||[]);e.target.value='';
+  void insertPhotos(files);
+});
+
+let dbPromise;
+function photoDraftDB(){
+  if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
+    const opening=indexedDB.open('kaifa-author-drafts',1);
+    opening.onupgradeneeded=()=>opening.result.createObjectStore('drafts');
+    opening.onsuccess=()=>resolve(opening.result);
+    opening.onerror=()=>reject(opening.error);
+    opening.onblocked=()=>reject(new Error('浏览器正在使用旧版草稿库。'));
+  });
+  return dbPromise;
+}
+async function draftOp(mode,op){
+  const db=await photoDraftDB();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('drafts',mode);
+    const result=op(tx.objectStore('drafts'));
+    tx.oncomplete=()=>resolve(result.result);
+    tx.onerror=()=>reject(tx.error);
+    tx.onabort=()=>reject(tx.error);
+  });
+}
+async function readDraft(k){
+  try{const data=await draftOp('readonly',store=>store.get(k));if(data)return data;}catch{}
+  try{return JSON.parse(localStorage.getItem(k));}catch{return null;}
+}
+async function saveDraft(k,record){
+  try{await draftOp('readwrite',store=>store.put(record,k));try{localStorage.removeItem(k);}catch{}}
+  catch{localStorage.setItem(k,JSON.stringify(record));}
+}
+async function removeDraft(k){
+  try{await draftOp('readwrite',store=>store.delete(k));}catch{}
+  try{localStorage.removeItem(k);}catch{}
+}
+
 function loadList(){
   const list=q('#articles');list.replaceChildren();
   for(const p of data.posts){
@@ -24,6 +188,7 @@ function loadList(){
 }
 function render(p){
   for(const k of ['title','slug','column','date','minutes','topic','summary']) fields[k].value=p[k]??'';
+  setSelectedImage(null);
   editor.innerHTML=p.body||'';
 }
 function showPreview(value){
@@ -33,11 +198,12 @@ function showPreview(value){
     for(const child of editor.childNodes) copy.append(child.cloneNode(true));
     preview.replaceChildren(h,intro,copy);
   }
-  preview.hidden=!value;editor.hidden=value;toolbar.hidden=value;
+  preview.hidden=!value;editor.hidden=value;toolbar.hidden=value;q('#image-help').hidden=value;
+  sizePanel.hidden=value||!activeImage||!editor.contains(activeImage);
   q('#preview').setAttribute('aria-pressed',String(value));q('#preview').textContent=value?'返回编辑':'预览正文';
 }
 function openPost(p,force=false){
-  if(!force&&(busy||(dirty&&!confirm('有未保存的修改。离开当前文章？'))))return;
+  if(!force&&(busy||readingImages||(dirty&&!confirm('有未保存的修改。离开当前文章？'))))return;
   current=p||blank();
   const old=Boolean(current.revision);
   fields.slug.readOnly=old;
@@ -46,16 +212,17 @@ function openPost(p,force=false){
   permalink.hidden=!old;
   if(old)permalink.href=blog+encodeURIComponent(current.slug)+'.html';
   render(current);bodyTouched=false;dirty=false;selection=null;showPreview(false);tell();
-  try{
-    const saved=JSON.parse(localStorage.getItem(key(current)));
-    if(saved&&(saved.revision||null)===(current.revision||null)&&confirm('发现一份本机草稿，继续编辑吗？')){
-      // Draft HTML is sent through server sanitation before publishing. Browsers can
-      // only create drafts on this private origin; CSP also blocks inline scripts.
-      render(saved);bodyTouched=true;dirty=false;tell('已恢复本机草稿。');
-    }else if(saved&&(saved.revision||null)!==(current.revision||null)){
+  const opened=current;
+  void readDraft(key(opened)).then(saved=>{
+    if(!saved||current!==opened||dirty||bodyTouched)return;
+    if((saved.revision||null)===(opened.revision||null)){
+      if(confirm('发现一份本机草稿，继续编辑吗？')){
+        render(saved);bodyTouched=true;dirty=false;tell('已恢复本机草稿。');
+      }
+    }else{
       tell('本机有一份基于旧版本的草稿，未覆盖线上内容。');
     }
-  }catch{}
+  });
   form.hidden=false;loadList();
 }
 async function sync(){
@@ -66,9 +233,18 @@ async function sync(){
 }
 q('#new').addEventListener('click',()=>openPost());
 form.addEventListener('input',e=>{if(!e.target.closest('#body')) dirty=true;});
-editor.addEventListener('input',()=>{dirty=true;bodyTouched=true;});
+editor.addEventListener('input',()=>{dirty=true;bodyTouched=true;if(activeImage&&!editor.contains(activeImage))setSelectedImage(null);});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
-editor.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'));});
+editor.addEventListener('paste',e=>{
+  e.preventDefault();
+  const clip=e.clipboardData;
+  if(!clip)return;
+  const files=clipboardImages(clip);
+  if(files.length){void insertPhotos(files);return;}
+  const plain=clip.getData('text/plain');
+  if(plain)document.execCommand('insertText',false,plain);
+  else if(/<img\b/i.test(clip.getData('text/html')))tell('剪贴板只有图片链接。请复制图像本身，或使用「插入本地图片」。',true);
+});
 editor.addEventListener('drop',e=>e.preventDefault());
 document.addEventListener('selectionchange',()=>{
   const sel=window.getSelection();
@@ -103,12 +279,19 @@ q('#image-add').addEventListener('click',()=>{
 });
 q('#preview').addEventListener('click',()=>showPreview(!isPreview()));
 preview.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault();});
-q('#draft').addEventListener('click',()=>{
-  try{localStorage.setItem(key(current),JSON.stringify(input()));dirty=false;tell('草稿已保存到此浏览器，未发布。');}
-  catch{tell('无法保存本机草稿。请复制正文留存。',true);}
+q('#draft').addEventListener('click',async ()=>{
+  if(readingImages||busy)return;
+  const opened=current, record=input();
+  try{
+    await saveDraft(key(opened),record);
+    if(current===opened){
+      if(JSON.stringify(input())===JSON.stringify(record))dirty=false;
+      tell('草稿已保存到此浏览器，未发布。');
+    }
+  }catch{tell('无法保存本机草稿。请复制正文留存。',true);}
 });
 form.addEventListener('submit',async e=>{
-  e.preventDefault();if(busy||!form.reportValidity())return;
+  e.preventDefault();if(busy||readingImages||!form.reportValidity())return;
   if(!confirm('发布后，任何访问博客的人都能看到这篇文章。现在发布？'))return;
   const record=input(), draftKey=key(current);
   setPending(true);tell('正在生成页面并提交到 GitHub…');
@@ -117,7 +300,7 @@ form.addEventListener('submit',async e=>{
     const result=await r.json();
     if(!r.ok)throw new Error(result.error);
     dirty=false;bodyTouched=false;
-    try{localStorage.removeItem(draftKey);}catch{}
+    await removeDraft(draftKey);
     try{await sync();openPost(data.posts.find(p=>p.slug===record.slug)||{...record,revision:result.revision},true);}
     catch{current={...record,revision:result.revision};}
     tell(result.unchanged?'没有改动，无需重新发布。':'已提交到 GitHub。GitHub Pages 完成构建后就能看到新版。');

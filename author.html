@@ -26,9 +26,22 @@
     <button type="button" data-command="formatBlock" data-value="blockquote">引用</button>
     <button type="button" data-command="formatBlock" data-value="pre">代码块</button>
     <button type="button" id="link">链接</button>
-    <button type="button" id="image">配图</button>
+    <button type="button" id="image">已有配图</button>
+    <button type="button" id="upload-image">插入本地图片</button>
+    <input type="file" id="local-image" accept="image/png,image/jpeg,image/webp" multiple hidden>
   </div>
-  <div id="body" aria-labelledby="body-label" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
+  <p id="image-help" class="image-help">把光标放在正文里，按 Ctrl+V 粘贴图片。点选图片可调整显示宽度。</p>
+  <div id="image-size" class="image-size" aria-label="所选图片的尺寸" hidden>
+    <label class="width-label">图片宽度 <output id="image-width-value" for="image-width">80%</output>
+      <input type="range" id="image-width" min="10" max="100" step="1" value="80" aria-describedby="image-width-note">
+    </label>
+    <div class="image-presets" aria-label="快速设置图片宽度">
+      <button type="button" data-width="40">40%</button><button type="button" data-width="60">60%</button><button type="button" data-width="80">80%</button><button type="button" data-width="100">100%</button>
+    </div>
+    <small id="image-width-note">按正文宽度等比缩放，不改动原图。</small>
+    <label class="image-caption">图片说明<input type="text" id="selected-image-alt" maxlength="160" placeholder="描述图片内容"></label>
+  </div>
+  <div id="body" aria-labelledby="body-label" aria-describedby="image-help" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
   <div id="preview-content" class="prose read" aria-label="文章预览" hidden></div>
   <div class="actions"><p>草稿只保存在此浏览器。点发布才会更新公开博客。</p><button id="draft" type="button">保存本机草稿</button><button id="publish" class="primary" type="submit">发布到博客</button></div>
 </form>

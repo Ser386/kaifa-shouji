@@ -34,6 +34,11 @@ const files = { '/':['author.html','text/html'], '/author.js':['author.js','text
 const images = /^[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 const localImage = /^(?:\.\/)?[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 const colors = ['sky','lilac','lime','peach','mint'];
+const maxImageBytes=6*1024*1024;
+const maxImageTotal=15*1024*1024;
+const maxRequest=23*1024*1024;
+const percentWidth=/^(?:[1-9][0-9]|100)%$/;
+
 const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 const locks = { busy:false };
 const workRef = 'refs/remotes/origin/main';
@@ -42,7 +47,25 @@ const relativeLink = /^(?:(?:\.\/)?[a-z0-9-]+\.(?:html|png|jpe?g|gif|webp|avif|s
 class InputError extends Error {
   constructor(message,status=400) {super(message);this.status=status;}
 }
-const safeMarkup = html => sanitize(html,{
+function toImageAsset(src) {
+  const m=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(src);
+  if (!m) throw new InputError('粘贴图片必须是 PNG、JPEG 或 WebP。');
+  const type=m[1].toLowerCase(), b64=m[2];
+  if (b64.length>Math.ceil(maxImageBytes/3)*4) throw new InputError('单张图片不能超过 6 MB。',413);
+  const bytes=Buffer.from(b64,'base64');
+  if (bytes.length>maxImageBytes) throw new InputError('单张图片不能超过 6 MB。',413);
+  const png=type==='png' && bytes.length>=33 && bytes.subarray(0,8).equals(Buffer.from('89504e470d0a1a0a','hex')) &&
+    bytes.subarray(12,16).toString()==='IHDR' && bytes.readUInt32BE(16)>0 && bytes.readUInt32BE(20)>0 &&
+    bytes.readUInt32BE(16)*bytes.readUInt32BE(20)<=40000000;
+  const jpg=type==='jpeg' && bytes.length>=16 && bytes[0]===0xff && bytes[1]===0xd8 && bytes[2]===0xff;
+  const webp=type==='webp' && bytes.length>=20 && bytes.subarray(0,4).toString()==='RIFF' && bytes.subarray(8,12).toString()==='WEBP';
+  if (!png&&!jpg&&!webp) throw new InputError('有一张粘贴图片无法识别，请重新复制或插入原图文件。');
+  const sha=createHash('sha256').update(bytes).digest('hex');
+  return {name:'blog-image-'+sha+'.'+(type==='jpeg'?'jpg':type),bytes};
+}
+function safeMarkup(html,assets) {
+  let total=0;
+  return sanitize(html,{
   allowedTags:['p','br','div','span','strong','b','em','i','u','s','ul','ol','li','h2','h3','blockquote','pre','code','a','img','figure','figcaption','details','summary','hr','table','thead','tbody','tr','th','td','sub','sup'],
   allowedAttributes:{
     '*':['id'], a:['href','style'], img:['src','alt','width','height','loading','decoding','style'],
@@ -53,7 +76,7 @@ const safeMarkup = html => sanitize(html,{
   allowedSchemes:['https','http','mailto'], allowProtocolRelative:false,
   allowedStyles:{
     '*':{
-      width:[/^100%$/], 'max-width':[/^\d+(?:\.\d+)?rem$/], margin:[/^(?:\d+(?:\.\d+)?rem|0)(?: (?:auto|0))?$/],
+      width:[percentWidth], 'max-width':[/^\d+(?:\.\d+)?rem$/,/^100%$/], margin:[/^(?:\d+(?:\.\d+)?rem|0)(?: (?:auto|0))?$/],
       'margin-top':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], color:[/^var\(--(?:muted|accent)\)$/],
       'font-size':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], 'line-height':[/^1\.5$/],
       display:[/^block$/], height:[/^auto$/], background:[/^#fff$/], border:[/^1px solid var\(--line\)$/],
@@ -62,10 +85,23 @@ const safeMarkup = html => sanitize(html,{
   },
   transformTags:{
     a:(tagName,attribs)=>{if(attribs.href && !relativeLink.test(attribs.href) && !/^(?:https?:\/\/|mailto:)[^\s]+$/i.test(attribs.href)) delete attribs.href;return {tagName,attribs};},
-    img:(tagName,attribs)=>{if (!localImage.test(attribs.src || '')) delete attribs.src;return {tagName,attribs};},
+    img:(tagName,attribs)=>{
+      if (assets && /^data:/i.test(attribs.src || '')) {
+        const asset=toImageAsset(attribs.src);
+        if (!assets.has(asset.name)) {
+          total+=asset.bytes.length;
+          if (total>maxImageTotal) throw new InputError('一次发布的新图片合计不能超过 15 MB。',413);
+          assets.set(asset.name,asset.bytes);
+        }
+        attribs.src='./'+asset.name;
+      }
+      if (!localImage.test(attribs.src || '')) delete attribs.src;
+      return {tagName,attribs};
+    },
   },
   exclusiveFilter:f=>f.tag==='img' && !f.attribs.src,
-});
+  });
+}
 async function readBlog(dir) {
   // Each read uses a fresh detached checkout; no cached imports or edited drafts.
   const [{posts},{columns}] = await Promise.all(
@@ -108,7 +144,7 @@ function updateSource(source,index,post) {
   if (item?.type!=='ObjectExpression') throw new Error('找不到要编辑的文章块。');
   return source.slice(0,item.start)+entry+source.slice(item.end);
 }
-function buildPost(input,old,data) {
+function buildPost(input,old,data,assets) {
   const text=(key,max)=>String(input[key]??'').trim().slice(0,max);
   const slug=text('slug',81);
   if (!slugPattern.test(slug) || slug.length>80 || /^(?:index|about|admin|author|column-.*)$/.test(slug)) throw new InputError('网址标识请用小写英文字母、数字和连字符，不能使用保留名称。');
@@ -121,7 +157,7 @@ function buildPost(input,old,data) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(+dt)||dt.toISOString().slice(0,10)!==date) throw new InputError('请填写有效的发布日期。');
   const minutes=Number(input.minutes);
   if (!Number.isInteger(minutes)||minutes<1||minutes>180) throw new InputError('阅读时间请填 1 到 180 分钟。');
-  const body=old && input.body===safeMarkup(old.body)?old.body:safeMarkup(String(input.body??''));
+  const body=old && input.body===safeMarkup(old.body)?old.body:safeMarkup(String(input.body??''),assets);
   if (!body.replace(/<[^>]*>|&nbsp;/g,'').trim()&&!body.includes('<img ')) throw new InputError('正文不能为空。');
   const color=old && old.column===column && colors.includes(old.color)?old.color:category.tone;
   return {...old,slug,column,topic:topic||category.name,color,date,minutes,title,summary,body};
@@ -143,15 +179,23 @@ async function publish(input) {
       const index=data.posts.findIndex(p=>p.slug===input.slug);
       const old=data.posts[index];
       if (input.revision ? !old || input.revision!==stable(old) : !!old) throw new InputError('线上文章已经变化，或网址标识已被占用。请先保存本机草稿，再刷新文章列表。',409);
-      const post=buildPost(input,old,data);
+      const assets=new Map();
+      const post=buildPost(input,old,data,assets);
       if (old && stable(post)===stable(old)) return {unchanged:true,revision:stable(post),url:publicBlog+post.slug+'.html'};
       if (!old && await access(join(dir,post.slug+'.html')).then(()=>true,()=>false)) throw new InputError('已有同名页面，请换一个网址标识。',409);
       const path=join(dir,'posts.mjs');
       await writeFile(path,updateSource(await readFile(path,'utf8'),index,post));
+      for (const [name,bytes] of assets) {
+        const target=join(dir,name);
+        try { await writeFile(target,bytes,{flag:'wx'}); }
+        catch (error) {
+          if (error.code!=='EEXIST' || !(await readFile(target)).equals(bytes)) throw error;
+        }
+      }
       await run(process.execPath,['build.mjs'],dir);
       await run('git',['diff','--check'],dir);
       const changed=(await run('git',['status','--porcelain=v1','-z'],dir)).stdout.split('\0').filter(Boolean).map(s=>s.slice(3));
-      if (!changed.length||changed.some(f=>!(/^(?:[-a-z0-9]+\.html|posts\.mjs)$/.test(f)))) throw new Error('Build produced unexpected changes');
+      if (!changed.length||changed.some(f=>!assets.has(f)&&!(/^(?:[-a-z0-9]+\.html|posts\.mjs)$/.test(f)))) throw new Error('Build produced unexpected changes');
       await run('git',['add','--',...changed],dir);
       await run('git',['commit','-m',(old?'Update blog post: ':'Add blog post: ')+post.slug],dir);
       try {
@@ -167,7 +211,7 @@ async function bodyFor(req) {
   const parts=[];let bytes=0;
   for await (const part of req) {
     bytes+=part.length;
-    if(bytes>768*1024) throw new InputError('正文过长。',413);
+    if(bytes>maxRequest) throw new InputError('本次提交过大，请减少图片数量或先压缩图片。',413);
     parts.push(part);
   }
   try {const x=JSON.parse(Buffer.concat(parts).toString('utf8'));if(!x||typeof x!=='object'||Array.isArray(x)) throw Error();return x;}
@@ -178,7 +222,7 @@ function imageType(name) {
   return 'image/'+({svg:'svg+xml',jpg:'jpeg'}[ext]||ext);
 }
 const server=createServer(async(req,res)=>{
-  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
   res.setHeader('Cache-Control','no-store');
   res.setHeader('X-Content-Type-Options','nosniff');
   res.setHeader('X-Robots-Tag','noindex, nofollow');
