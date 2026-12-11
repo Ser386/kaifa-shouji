@@ -31,3 +31,11 @@ dialog{border:1px solid var(--line);width:min(480px,92vw);padding:18px;color:inh
 .edit pre[data-author-code]::before{content:attr(data-author-code);position:absolute;top:.32rem;left:.75rem;font:600 .76rem/1.4 system-ui,sans-serif;color:var(--accent)}
 .edit pre[data-author-code] code{color:inherit;background:transparent;font:inherit}
 .edit pre[data-author-code-selected]{outline:2px solid #2671b9;outline-offset:1px}
+
+button.danger-outline{color:#a32626;border-color:#dba2a2}
+button.danger-outline:hover:not(:disabled){background:#fff0ef}
+button.danger{color:#fff;background:#a32626;border-color:#a32626}
+button.danger:hover:not(:disabled){background:#822020;color:#fff}
+#delete-dialog .delete-title{margin:.45rem 0;overflow-wrap:anywhere}
+#delete-description,#delete-error{font-size:.9rem;line-height:1.5}
+#delete-error{margin-top:.55rem;color:#8b2525;background:#fff1f0;padding:.35rem .55rem}

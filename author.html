@@ -44,7 +44,7 @@
   </div>
   <div id="body" aria-labelledby="body-label" aria-describedby="image-help" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
   <div id="preview-content" class="prose read" aria-label="文章预览" hidden></div>
-  <div class="actions"><p>草稿只保存在此浏览器。点发布才会更新公开博客。</p><button id="draft" type="button">保存本机草稿</button><button id="publish" class="primary" type="submit">发布到博客</button></div>
+  <div class="actions"><p>草稿只保存在此浏览器。点发布才会更新公开博客。</p><button id="delete-post" class="danger-outline" type="button" hidden>删除文章</button><button id="draft" type="button">保存本机草稿</button><button id="publish" class="primary" type="submit">发布到博客</button></div>
 </form>
 </section>
 </main>
@@ -55,5 +55,13 @@
   <label>代码<textarea id="code-text" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" required placeholder="在这里粘贴或输入代码"></textarea></label>
   <small>保持原始缩进。选「纯文本」可关闭高亮；点「预览正文」查看效果。</small>
   <div class="dialog-actions"><button type="button" id="code-cancel">取消</button><button type="button" class="primary" id="code-apply">应用</button></div>
+</dialog>
+<dialog id="delete-dialog" aria-labelledby="delete-heading" aria-describedby="delete-description">
+  <h2 id="delete-heading">删除文章？</h2>
+  <p class="delete-title">《<strong id="delete-title"></strong>》</p>
+  <p id="delete-description">GitHub Pages 部署完成后，这篇文章和它的站内入口会下线。其他文章、原图和 Git 历史不受影响。</p>
+  <label>输入「删除」确认<input id="delete-confirmation" placeholder="删除" autocomplete="off" maxlength="12"></label>
+  <p id="delete-error" role="alert" hidden></p>
+  <div class="dialog-actions"><button type="button" id="delete-cancel">取消</button><button type="button" class="danger" id="delete-commit" disabled>确认删除</button></div>
 </dialog>
 </body></html>

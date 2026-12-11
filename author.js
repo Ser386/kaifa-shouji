@@ -5,7 +5,7 @@ const blog='https://ser386.github.io/kaifa-shouji/';
 let data,current,dirty=false,bodyTouched=false,busy=false,selection;
 const tell=(message='',error=false)=>{status.textContent=message;status.classList.toggle('error',error);};
 const isPreview=()=>!preview.hidden;
-const updateButtons=()=>{const pending=busy||readingImages;q('#publish').disabled=pending;q('#new').disabled=pending;q('#draft').disabled=pending;q('#upload-image').disabled=pending;};
+const updateButtons=()=>{const pending=busy||readingImages;q('#publish').disabled=pending;q('#new').disabled=pending;q('#draft').disabled=pending;q('#upload-image').disabled=pending;q('#delete-post').disabled=pending;};
 const setPending=value=>{busy=value;updateButtons();};
 const key=p=>baseline+(p?.revision?p.slug:'new');
 const localDate=()=>{const now=new Date();return new Date(+now-now.getTimezoneOffset()*60000).toISOString().slice(0,10);};
@@ -271,6 +271,7 @@ function openPost(p,force=false){
   if(!force&&(busy||readingImages||(dirty&&!confirm('有未保存的修改。离开当前文章？'))))return;
   current=p||blank();
   const old=Boolean(current.revision);
+  q('#delete-post').hidden=!old;
   fields.slug.readOnly=old;
   q('#mode').textContent=old?'编辑文章':'新增文章';
   const permalink=q('#permalink');
@@ -372,6 +373,52 @@ form.addEventListener('submit',async e=>{
     q('#permalink').hidden=false;q('#permalink').href=result.url;
   }catch(error){tell(error.message||'提交失败，正文仍在编辑器中。',true);}
   finally{setPending(false);}
+});
+const deleteDialog=q('#delete-dialog'), deleteInput=q('#delete-confirmation');
+const confirmDelete=q('#delete-commit'), cancelDelete=q('#delete-cancel'), deleteError=q('#delete-error');
+let deleteTarget, deleting=false;
+function updateDeleteControls(){
+  confirmDelete.disabled=deleting||deleteInput.value.trim()!=='删除';
+  cancelDelete.disabled=deleting;deleteInput.disabled=deleting;
+  confirmDelete.textContent=deleting?'正在删除…':'确认删除';
+}
+function showDeleteError(message){
+  deleteError.hidden=!message;deleteError.textContent=message||'';
+}
+q('#delete-post').addEventListener('click',()=>{
+  if(busy||readingImages||!current?.revision)return;
+  deleteTarget=current;
+  q('#delete-title').textContent=current.title;
+  deleteInput.value='';showDeleteError('');updateDeleteControls();
+  deleteDialog.showModal();
+  deleteInput.focus();
+});
+deleteInput.addEventListener('input',()=>{showDeleteError('');updateDeleteControls();});
+deleteInput.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();if(!confirmDelete.disabled)confirmDelete.click();}});
+cancelDelete.addEventListener('click',()=>deleteDialog.close());
+deleteDialog.addEventListener('cancel',e=>{if(deleting)e.preventDefault();});
+deleteDialog.addEventListener('close',()=>{deleteTarget=null;});
+confirmDelete.addEventListener('click',async()=>{
+  if(deleting||busy||readingImages||deleteInput.value.trim()!=='删除'||!deleteTarget?.revision)return;
+  const target=deleteTarget;
+  const oldIndex=data.posts.findIndex(p=>p.slug===target.slug);
+  deleting=true;setPending(true);updateDeleteControls();
+  try{
+    const res=await fetch('/api/delete',{
+      method:'POST',headers:{'Content-Type':'application/json','X-Author-CSRF':data.csrf},
+      body:JSON.stringify({slug:target.slug,revision:target.revision,confirmation:deleteInput.value.trim()})
+    });
+    const outcome=await res.json();
+    if(!res.ok)throw new Error(outcome.error);
+    if(outcome.deleted!==target.slug)throw new Error('未确认删除，请刷新核对文章列表。');
+    deleteDialog.close();
+    try{await sync();}
+    catch{data.posts=data.posts.filter(p=>p.slug!==target.slug);}
+    const next=data.posts[Math.min(Math.max(oldIndex,0),data.posts.length-1)];
+    openPost(next,true);
+    tell('已提交删除「'+target.title+'」。GitHub Pages 部署完成后，旧地址就会失效。');
+  }catch(error){showDeleteError(error.message||'无法删除，请刷新后重试。');}
+  finally{deleting=false;setPending(false);updateDeleteControls();}
 });
 sync().then(()=>{q('#new').disabled=false;openPost(data.posts[0],true);})
 .catch(error=>{q('#mode').textContent='暂时无法打开编辑器';tell(error.message+' 请刷新重试。',true);});

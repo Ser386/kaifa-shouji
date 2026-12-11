@@ -133,11 +133,14 @@ async function temporaryCheckout(fn) {
     await rm(dir,{recursive:true,force:true});
   }
 }
-function updateSource(source,index,post) {
-  const ast=parse(source,{ecmaVersion:'latest',sourceType:'module'});
+function postsArray(source,onToken) {
+  const ast=parse(source,{ecmaVersion:'latest',sourceType:'module',onToken});
   const declaration=ast.body.flatMap(n=>n.declaration?.declarations || n.declarations || []).find(n=>n.id?.name==='posts');
   if (declaration?.init?.type!=='ArrayExpression') throw new Error('博客文章源文件格式发生变化。');
-  const array=declaration.init;
+  return declaration.init;
+}
+function updateSource(source,index,post) {
+  const array=postsArray(source);
   const entry=JSON.stringify(post,null,2);
   if (index<0) {
     const first=array.elements[0];
@@ -147,6 +150,16 @@ function updateSource(source,index,post) {
   const item=array.elements[index];
   if (item?.type!=='ObjectExpression') throw new Error('找不到要编辑的文章块。');
   return source.slice(0,item.start)+entry+source.slice(item.end);
+}
+function removeSource(source,index) {
+  const tokens=[], array=postsArray(source,tokens);
+  const item=array.elements[index];
+  if (item?.type!=='ObjectExpression') throw new Error('找不到要删除的文章块。');
+  const previous=array.elements[index-1], next=array.elements[index+1];
+  const commaAfter=tokens.find(t=>t.type.label===','&&t.start>=item.end&&t.end<=(next?.start??array.end-1));
+  const commaBefore=(!commaAfter&&previous)?tokens.find(t=>t.type.label===','&&t.start>=previous.end&&t.end<=item.start):null;
+  const edits=[item,commaAfter||commaBefore].filter(Boolean).sort((a,b)=>b.start-a.start);
+  return edits.reduce((text,span)=>text.slice(0,span.start)+text.slice(span.end),source);
 }
 function buildPost(input,old,data,assets) {
   const text=(key,max)=>String(input[key]??'').trim().slice(0,max);
@@ -211,11 +224,46 @@ async function publish(input) {
     });
   } finally { locks.busy=false; }
 }
-async function bodyFor(req) {
+async function deletePost(input) {
+  const {slug,revision,confirmation}=input;
+  if (confirmation!=='删除') throw new InputError('请输入「删除」再确认。');
+  if (typeof slug!=='string'||slug.length>80||!slugPattern.test(slug)||/^(?:index|about|admin|author|column-.*)$/.test(slug)) {
+    throw new InputError('要删除的文章地址无效。');
+  }
+  if (typeof revision!=='string'||!/^[a-f0-9]{64}$/.test(revision)) throw new InputError('请刷新工作台后再试。',409);
+  if (locks.busy) throw new InputError('另一次文章更新还在进行，请稍后重试。',409);
+  locks.busy=true;
+  try {
+    return await temporaryCheckout(async dir=>{
+      const {posts}=await readBlog(dir);
+      const index=posts.findIndex(p=>p.slug===slug);
+      if (index<0) throw new InputError('这篇文章已不存在，请刷新列表。',404);
+      if (revision!==stable(posts[index])) throw new InputError('这篇文章刚被更新，请刷新后确认要删除的版本。',409);
+      const source=join(dir,'posts.mjs'), page=join(dir,slug+'.html');
+      await writeFile(source,removeSource(await readFile(source,'utf8'),index));
+      await rm(page,{force:true});
+      await run(process.execPath,['build.mjs'],dir);
+      if (await access(page).then(()=>true,()=>false)) throw new Error('Build recreated the deleted page');
+      await run('git',['diff','--check'],dir);
+      const entries=(await run('git',['status','--porcelain=v1','-z'],dir)).stdout.split('\0').filter(Boolean);
+      const changed=entries.map(s=>s.slice(3));
+      if (!changed.includes('posts.mjs') || changed.some(f=>!(/^(?:[-a-z0-9]+\.html|posts\.mjs)$/.test(f))) ||
+          entries.some(s=>s.slice(0,2).includes('D')&&s.slice(3)!==slug+'.html')) {
+        throw new Error('Deleting article affected unexpected files');
+      }
+      await run('git',['add','--',...changed],dir);
+      await run('git',['commit','-m','Remove blog post: '+slug],dir);
+      try { await run('git',['push','origin','HEAD:refs/heads/main'],dir); }
+      catch { throw new InputError('GitHub 未接受删除。请刷新工作台，核对文章状态后再试。',409); }
+      return {deleted:slug};
+    });
+  } finally {locks.busy=false;}
+}
+async function bodyFor(req,limit=maxRequest) {
   const parts=[];let bytes=0;
   for await (const part of req) {
     bytes+=part.length;
-    if(bytes>maxRequest) throw new InputError('本次提交过大，请减少图片数量或先压缩图片。',413);
+    if(bytes>limit) throw new InputError('本次请求内容过大。',413);
     parts.push(part);
   }
   try {const x=JSON.parse(Buffer.concat(parts).toString('utf8'));if(!x||typeof x!=='object'||Array.isArray(x)) throw Error();return x;}
@@ -250,9 +298,9 @@ const server=createServer(async(req,res)=>{
       if(name.endsWith('.svg')) res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'");
       return send(200,stdout,imageType(name));
     }
-    if(req.method==='POST'&&path==='/api/publish'){
+    if(req.method==='POST'&&(path==='/api/publish'||path==='/api/delete')){
       if(req.headers.origin!==origin||req.headers['x-author-csrf']!==csrf||req.headers['content-type']?.split(';')[0]!=='application/json') throw new InputError('编辑会话无效，请刷新。',403);
-      return send(200,await publish(await bodyFor(req)));
+      return send(200,path==='/api/delete'?await deletePost(await bodyFor(req,4096)):await publish(await bodyFor(req)));
     }
     return send(404,{error:'页面不存在。'});
   } catch(error){
