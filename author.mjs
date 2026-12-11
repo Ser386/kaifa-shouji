@@ -26,6 +26,18 @@ if (!test && (CODESPACES !== 'true' || GITHUB_USER?.toLowerCase() !== owner ||
 }
 const origin = test ? local : `https://${CODESPACE_NAME}-${port}.app.github.dev`;
 const csrf = randomBytes(32).toString('hex');
+function fromEditor(req) {
+  const h=req.headers;
+  const site=h['sec-fetch-site'];
+  if(site&&site!=='same-origin')return false;
+  if(h.origin===origin)return true;
+  // GitHub's private tunnel rewrites Origin and Host to the internal address.
+  // Require the observed rewrite, the exact Codespace host, and same-origin browser metadata.
+  return !test && site==='same-origin' &&
+    h.origin==='https://localhost:'+port && h.host==='localhost:'+port &&
+    h['x-forwarded-host']===new URL(origin).host && h['x-forwarded-proto']==='https';
+}
+
 const exe = promisify(execFile);
 const run = (cmd,args,cwd=root) => exe(cmd,args,{cwd,timeout:45000,maxBuffer:2*1024*1024,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
 const git = (...args) => run('git',args);
@@ -300,7 +312,7 @@ const server=createServer(async(req,res)=>{
       return send(200,stdout,imageType(name));
     }
     if(req.method==='POST'&&(path==='/api/publish'||path==='/api/delete')){
-      if(req.headers.origin!==origin) throw new InputError('请从作者工作台的私有地址打开此页面，再操作。',403,'editor_origin');
+      if(!fromEditor(req)) throw new InputError('请从作者工作台的私有地址打开此页面，再操作。',403,'editor_origin');
       if(req.headers['content-type']?.split(';')[0]!=='application/json') throw new InputError('无法读取编辑器提交的内容。',415);
       if(req.headers['x-author-csrf']!==csrf) throw new InputError('编辑会话已更新。请先保存本机草稿，刷新工作台后重试。',403,'stale_editor_session');
       return send(200,path==='/api/delete'?await deletePost(await bodyFor(req,4096)):await publish(await bodyFor(req)));
