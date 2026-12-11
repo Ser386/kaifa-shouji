@@ -72,14 +72,15 @@ const item = p => {
   return `<article class="post-card" data-category="${chain[0].id}" data-search="${esc(text)}"><div class="card-visual ${p.color}" aria-hidden="true"></div><div class="card-body">${tag(p)}<h3><a href="${path(p)}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p>${meta(p)}</div></article>`;
 };
 const feature = posts[0];
+const featuredSection = feature ? `<section class="section featured" aria-labelledby="featuredTitle">${heading('featuredTitle','精选文章','EDITOR’S PICK')}<article class="featured-card"><div class="featured-copy">${tag(feature)}<h3><a href="${path(feature)}">${esc(feature.title)}</a></h3><p>${esc(feature.summary)}</p>${meta(feature)}<a class="readlink" href="${path(feature)}">阅读全文</a></div><div class="featured-art" aria-hidden="true"><div class="flow"><span>原始资料</span><i></i><span>文本切片</span><i></i><span>证据检索</span><i></i><span>生成回答</span></div></div></article></section>` : '';
 const home = `
 <section class="hero"><div class="hero-copy"><p class="kicker"><span></span> DEV FIELD NOTES</p><h1>开发手记<span>。</span></h1><p>把复杂的技术讲清楚。<br>从前端、后端到 Agent、测试与计算机基础。</p><a class="primary" href="#articles">浏览全部文章</a></div><div class="hero-graphic" aria-hidden="true"></div></section>
 <section id="columns" class="section" aria-labelledby="columnsTitle">${heading('columnsTitle','技术专栏','EXPLORE BY TOPIC')}${tiles(topColumns)}</section>
-<section class="section featured" aria-labelledby="featuredTitle">${heading('featuredTitle','精选文章','EDITOR’S PICK')}<article class="featured-card"><div class="featured-copy">${tag(feature)}<h3><a href="${path(feature)}">${esc(feature.title)}</a></h3><p>${esc(feature.summary)}</p>${meta(feature)}<a class="readlink" href="${path(feature)}">阅读全文</a></div><div class="featured-art" aria-hidden="true"><div class="flow"><span>原始资料</span><i></i><span>文本切片</span><i></i><span>证据检索</span><i></i><span>生成回答</span></div></div></article></section>
+${featuredSection}
 <section id="articles" class="section" aria-labelledby="articlesTitle"><div class="section-head article-head"><div><p class="eyebrow">THE ARCHIVE</p><h2 id="articlesTitle">全部文章</h2></div><label class="searchbox">${search}<span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章…" autocomplete="off"></label></div><div class="filters" role="group" aria-label="按专栏筛选"><button type="button" data-filter="all" aria-pressed="true">全部</button>${topColumns.map(c => `<button class="column-filter" type="button" data-filter="${c.id}" aria-pressed="false">${icon('filter-icon',c.glyph)}${esc(c.name)}</button>`).join('')}</div><p id="result-count" class="count" aria-live="polite">${posts.length} 篇文章</p><div class="post-grid">${posts.map(item).join('')}</div><p id="empty" class="empty" hidden>没找到相关文章。可以换一个关键词，或选择「全部」。</p></section>`;
 await writeFile('index.html',layout('开发手记 | 中文技术博客','五个技术专栏：前端、后端、Agent 开发、测试开发与计算机基础。',home,'home',[],[
   {id:'columns',label:'技术专栏'},
-  {id:'featuredTitle',label:'精选文章'},
+  ...(feature?[{id:'featuredTitle',label:'精选文章'}]:[]),
   {id:'articles',label:'全部文章'}
 ]));
 
