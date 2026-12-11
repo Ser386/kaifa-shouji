@@ -1,7 +1,5 @@
 const ragOriginal = (file, width, height, alt, caption, first = false) => `<figure style="margin:1.45rem 0"><img src="./${file}.png" width="${width}" height="${height}"${first ? '' : ' loading="lazy"'} decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:.65rem" alt="${alt}"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">${caption} <a href="./${file}.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：${alt}</span></a></figcaption></figure>`;
 
-const ragFigure = (file, height, alt, caption, first = false) => `<figure style="margin:1.45rem 0"><img src="./${file}.svg" width="600" height="${height}"${first ? '' : ' loading="lazy"'} decoding="async" style="display:block;width:100%;height:auto" alt="${alt}"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">${caption}</figcaption></figure>`;
-
 export const posts = [
 {
   slug:'multimodal-rag-workflow', column:'agent', topic:'多模态检索增强生成 TopK Rerank', color:'lime', date:'2026-12-11', minutes:12,
@@ -21,7 +19,6 @@ export const posts = [
   </nav>
   ${ragOriginal('rag-original-workflow',1114,1398,'多模态 RAG 总流程：解析音频、视频、文档、文本和图片，统一成文本后切分并向量化入库；在线将问题向量化，检索相关片段，拼接成 Prompt 后生成带引用的回答。','图 1｜原版总流程图。图中画的是直接使用 Top-K 的简化链路；本文第四节会在召回与拼 Prompt 之间补上去重、精排和证据选择。',true)}
   <h2 id="ingestion">一、离线建库：不同资料，怎样变成一套可查的文本？</h2>
-  ${ragFigure('rag-modalities',265,'五种输入的解析方式：音频转写、视频提取音轨和关键帧、文档解析、纯文本清洗、图片 OCR 和描述。所有输入统一输出文本和出处。','图 2｜不同模态走不同的解析方式，结果都是「文本＋可回查的出处」。')}
   <ul>
     <li><strong>音频：</strong>用 ASR（自动语音识别）转写老师的讲解，记录每段的起止时间。命中一段话，就能把读者带回录音对应的位置。</li>
     <li><strong>视频：</strong>音轨交给 ASR，关键帧用 OCR 读字幕或幻灯片。老师只说「看这里」时，语音里没有指代对象，就需要补一句画面描述，并用时间戳把画面和语音对齐。</li>
@@ -33,14 +30,14 @@ export const posts = [
   <h2 id="chunking">二、切分、向量化与存库：把资料变成检索单元</h2>
   <h3>1. Chunk 切分：每一块尽量讲清一件事</h3>
   <p>如果给整本讲义只算一个向量，它可能同时代表集合、线程、锁和 JVM。即使检索命中，系统也得把整本讲义交给模型。切成 Chunk（文本块）后，可以只取与问题相关的几段。</p>
-  ${ragOriginal('rag-original-chunking',1133,1050,'原文 2,000 Token，每块 512 Token，相邻重叠 64 Token，按 448 Token 步长切成 5 块，最后一块是 208 Token。','图 3｜原版切分演示截图。橙色是相邻块共享的内容：步长 448，重叠占每个标准块的 12.5%。')}
+  ${ragOriginal('rag-original-chunking',1133,1050,'原文 2,000 Token，每块 512 Token，相邻重叠 64 Token，按 448 Token 步长切成 5 块，最后一块是 208 Token。','图 2｜原版切分演示截图。橙色是相邻块共享的内容：步长 448，重叠占每个标准块的 12.5%。')}
   <p>块太小容易把因果、表头和数据切开；块太大会混入无关内容。可以先按标题、段落或视频话题分段，过长再按 Token 切。以 512 Token 一块、相邻重叠 64 Token 为例，步长是 448 Token。这只是初始值：如果片段看起来总是缺半句话，就回头调整边界，而不是只把 Top-K 调大。</p>
   <h3>2. Embedding：把片段和问题映射到同一语义空间</h3>
   <p>Embedding 模型把每段文本变成一串数字。可以把它想成给文本在「语义地图」上找位置：问「多线程同时改 HashMap 会怎样」，即使资料写的是「并发写入可能导致更新丢失」，它们仍可能靠得很近。线上编码问题时，使用与入库兼容的模型和编码方式，否则两组数字不能直接比较。</p>
-  ${ragOriginal('rag-original-embedding',1098,630,'二维语义空间示意：问题点靠近 HashMap、ConcurrentHashMap 和并发访问，远离 MySQL 索引、B+ 树和 SQL 优化。','图 4｜原版语义地图是高维空间的二维示意，用距离说明哪些内容可能语义相近；坐标不是实际模型输出。')}
+  ${ragOriginal('rag-original-embedding',1098,630,'二维语义空间示意：问题点靠近 HashMap、ConcurrentHashMap 和并发访问，远离 MySQL 索引、B+ 树和 SQL 优化。','图 3｜原版语义地图是高维空间的二维示意，用距离说明哪些内容可能语义相近；坐标不是实际模型输出。')}
   <h3>3. 存储：向量用来找，原文和出处用来回答</h3>
   <p>向量库里至少要能找回 Chunk 的<strong>向量、原文、文档 ID 和出处</strong>。例如，视频片段可以同时保存文件名、起止时间和转写文本，PDF 保留页码。向量让系统找到它，原文提供证据，出处让读者核对。</p>
-  ${ragOriginal('rag-original-vector-store',1122,390,'各 Chunk 的原始文本送入 Embedding 模型，向量数据库里保留向量、原文、元数据，并用向量索引辅助检索。','图 5｜原版向量入库图。向量负责查找，原文和元数据用来回答和核对出处，索引负责加速。')}
+  ${ragOriginal('rag-original-vector-store',1122,390,'各 Chunk 的原始文本送入 Embedding 模型，向量数据库里保留向量、原文、元数据，并用向量索引辅助检索。','图 4｜原版向量入库图。向量负责查找，原文和元数据用来回答和核对出处，索引负责加速。')}
   <details style="margin:1rem 0">
     <summary style="cursor:pointer;color:var(--accent);font-weight:700">展开看一条入库记录（示例）</summary>
     <pre><code>{
@@ -56,24 +53,25 @@ export const posts = [
   </details>
   <h2 id="recall">三、Top-K 粗召回：相似度排完，先留下多少？</h2>
   <p>收到问题后，系统先把问题向量化，从向量库里快速找相近的文本块。用余弦相似度时，方向越接近通常得分越高；库很大时，可以用近似最近邻（ANN）索引快速找候选，不必逐一遍历所有片段。</p>
-  ${ragOriginal('rag-original-cosine',1140,1172,'余弦相似度演示：向量 A 与向量 B 的夹角为 42 度，余弦相似度约为 0.7431。','图 6｜原版余弦相似度演示截图。夹角为 42° 时，cos(42°) 约为 0.7431；夹角为 0°、90°、180° 时分别为 1、0、−1。')}
+  ${ragOriginal('rag-original-cosine',1140,1172,'余弦相似度演示：向量 A 与向量 B 的夹角为 42 度，余弦相似度约为 0.7431。','图 5｜原版余弦相似度演示截图。夹角为 42° 时，cos(42°) 约为 0.7431；夹角为 0°、90°、180° 时分别为 1、0、−1。')}
   <p><strong>Top-K 的 K 是候选数量，不是最终喂给模型的数量。</strong>比如从十万个已授权可查的片段里，先召回最可能相关的 50 段。K 太小，漏掉的视频证据之后无法靠精排补回来；K 太大，精排要读的文本就更多。目标是先把可能有用的证据找全，而不是一步挑出高质量答案。</p>
-  ${ragFigure('rag-retrieval-funnel',325,'十万段中召回五十段、过滤后剩三十段、精排保留十段、最后选择三到五段。','图 7｜漏斗里的数字是示例。召回、精排和最终上下文有各自的数量上限。')}
-  <p>向量检索擅长理解「并发时改一个 Map」和「多线程写入」的语义对应；遇到 <code>JDK 7</code>、错误码或准确的函数名，BM25 关键词检索更擅长抓住这些原词。两路可以并行，再用 RRF（倒数排名融合）按名次合并候选，不必把不同检索器的原始分数硬相加。</p>
+  ${ragOriginal('rag-original-retrieval-stages',1123,1148,'多阶段检索示例：从十万个片段召回五十段，去重过滤后剩三十段，精排保留十段，最后选出五段加入 Prompt。','图 6｜多阶段检索原图。50、30、10、5 是示例：先找全候选，再给最能回答问题的片段留位置。')}
+  <p>向量检索擅长理解「并发时改一个 Map」和「多线程写入」的语义对应；遇到 <code>JDK 7</code>、错误码或准确的函数名，BM25 关键词检索更擅长抓住这些原词。如果问题同时问并发写入和旧版扩容，还可以改写成两条子查询，各自找一批候选。</p>
+  <p>把不同路径得到的候选合并、去重，再交给精排。用 RRF（倒数排名融合）时，按名次合并，不必把不同检索器的原始分数硬相加。</p>
+  ${ragOriginal('rag-original-hybrid-retrieval',1128,606,'用户问题可同时走向量召回、关键词召回和多查询召回，候选经融合与去重后交给 Rerank。','图 7｜多路召回原图。各路可以有自己的候选上限；图中的 Top 30 是另一组演示参数，不是图 6 去重后的 30 段。')}
   <h2 id="reranking">四、精筛：相似的片段，不一定能回答问题</h2>
   <h3>1. 先过滤和去重</h3>
   <p>访问权限要在召回前或召回时强制执行，不能等文本已经进入模型再处理。拿到候选后，可以合并高度重复的讲义副本，去掉空白段落，或按提问中的版本过滤。注意不要只凭某个相似度分数就删掉证据：问题写得不一样，分数分布也会变。</p>
   <h3>2. Rerank：让模型同时读问题和候选原文</h3>
   <p>向量粗召回可以预先给资料编码，所以很快。常见的 Reranker（重排模型）会把<strong>问题和一个候选片段一起读</strong>，再打一个针对这道问题的相关性分数。「HashMap 的常用 API」和问题同属一个主题，但「并发写入可能覆盖更新」才直接解释原因。重排就是把第二种片段往前提。</p>
-  ${ragFigure('rag-rerank-comparison',282,'粗排将 HashMap 简介和常见 API 排在前面；精排将并发写入覆盖和 JDK 7 并发扩容上移到前两位。','图 8｜同一批候选，粗排看语义接近程度，精排更关注它能不能回答这道题。')}
-  <p>在图 7 的例子里，Reranker 要读的是去重后的 30 段，而不是整库 10 万段。它可以保留前 10 段给下一步选择，但无法凭空找回一段未被粗召回选中的视频。</p>
+  ${ragOriginal('rag-original-encoder-comparison',1141,1231,'双编码器分别编码问题和候选文本，再算余弦相似度；交叉编码器联合读取问题和候选文本，再判断候选是否能回答问题。','图 8｜双编码器与交叉编码器对照。图中的 0.94 和 0.42 是两种不同评分的示意值，不能直接比较。')}
+  <p>在图 6 的例子里，Reranker 要读的是去重后的 30 段，而不是整库 10 万段。它可以保留前 10 段给下一步选择，但无法凭空找回一段未被粗召回选中的视频。</p>
   <h3>3. 选上下文：少一点重复，多一点覆盖</h3>
   <p>如果前三名都在说「并发写入会覆盖」，三段全用仍然答不出「JDK 7 扩容有什么特殊问题」。这时保留一段讲并发写入的原文，再拿一段讲 JDK 7 扩容的原文，通常比三段相似文本更有用。可手动按子问题挑证据，也可用 MMR 兼顾与问题的相关性和已选片段的重复度。</p>
-  ${ragFigure('rag-context-selection',290,'留下一段并发写入证据和一段 JDK 7 扩容证据，去掉重复片段；两段原文和出处与指令、问题一起进入 Prompt。','图 9｜一段回答「为什么丢失更新」，另一段回答「旧版扩容会怎样」。证据互补比数量多更重要。')}
   <p>有的片段只说「所以会成环」，那就取前一段补足条件。补完后按实际 Token 算总长度，把系统指令、用户问题、出处标签和输出都计入预算。遇到预算不足，优先删除重复证据，而不是把关键结论截掉。</p>
   <h2 id="answer">五、拼 Prompt：模型需要读到证据原文</h2>
   <p>提示词可以拆成三块：<strong>告诉模型怎么答、给它选中的证据、放上用户的问题。</strong>Embedding 向量只用来找材料，发送给生成模型的是片段原文和来源。</p>
-  ${ragOriginal('rag-original-prompt',1143,816,'完整提示词由三块组成：系统指令、检索到的 HashMap 相关文本，以及用户的原始问题。','图 10｜原版 Prompt 示意图。截图里展示的是三块的拼接方式；下方文字示例还给关键证据编号，并写出页码和时间戳。')}
+  ${ragOriginal('rag-original-prompt',1143,816,'完整提示词由三块组成：系统指令、检索到的 HashMap 相关文本，以及用户的原始问题。','图 9｜原版 Prompt 示意图。截图里展示的是三块的拼接方式；下方文字示例还给关键证据编号，并写出页码和时间戳。')}
   <pre><code>指令：基于证据回答。引用用 [1]、[2] 标记。
       证据不足就说明缺什么，不要补造来源。
 证据 [1]（讲义，第 15 页）：HashMap 不提供并发写入同步。
