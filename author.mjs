@@ -49,7 +49,7 @@ const workRef = 'refs/remotes/origin/main';
 const relativeLink = /^(?:(?:\.\/)?[a-z0-9-]+\.(?:html|png|jpe?g|gif|webp|avif|svg))?(?:#[a-z0-9_-]+)?$/i;
 
 class InputError extends Error {
-  constructor(message,status=400) {super(message);this.status=status;}
+  constructor(message,status=400,publicCode) {super(message);this.status=status;this.publicCode=publicCode;}
 }
 function toImageAsset(src) {
   const m=/^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(src);
@@ -291,6 +291,7 @@ const server=createServer(async(req,res)=>{
       return send(200,await readFile(join(root,file)),type+'; charset=utf-8');
     }
     if(req.method==='GET'&&path==='/api/blog') return send(200,await load());
+    if(req.method==='GET'&&path==='/api/session') return send(200,{csrf});
     if(req.method==='GET'&&path===`/${basename(path)}`&&images.test(basename(path))){
       const name=basename(path);
       const {stdout}=await exe('git',['show',`${workRef}:${name}`],{cwd:root,encoding:'buffer',timeout:10000,maxBuffer:15*1024*1024}).catch(()=>({}));
@@ -299,13 +300,15 @@ const server=createServer(async(req,res)=>{
       return send(200,stdout,imageType(name));
     }
     if(req.method==='POST'&&(path==='/api/publish'||path==='/api/delete')){
-      if(req.headers.origin!==origin||req.headers['x-author-csrf']!==csrf||req.headers['content-type']?.split(';')[0]!=='application/json') throw new InputError('编辑会话无效，请刷新。',403);
+      if(req.headers.origin!==origin) throw new InputError('请从作者工作台的私有地址打开此页面，再操作。',403,'editor_origin');
+      if(req.headers['content-type']?.split(';')[0]!=='application/json') throw new InputError('无法读取编辑器提交的内容。',415);
+      if(req.headers['x-author-csrf']!==csrf) throw new InputError('编辑会话已更新。请先保存本机草稿，刷新工作台后重试。',403,'stale_editor_session');
       return send(200,path==='/api/delete'?await deletePost(await bodyFor(req,4096)):await publish(await bodyFor(req)));
     }
     return send(404,{error:'页面不存在。'});
   } catch(error){
     if(!(error instanceof InputError)) console.error(error.code||error.name);
-    if(!res.headersSent) send(error.status||500,{error:error.status?error.message:'无法读取或构建博客，请稍后重试。'});
+    if(!res.headersSent) send(error.status||500,{error:error.status?error.message:'无法读取或构建博客，请稍后重试。',code:error.publicCode});
   }
 });
 server.listen(port,'127.0.0.1',()=>console.log(`作者编辑器：${origin}`));

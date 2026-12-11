@@ -379,15 +379,38 @@ q('#draft').addEventListener('click',async ()=>{
     }
   }catch{tell('无法保存本机草稿。请复制正文留存。',true);}
 });
+async function sendEditorAction(path,record){
+  const json=async (url,options)=>{
+    const response=await fetch(url,{mode:'same-origin',credentials:'same-origin',redirect:'error',...options});
+    return {response,payload:await response.json()};
+  };
+  const body=JSON.stringify(record);
+  const send=token=>json(path,{method:'POST',headers:{'Content-Type':'application/json','X-Author-CSRF':token},body});
+  let result;
+  try{result=await send(data.csrf);}
+  catch{throw new Error('连接中断。请先保存本机草稿，重新打开工作台，确认这次操作是否已成功后再试。');}
+  // Retry only when the server explicitly rejected the old token before making any changes.
+  if(result.response.status===403&&result.payload?.code==='stale_editor_session'){
+    let session;
+    try{session=await json('/api/session',{cache:'no-store'});}
+    catch{throw new Error('无法恢复编辑会话。请先保存本机草稿，再刷新工作台。');}
+    if(!session.response.ok||!/^[a-f0-9]{64}$/.test(session.payload?.csrf||'')){
+      throw new Error('无法恢复编辑会话。请先保存本机草稿，再刷新工作台。');
+    }
+    data.csrf=session.payload.csrf;
+    try{result=await send(data.csrf);}
+    catch{throw new Error('连接中断。请先保存本机草稿，重新打开工作台，确认这次操作是否已成功后再试。');}
+  }
+  if(!result.response.ok)throw new Error(result.payload?.error||'操作未完成，请刷新后重试。');
+  return result.payload;
+}
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||readingImages||!form.reportValidity())return;
   if(!confirm('发布后，任何访问博客的人都能看到这篇文章。现在发布？'))return;
   const record=input(), draftKey=key(current);
   setPending(true);tell('正在生成页面并提交到 GitHub…');
   try{
-    const r=await fetch('/api/publish',{method:'POST',headers:{'Content-Type':'application/json','X-Author-CSRF':data.csrf},body:JSON.stringify(record)});
-    const result=await r.json();
-    if(!r.ok)throw new Error(result.error);
+    const result=await sendEditorAction('/api/publish',record);
     dirty=false;bodyTouched=false;
     await removeDraft(draftKey);
     try{await sync();openPost(data.posts.find(p=>p.slug===record.slug)||{...record,revision:result.revision},true);}
@@ -427,12 +450,7 @@ confirmDelete.addEventListener('click',async()=>{
   const oldIndex=data.posts.findIndex(p=>p.slug===target.slug);
   deleting=true;setPending(true);updateDeleteControls();
   try{
-    const res=await fetch('/api/delete',{
-      method:'POST',headers:{'Content-Type':'application/json','X-Author-CSRF':data.csrf},
-      body:JSON.stringify({slug:target.slug,revision:target.revision,confirmation:deleteInput.value.trim()})
-    });
-    const outcome=await res.json();
-    if(!res.ok)throw new Error(outcome.error);
+    const outcome=await sendEditorAction('/api/delete',{slug:target.slug,revision:target.revision,confirmation:deleteInput.value.trim()});
     if(outcome.deleted!==target.slug)throw new Error('未确认删除，请刷新核对文章列表。');
     deleteDialog.close();
     try{await sync();}
