@@ -44,7 +44,14 @@
   <figure style="width:100%;max-width:43rem;margin:1.45rem auto"><img src="./rag-original-hybrid-retrieval.png" width="1128" height="606" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="用户问题可同时走向量召回、关键词召回和多查询召回，候选经融合与去重后交给 Rerank。"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">图 7｜多路召回原图。各路可以有自己的候选上限；图中的 Top 30 是另一组演示参数，不是图 6 去重后的 30 段。 <a href="./rag-original-hybrid-retrieval.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：用户问题可同时走向量召回、关键词召回和多查询召回，候选经融合与去重后交给 Rerank。</span></a></figcaption></figure>
   <h2 id="reranking">四、精筛：相似的片段，不一定能回答问题</h2>
   <h3 id="section-4-1">1. 先过滤和去重</h3>
-  <p>访问权限要在召回前或召回时强制执行，不能等文本已经进入模型再处理。拿到候选后，可以合并高度重复的讲义副本，去掉空白段落，或按提问中的版本过滤。注意不要只凭某个相似度分数就删掉证据：问题写得不一样，分数分布也会变。</p>
+  <ul>
+    <li><strong>相似度阈值过滤：</strong>过滤相似度过低的文本，减少无关信息的干扰。</li>
+    <li><strong>元数据过滤：</strong>按文件类型、时间、知识库分类、文档来源等信息缩小候选范围。</li>
+    <li><strong>权限过滤：</strong>确保用户只能检索有权访问的文档。这一步应在召回前或召回时执行，不能等到精排才过滤。</li>
+    <li><strong>重复文本过滤：</strong>移除由 Chunk Overlap（相邻分块重叠）或重复文档产生的冗余文本。</li>
+    <li><strong>内容有效性过滤：</strong>过滤空文本、乱码和无意义的页眉页脚等内容。</li>
+  </ul>
+  <p><strong>注意：</strong>相似度阈值不能随意设得太高，否则真正相关的文本可能在精排之前就被过滤掉。不同 Embedding 模型的分数分布也不相同，换模型后不要照搬旧阈值。</p>
   <h3 id="section-4-2">2. Rerank：让模型同时读问题和候选原文</h3>
   <p>向量粗召回可以预先给资料编码，所以很快。常见的 Reranker（重排模型）会把<strong>问题和一个候选片段一起读</strong>，再打一个针对这道问题的相关性分数。「HashMap 的常用 API」和问题同属一个主题，但「并发写入可能覆盖更新」才直接解释原因。重排就是把第二种片段往前提。</p>
   <figure style="width:100%;max-width:47rem;margin:1.45rem auto"><img src="./rag-original-encoder-comparison.png" width="1141" height="1231" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="双编码器分别编码问题和候选文本，再算余弦相似度；交叉编码器联合读取问题和候选文本，再判断候选是否能回答问题。"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">图 8｜双编码器与交叉编码器对照。图中的 0.94 和 0.42 是两种不同评分的示意值，不能直接比较。 <a href="./rag-original-encoder-comparison.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：双编码器分别编码问题和候选文本，再算余弦相似度；交叉编码器联合读取问题和候选文本，再判断候选是否能回答问题。</span></a></figcaption></figure>
