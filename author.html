@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>作者工作台 · 开发手记</title><link rel="stylesheet" href="/author.css"><script src="/author.js" defer></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>作者工作台 · 开发手记</title><link rel="stylesheet" href="/author.css"><link rel="stylesheet" href="/code-highlight.css"><script src="/highlight.min.js" defer></script><script src="/code-highlight.js" defer></script><script src="/author.js" defer></script></head>
 <body><header class="bar"><div><span class="eyebrow">DEV FIELD NOTES / PRIVATE</span><h1>开发手记 · 作者工作台</h1></div><a href="https://ser386.github.io/kaifa-shouji/" target="_blank" rel="noreferrer">查看公开博客 ↗</a></header>
 <main class="layout">
 <aside class="panel"><div class="section"><h2>文章</h2><button id="new" type="button" disabled>＋ 新增文章</button></div><div id="articles" aria-label="文章列表"></div></aside>
@@ -24,7 +24,8 @@
     <button type="button" data-command="italic">斜体</button>
     <button type="button" data-command="insertUnorderedList">列表</button>
     <button type="button" data-command="formatBlock" data-value="blockquote">引用</button>
-    <button type="button" data-command="formatBlock" data-value="pre">代码块</button>
+    <button type="button" id="insert-code">代码块</button>
+    <button type="button" id="edit-code" hidden>编辑代码块</button>
     <button type="button" id="link">链接</button>
     <button type="button" id="image">已有配图</button>
     <button type="button" id="upload-image">插入本地图片</button>
@@ -48,4 +49,11 @@
 </section>
 </main>
 <dialog id="image-dialog"><h2>插入已有配图</h2><label>选择图片<select id="image-name"></select></label><label>图片说明<input id="image-alt" maxlength="160"></label><div class="dialog-actions"><button type="button" id="image-cancel">取消</button><button type="button" class="primary" id="image-add">插入</button></div></dialog>
+<dialog id="code-dialog" aria-labelledby="code-dialog-title">
+  <h2 id="code-dialog-title">插入代码块</h2>
+  <label>代码语言<select id="code-language"></select></label>
+  <label>代码<textarea id="code-text" rows="12" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" required placeholder="在这里粘贴或输入代码"></textarea></label>
+  <small>保持原始缩进。选「纯文本」可关闭高亮；点「预览正文」查看效果。</small>
+  <div class="dialog-actions"><button type="button" id="code-cancel">取消</button><button type="button" class="primary" id="code-apply">应用</button></div>
+</dialog>
 </body></html>

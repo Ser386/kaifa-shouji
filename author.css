@@ -25,3 +25,9 @@ dialog{border:1px solid var(--line);width:min(480px,92vw);padding:18px;color:inh
 .image-caption{grid-column:1/-1;font-size:.85rem;grid-template-columns:auto minmax(0,1fr);align-items:center}.image-caption input{padding:.3rem .5rem}
 .edit img{cursor:pointer}.edit img[data-author-selected]{outline:2px solid #2671b9;outline-offset:3px}
 @media(max-width:560px){.image-size{grid-template-columns:1fr}.image-caption{grid-template-columns:1fr}}
+
+#code-dialog{width:min(700px,94vw)}#code-text{font:14px/1.55 ui-monospace,Consolas,monospace;white-space:pre;overflow:auto;tab-size:4}
+.edit pre[data-author-code]{cursor:pointer;position:relative;padding-top:2rem;border:1px solid var(--line);white-space:pre;tab-size:4}
+.edit pre[data-author-code]::before{content:attr(data-author-code);position:absolute;top:.32rem;left:.75rem;font:600 .76rem/1.4 system-ui,sans-serif;color:var(--accent)}
+.edit pre[data-author-code] code{color:inherit;background:transparent;font:inherit}
+.edit pre[data-author-code-selected]{outline:2px solid #2671b9;outline-offset:1px}

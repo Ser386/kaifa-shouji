@@ -30,7 +30,11 @@ const exe = promisify(execFile);
 const run = (cmd,args,cwd=root) => exe(cmd,args,{cwd,timeout:45000,maxBuffer:2*1024*1024,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
 const git = (...args) => run('git',args);
 const stable = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
-const files = { '/':['author.html','text/html'], '/author.js':['author.js','text/javascript'], '/author.css':['author.css','text/css'] };
+const files = {
+  '/':['author.html','text/html'], '/author.js':['author.js','text/javascript'], '/author.css':['author.css','text/css'],
+  '/highlight.min.js':['highlight.min.js','text/javascript'],
+  '/code-highlight.js':['code-highlight.js','text/javascript'], '/code-highlight.css':['code-highlight.css','text/css'],
+};
 const images = /^[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 const localImage = /^(?:\.\/)?[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 const colors = ['sky','lilac','lime','peach','mint'];

@@ -21,6 +21,9 @@ const imageURL=/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/i;
 function bodyHTML(){
   const clone=editor.cloneNode(true);
   for(const img of clone.querySelectorAll('[data-author-selected]')) img.removeAttribute('data-author-selected');
+  for(const pre of clone.querySelectorAll('[data-author-code]')){
+    for(const attr of ['data-author-code','data-author-code-selected','contenteditable','tabindex','aria-label'])pre.removeAttribute(attr);
+  }
   return clone.innerHTML;
 }
 function setSelectedImage(img){
@@ -142,6 +145,65 @@ q('#local-image').addEventListener('change',e=>{
   void insertPhotos(files);
 });
 
+const codeDialog=q('#code-dialog'), codeLang=q('#code-language'), codeText=q('#code-text');
+const editCodeButton=q('#edit-code');
+let activeCode, codeTarget, codeBefore, codeOpener;
+for(const [value,label] of Object.entries(window.BlogCode.languages))codeLang.add(new Option(label,value));
+function markCodeBlock(pre){
+  pre.dataset.authorCode=window.BlogCode.languages[window.BlogCode.languageOf(pre)];
+  pre.setAttribute('contenteditable','false');pre.tabIndex=0;
+  pre.setAttribute('aria-label',pre.dataset.authorCode+'代码块，按 Enter 编辑');
+}
+function selectCode(pre){
+  if(activeCode)activeCode.removeAttribute('data-author-code-selected');
+  activeCode=pre&&editor.contains(pre)?pre:null;
+  editCodeButton.hidden=!activeCode;
+  if(activeCode)activeCode.dataset.authorCodeSelected='';
+}
+function showCodeDialog(target=null){
+  if(busy||readingImages||isPreview())return;
+  codeTarget=target&&editor.contains(target)?target:null;
+  codeBefore=codeTarget?null:figurePosition();
+  codeOpener=codeTarget||q('#insert-code');
+  q('#code-dialog-title').textContent=codeTarget?'编辑代码块':'插入代码块';
+  codeLang.value=codeTarget?window.BlogCode.languageOf(codeTarget):'auto';
+  codeText.value=codeTarget?.querySelector('code')?.textContent??codeTarget?.textContent??'';
+  codeDialog.showModal();
+  codeText.focus();
+}
+q('#insert-code').addEventListener('click',()=>showCodeDialog());
+editCodeButton.addEventListener('click',()=>showCodeDialog(activeCode));
+editor.addEventListener('click',e=>selectCode(e.target.closest('pre')));
+editor.addEventListener('dblclick',e=>{
+  const pre=e.target.closest('pre');if(pre){e.preventDefault();showCodeDialog(pre);}
+});
+editor.addEventListener('keydown',e=>{
+  if(e.target.matches('pre[data-author-code]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showCodeDialog(e.target);}
+});
+q('#code-cancel').addEventListener('click',()=>codeDialog.close());
+codeDialog.addEventListener('close',()=>{if(codeOpener?.isConnected)codeOpener.focus();});
+q('#code-apply').addEventListener('click',()=>{
+  const raw=codeText.value.replace(/\r\n?/g,'\n');
+  if(!raw.trim()){codeText.reportValidity();codeText.focus();return;}
+  const inserting=!codeTarget||!editor.contains(codeTarget);
+  const pre=inserting?document.createElement('pre'):codeTarget;
+  const code=document.createElement('code');
+  const lang=window.BlogCode.normalize(codeLang.value);
+  code.textContent=raw;
+  if(lang!=='auto')code.className='language-'+lang;
+  pre.replaceChildren(code);
+  if(inserting){
+    const before=codeBefore?.parentNode===editor?codeBefore:null;
+    editor.insertBefore(pre,before);
+    if(!pre.nextSibling){
+      const line=document.createElement('p');line.append(document.createElement('br'));editor.append(line);
+    }
+  }
+  markCodeBlock(pre);selectCode(pre);bodyTouched=true;dirty=true;
+  codeOpener=pre;codeDialog.close();
+  tell('代码语言：'+window.BlogCode.languages[lang]+'。点「预览正文」查看高亮。');
+});
+
 let dbPromise;
 function photoDraftDB(){
   if(!dbPromise)dbPromise=new Promise((resolve,reject)=>{
@@ -190,12 +252,15 @@ function render(p){
   for(const k of ['title','slug','column','date','minutes','topic','summary']) fields[k].value=p[k]??'';
   setSelectedImage(null);
   editor.innerHTML=p.body||'';
+  selectCode(null);
+  for(const pre of editor.querySelectorAll('pre'))markCodeBlock(pre);
 }
 function showPreview(value){
   if(value){
     const h=document.createElement('h2'),intro=document.createElement('p'),copy=document.createElement('div');
     h.textContent=fields.title.value||'未命名文章';intro.textContent=fields.summary.value;
     for(const child of editor.childNodes) copy.append(child.cloneNode(true));
+    window.BlogCode.render(copy);
     preview.replaceChildren(h,intro,copy);
   }
   preview.hidden=!value;editor.hidden=value;toolbar.hidden=value;q('#image-help').hidden=value;
