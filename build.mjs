@@ -1,34 +1,55 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { writeFile } from 'node:fs/promises';
 import { posts } from './posts.mjs';
-const out = '.';
-await mkdir(out, {recursive:true});
-const icon=(name, body)=>'<svg class="icon '+name+'" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+body+'</svg>';
-const search=icon('glass','<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>');
-const moon=icon('moon','<path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/>');
-const clock=icon('clock','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/>');
-const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const path=p=>'/'+p.slug+'.html';
-const date=p=>p.date.replaceAll('-','.');
-const tag=p=>'<span class="tag '+p.color+'">'+p.category+'</span>';
-const meta=p=>'<div class="meta"><time datetime="'+p.date+'">'+date(p)+'</time><span>'+clock+p.minutes+' 分钟阅读</span></div>';
-const mark='<span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
-// Convert repository-root links to page-relative links so a Pages project can
-// live at /<repo>/, at /, or on a custom domain without any reconfiguration.
-const relativeLinks = (html, depth) => html.replace(/\b(href|src)="\/(?!\/)([^"]*)"/g,
-  (_, attr, target) => attr+'="'+(depth ? '../'.repeat(depth) : './')+target+'"');
-const nav=current=>'<header class="sitehead"><div class="shell bar"><a class="brand" href="/">'+mark+'<span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="/" '+(current==='home'?'aria-current="page"':'')+'>首页</a><a href="/#articles">文章</a><a href="/about.html" '+(current==='about'?'aria-current="page"':'')+'>关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观">'+moon+'</button></div></header>';
-const foot='<footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer>';
-const layout=(title,desc,main,current='')=>'<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="'+esc(desc)+'"><title>'+esc(title)+'</title><link rel="stylesheet" href="/style.css"><link rel="icon" href="/icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="/app.js" defer></script></head><body><a class="skip" href="#main">跳转至内容</a>'+nav(current)+'<main id="main" class="shell">'+main+'</main>'+foot+'</body></html>';
-const art='<div class="hero-graphic" aria-hidden="true"><svg viewBox="0 0 520 310" fill="none"><defs><pattern id="grid" width="23" height="23" patternUnits="userSpaceOnUse"><path d="M23 0H0v23" stroke="#fff" opacity=".13"/></pattern><radialGradient id="glow"><stop stop-color="#a4ee80" stop-opacity=".22"/><stop offset="1" stop-color="#a4ee80" stop-opacity="0"/></radialGradient></defs><rect width="520" height="310" fill="url(#grid)"/><ellipse cx="307" cy="154" rx="226" ry="170" fill="url(#glow)"/><path d="M260 55 411 127 260 199 109 127 260 55Z" fill="#244e3f" stroke="#c2fd9f" stroke-width="2"/><path d="m109 148 151 72 151-72M109 174l151 72 151-72" stroke="#a8e68a" stroke-width="1.7"/><path d="m132 127 128 61 128-61-128-61-128 61Z" stroke="#c2fd9f" stroke-opacity=".42"/><path d="m190 127 70-33 70 33-70 33-70-33Z" fill="#bcf791" stroke="#dcffbb" stroke-width="2"/><path d="m256 116-13 11 13 10m8-21 13 11-13 10" stroke="#244139" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M157 105 93 76H68m278 96 50 38h51M259 247v29h34" stroke="#8acad1" stroke-opacity=".74" stroke-dasharray="3 4"/><circle cx="68" cy="76" r="4" fill="#a8e68a"/><circle cx="447" cy="210" r="4" fill="#a8e68a"/><circle cx="293" cy="276" r="4" fill="#a8e68a"/><path d="M41 40h10m-5-5v10m410 222h10m-5-5v10m-7-226h10m-5-5v10" stroke="#c0f59f" opacity=".6"/></svg></div>';
-const feature=posts[0];
-const item=p=>'<article class="post-card" data-category="'+esc(p.category)+'" data-search="'+esc([p.title,p.summary,p.category,p.body.replace(/<[^>]+>/g,' ')].join(' '))+'"><div class="card-visual '+p.color+'" aria-hidden="true"></div><div class="card-body">'+tag(p)+'<h3><a href="'+path(p)+'">'+esc(p.title)+'</a></h3><p>'+esc(p.summary)+'</p>'+meta(p)+'</div></article>';
-const home='<section class="hero"><div class="hero-copy"><p class="kicker"><span></span> DEV FIELD NOTES</p><h1>开发手记<span>。</span></h1><p>把复杂的技术讲清楚。<br>记录 Web 开发、数据库与 AI 工程里的实践与思考。</p><a class="primary" href="#articles">浏览全部文章</a></div>'+art+'</section><section class="section featured" aria-labelledby="featuredTitle"><div class="section-head"><div><p class="eyebrow">EDITOR’S PICK</p><h2 id="featuredTitle">精选文章</h2></div></div><article class="featured-card"><div class="featured-copy">'+tag(feature)+'<h3><a href="'+path(feature)+'">'+esc(feature.title)+'</a></h3><p>'+esc(feature.summary)+'</p>'+meta(feature)+'<a class="readlink" href="'+path(feature)+'">阅读全文</a></div><div class="featured-art" aria-hidden="true"><div class="flow"><span>原始资料</span><i></i><span>文本切片</span><i></i><span>证据检索</span><i></i><span>生成回答</span></div></div></article></section><section id="articles" class="section" aria-labelledby="articlesTitle"><div class="section-head article-head"><div><p class="eyebrow">THE ARCHIVE</p><h2 id="articlesTitle">全部文章</h2></div><label class="searchbox">'+search+'<span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章…" autocomplete="off"></label></div><div class="filters" aria-label="按分类筛选">'+['全部','Web 开发','数据库','AI 工程'].map((c,i)=>'<button type="button" data-filter="'+c+'" aria-pressed="'+(!i)+'">'+c+'</button>').join('')+'</div><p id="result-count" class="count" aria-live="polite">'+posts.length+' 篇文章</p><div class="post-grid">'+posts.map(item).join('')+'</div><p id="empty" class="empty" hidden>没找到相关文章。可以换一个关键词，或选择「全部」。</p></section>';
-await writeFile(out+'/index.html',relativeLinks(layout('开发手记 | 中文技术博客','把复杂的技术讲清楚。开发手记，记录 Web 开发、数据库与 AI 工程。',home,'home'), 0));
-for(const p of posts){
+import { columns, columnsById, trail } from './columns.mjs';
 
- const article='<article class="reading"><header class="article-top"><a class="return" href="/#articles">返回文章列表</a><div class="intro">'+tag(p)+'<h1>'+esc(p.title)+'</h1><p>'+esc(p.summary)+'</p>'+meta(p)+'</div></header><div class="prose">'+p.body+'</div><div class="end"><a class="readlink" href="/#articles">浏览其他文章</a></div></article>';
- await writeFile(out+path(p), relativeLinks(layout(p.title+' | 开发手记',p.summary,article), 0));
+const icon = (name, body) => `<svg class="icon ${name}" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+const search = icon('glass','<circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 4 4"/>');
+const moon = icon('moon','<path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/>');
+const clock = icon('clock','<circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/>');
+const folder = icon('folder','<path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/>');
+const arrow = icon('column-arrow','<path d="M5 12h13m-5-5 5 5-5 5"/>');
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const path = p => './' + p.slug + '.html';
+const columnPath = c => './column-' + c.id + '.html';
+const topColumns = columns.filter(c => !c.parent);
+const postTrails = new Map(posts.map(p => [p, trail(p.column)]));
+const listFor = c => posts.filter(p => postTrails.get(p).includes(c));
+const tag = p => `<span class="tag ${p.color}">${esc(columnsById.get(p.column).name)}</span>`;
+const meta = p => `<div class="meta"><time datetime="${p.date}">${p.date.replaceAll('-','.')}</time><span>${clock}${p.minutes} 分钟阅读</span></div>`;
+const mark = '<span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
+const nav = current => `<header class="sitehead"><div class="shell bar"><a class="brand" href="./">${mark}<span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./"${current === 'home' ? ' aria-current="page"' : ''}>首页</a><a class="nav-columns" href="./#columns"${current === 'column' ? ' aria-current="location"' : ''}>${folder}专栏</a><a href="./#articles">文章</a><a href="./about.html"${current === 'about' ? ' aria-current="page"' : ''}>关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观">${moon}</button></div></header>`;
+const foot = '<footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer>';
+const layout = (title, desc, main, current='') => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="${esc(desc)}"><title>${esc(title)}</title><link rel="stylesheet" href="./style.css?v=columns-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=columns-1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a>${nav(current)}<main id="main" class="shell">${main}</main>${foot}</body></html>`;
+const heading = (id, title, eyebrow) => `<div class="section-head"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${title}</h2></div></div>`;
+const sticker = c => `<span class="column-sticker ${c.tone}" aria-hidden="true">${icon('column-icon', c.glyph)}</span>`;
+const tiles = (list, compact=false) => `<ul class="column-grid${compact ? ' column-grid--sub' : ''}">${list.map(c => `<li><a class="column-tile" href="${columnPath(c)}"><span class="column-tile-top">${sticker(c)}${arrow}</span><strong>${esc(c.name)}</strong><span class="column-caption">${esc(c.caption)}</span><span class="column-count">${listFor(c).length} 篇文章</span></a></li>`).join('')}</ul>`;
+const breadcrumb = (chain, onColumnPage=false) => `<nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li>${chain.map((c,i) => onColumnPage && i === chain.length-1 ? `<li><span aria-current="page">${esc(c.name)}</span></li>` : `<li><a href="${columnPath(c)}">${esc(c.name)}</a></li>`).join('')}</ol></nav>`;
+const item = p => {
+  const chain = postTrails.get(p);
+  const text = [p.title,p.summary,p.topic,...chain.map(c => c.name),p.body.replace(/<[^>]+>/g,' ')].filter(Boolean).join(' ').replace(/\s+/g,' ').trim();
+  return `<article class="post-card" data-category="${chain[0].id}" data-search="${esc(text)}"><div class="card-visual ${p.color}" aria-hidden="true"></div><div class="card-body">${tag(p)}<h3><a href="${path(p)}">${esc(p.title)}</a></h3><p>${esc(p.summary)}</p>${meta(p)}</div></article>`;
+};
+const feature = posts[0];
+const home = `
+<section class="hero"><div class="hero-copy"><p class="kicker"><span></span> DEV FIELD NOTES</p><h1>开发手记<span>。</span></h1><p>把复杂的技术讲清楚。<br>从前端、后端到 Agent、测试与计算机基础。</p><a class="primary" href="#articles">浏览全部文章</a></div><div class="hero-graphic" aria-hidden="true"></div></section>
+<section id="columns" class="section" aria-labelledby="columnsTitle">${heading('columnsTitle','技术专栏','EXPLORE BY TOPIC')}${tiles(topColumns)}</section>
+<section class="section featured" aria-labelledby="featuredTitle">${heading('featuredTitle','精选文章','EDITOR’S PICK')}<article class="featured-card"><div class="featured-copy">${tag(feature)}<h3><a href="${path(feature)}">${esc(feature.title)}</a></h3><p>${esc(feature.summary)}</p>${meta(feature)}<a class="readlink" href="${path(feature)}">阅读全文</a></div><div class="featured-art" aria-hidden="true"><div class="flow"><span>原始资料</span><i></i><span>文本切片</span><i></i><span>证据检索</span><i></i><span>生成回答</span></div></div></article></section>
+<section id="articles" class="section" aria-labelledby="articlesTitle"><div class="section-head article-head"><div><p class="eyebrow">THE ARCHIVE</p><h2 id="articlesTitle">全部文章</h2></div><label class="searchbox">${search}<span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章…" autocomplete="off"></label></div><div class="filters" role="group" aria-label="按专栏筛选"><button type="button" data-filter="all" aria-pressed="true">全部</button>${topColumns.map(c => `<button class="column-filter" type="button" data-filter="${c.id}" aria-pressed="false">${icon('filter-icon',c.glyph)}${esc(c.name)}</button>`).join('')}</div><p id="result-count" class="count" aria-live="polite">${posts.length} 篇文章</p><div class="post-grid">${posts.map(item).join('')}</div><p id="empty" class="empty" hidden>没找到相关文章。可以换一个关键词，或选择「全部」。</p></section>`;
+await writeFile('index.html',layout('开发手记 | 中文技术博客','五个技术专栏：前端、后端、Agent 开发、测试开发与计算机基础。',home,'home'));
+
+for (const c of columns) {
+  const children = columns.filter(child => child.parent === c.id);
+  const matches = listFor(c);
+  const sub = children.length ? `<section class="section" aria-labelledby="topicsTitle">${heading('topicsTitle','子栏目','SUBTOPICS')}${tiles(children,true)}</section>` : '';
+  const entries = matches.length ? `<p class="count">${matches.length} 篇文章</p><div class="post-grid">${matches.map(item).join('')}</div>` : '<p class="empty">这个栏目暂时还没有文章。</p>';
+  const content = `<section class="section column-page" aria-labelledby="columnTitle">${breadcrumb(trail(c.id),true)}<div class="column-banner">${sticker(c)}<div><p class="eyebrow">DEV FIELD NOTES / 专栏</p><h1 id="columnTitle">${esc(c.name)}</h1><p>${esc(c.caption)}</p></div></div></section>${sub}<section class="section" aria-labelledby="entriesTitle">${heading('entriesTitle','专栏文章','ARTICLES')}${entries}</section>`;
+  await writeFile(columnPath(c),layout(c.name+' | 开发手记',c.caption,content,'column'));
 }
-await writeFile(out+'/about.html',relativeLinks(layout('关于 | 开发手记','了解开发手记的内容和栏目。','<article class="reading"><header class="article-top"><a class="return" href="/">返回首页</a><div class="intro"><p class="eyebrow">ABOUT THE BLOG</p><h1>关于开发手记</h1><p>一个用来积累开发方法和实践笔记的中文技术博客。</p></div></header><div class="prose"><p>这里关注从问题出发的技术解释。每篇文章尽量保留核心概念、一个可用的例子，以及容易误解的边界。</p><h2>整理成三个栏目</h2><ul><li><strong>Web 开发：</strong>前端、自动化测试和浏览器机制。</li><li><strong>数据库：</strong>索引、查询及其他常见的数据问题。</li><li><strong>AI 工程：</strong>检索增强生成和其他实际系统设计。</li></ul><p>目前的文章是示例内容。可通过站内搜索查看不同主题。</p><a class="readlink" href="/#articles">查看全部文章</a></div></article>','about'), 0));
-
-await writeFile(out+'/.nojekyll','');
+for (const p of posts) {
+  const chain = postTrails.get(p);
+  const article = `<article class="reading"><header class="article-top">${breadcrumb(chain)}<div class="intro">${tag(p)}<h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p>${meta(p)}</div></header><div class="prose">${p.body}</div><div class="end"><a class="readlink" href="${columnPath(chain.at(-1))}">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article>`;
+  await writeFile(path(p), layout(p.title+' | 开发手记',p.summary,article));
+}
+const about = `<article class="reading"><header class="article-top"><a class="return" href="./">返回首页</a><div class="intro"><p class="eyebrow">ABOUT THE BLOG</p><h1>关于开发手记</h1><p>一个用来积累开发方法和实践笔记的中文技术博客。</p></div></header><div class="prose"><p>这里关注从问题出发的技术解释。每篇文章尽量保留核心概念、一个可用的例子，以及容易误解的边界。</p><h2>五个技术专栏</h2><ul>${topColumns.map(c => `<li><a class="about-column" href="${columnPath(c)}"><strong>${esc(c.name)}</strong></a>：${esc(c.caption)}。</li>`).join('')}</ul><p>目前的文章是示例内容。可通过站内搜索查看不同主题。</p><a class="readlink" href="./#articles">查看全部文章</a></div></article>`;
+await writeFile('about.html',layout('关于 | 开发手记','了解开发手记的内容和专栏。',about,'about'));
+await writeFile('.nojekyll','');

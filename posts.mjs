@@ -1,6 +1,6 @@
 export const posts = [
 {
-  slug:'multimodal-rag', category:'AI 工程', color:'lime', date:'2026-12-11', minutes:5,
+  slug:'multimodal-rag', column:'agent', topic:'AI 工程', color:'lime', date:'2026-12-11', minutes:5,
   title:'多模态 RAG：从原始素材到带出处的回答',
   summary:'把图片、音频和文档变成可检索的文本。真正决定答案质量的，是切分方式和你是否保留了出处。',
   body:`<p>一个能回答资料问题的 RAG 系统，不是把所有文件塞进提示词。先把资料拆成可检索的证据，再按问题找回最相关的片段。</p>
@@ -16,7 +16,7 @@ export const posts = [
   <p>用三类问题测试：答案就在单个文档、答案分散在不同模态、资料根本没有答案。分别检查正确片段有没有进 Top K、引用能否跳回原文，以及系统是否在证据不足时拒绝猜测。</p>`
 },
 {
-  slug:'mysql-keyset-pagination', category:'数据库', color:'lilac', date:'2026-12-10', minutes:4,
+  slug:'mysql-keyset-pagination', column:'backend', topic:'数据库', color:'lilac', date:'2026-12-10', minutes:4,
   title:'MySQL 深分页：为什么游标比 OFFSET 更稳',
   summary:'用排序键和唯一键记住上一页的位置，绕开扫描并丢弃大量前置记录的开销。',
   body:`<p>当用户翻到很靠后的一页，<code>LIMIT 20 OFFSET 100000</code> 通常仍需要扫过前面的许多条记录。能不能快，取决于查询条件和执行计划，不是把 LIMIT 写在前面就会变快。</p>
@@ -33,7 +33,7 @@ LIMIT 20;</code></pre>
   <p>游标分页适合连续翻页或无限滚动；指定跳转到第 200 页通常做不到。若排序字段会被修改，翻页过程中仍有重复或遗漏的可能。严格的一致性需要另外定义快照或截止条件，游标本身并不提供快照。</p>`
 },
 {
-  slug:'playwright-stable-locators', category:'Web 开发', color:'sky', date:'2026-12-09', minutes:4,
+  slug:'playwright-stable-locators', column:'testing', topic:'Web 开发', color:'sky', date:'2026-12-09', minutes:4,
   title:'Playwright：写出不怕改样式的元素定位',
   summary:'从用户能看到的角色和名称出发，减少对 CSS 类名、DOM 层级和固定等待的依赖。',
   body:`<p>一个测试应该因为功能坏掉而失败，而不是因为按钮换了 CSS 类名。写定位器时，先问用户靠什么找到这个元素。</p>
@@ -47,7 +47,7 @@ await expect(page.getByRole('status')).toHaveText('保存成功');</code></pre>
   <p>不要先等固定秒数再截屏检查。让断言等待成功状态、正确内容或预期导航。如果页面不提供任何可观察反馈，这也是测试暴露出来的产品问题。</p>`
 },
 {
-  slug:'vue-rendering', category:'Web 开发', color:'sky', date:'2026-12-08', minutes:4,
+  slug:'vue-rendering', column:'frontend', topic:'Web 开发', color:'sky', date:'2026-12-08', minutes:4,
   title:'Vue 3 渲染流程：从模板到 DOM',
   summary:'拆开编译和运行时两条链路。模板怎么变成函数，状态又如何触发局部更新？',
   body:`<p>Vue 不会在每次状态变化时重新解析模板。理解这一点，就能把渲染分成两个阶段：编译器生成渲染函数，运行时执行并更新真实 DOM。</p>

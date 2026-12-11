@@ -18,13 +18,13 @@ const count = document.getElementById('result-count');
 const empty = document.getElementById('empty');
 const cards = [...document.querySelectorAll('.post-card')];
 const filters = [...document.querySelectorAll('[data-filter]')];
-let filter = '全部';
+let filter = 'all';
 function display() {
   const terms = input.value.trim().toLocaleLowerCase().split(/\s+/).filter(Boolean);
   let hits = 0;
   for (const card of cards) {
     const text = card.dataset.search.toLocaleLowerCase();
-    const match = (filter === '全部' || filter === card.dataset.category) && terms.every(term => text.includes(term));
+    const match = (filter === 'all' || filter === card.dataset.category) && terms.every(term => text.includes(term));
     card.hidden = !match;
     if (match) hits++;
   }
