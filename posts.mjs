@@ -1,4 +1,4 @@
-const ragOriginal = (file, width, height, alt, caption, first = false) => `<figure style="margin:1.45rem 0"><img src="./${file}.png" width="${width}" height="${height}"${first ? '' : ' loading="lazy"'} decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:.65rem" alt="${alt}"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">${caption} <a href="./${file}.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：${alt}</span></a></figcaption></figure>`;
+const ragOriginal = (file, width, height, alt, caption, first = false) => `<figure style="margin:1.45rem 0"><img src="./${file}.png" width="${width}" height="${height}"${first ? '' : ' loading="lazy"'} decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="${alt}"><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">${caption} <a href="./${file}.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：${alt}</span></a></figcaption></figure>`;
 
 export const posts = [
 {
@@ -7,16 +7,6 @@ export const posts = [
   summary:'从一套 Java 课程资料出发，图解音视频和文档怎样变成可检索证据，以及 Top-K、Rerank 和上下文筛选各做什么。',
   body:`<p>假设你手里有一套 Java 课程资料：一份 PDF 讲义、一段上课视频、几张课件截图，还有一份纯文本笔记。你想问：<strong>「为什么 HashMap 不具备线程安全性？JDK 7 的并发扩容又有什么特殊问题？」</strong>答题需要两条分散的证据：讲义解释并发写入为什么可能丢失更新，视频解释旧版本扩容的问题。</p>
   <p>多模态 RAG（检索增强生成）要做的就是让系统先从这些不同格式的资料里找证据，再交给大模型回答。本文讲的是一种好入门的做法：<strong>先把不同模态转成带出处的文本，然后走同一套文本检索流程。</strong></p>
-  <nav aria-label="文章目录" style="border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);padding:.8rem 1rem;margin:1.3rem 0">
-    <strong>这篇文章怎么读</strong>
-    <ol style="margin:.25rem 0;padding-inline-start:1.4rem;text-decoration:underline;text-underline-offset:.2em">
-      <li><a href="#ingestion">把不同资料变成可查的片段</a></li>
-      <li><a href="#chunking">切分、向量化与存库</a></li>
-      <li><a href="#recall">相似度算完，Top-K 怎么选？</a></li>
-      <li><a href="#reranking">去重、精排与上下文选择</a></li>
-      <li><a href="#answer">拼 Prompt、生成与回查出处</a></li>
-    </ol>
-  </nav>
   ${ragOriginal('rag-original-workflow',1114,1398,'多模态 RAG 总流程：解析音频、视频、文档、文本和图片，统一成文本后切分并向量化入库；在线将问题向量化，检索相关片段，拼接成 Prompt 后生成带引用的回答。','图 1｜原版总流程图。图中画的是直接使用 Top-K 的简化链路；本文第四节会在召回与拼 Prompt 之间补上去重、精排和证据选择。',true)}
   <h2 id="ingestion">一、离线建库：不同资料，怎样变成一套可查的文本？</h2>
   <ul>

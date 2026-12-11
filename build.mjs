@@ -19,7 +19,48 @@ const meta = p => `<div class="meta"><time datetime="${p.date}">${p.date.replace
 const mark = '<span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 const nav = current => `<header class="sitehead"><div class="shell bar"><a class="brand" href="./">${mark}<span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./"${current === 'home' ? ' aria-current="page"' : ''}>首页</a><a class="nav-columns" href="./#columns"${current === 'column' ? ' aria-current="location"' : ''}>${folder}专栏</a><a href="./#articles">文章</a><a href="./about.html"${current === 'about' ? ' aria-current="page"' : ''}>关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观">${moon}</button></div></header>`;
 const foot = '<footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer>';
-const layout = (title, desc, main, current='') => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="${esc(desc)}"><title>${esc(title)}</title><link rel="stylesheet" href="./style.css?v=columns-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=columns-1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a>${nav(current)}<main id="main" class="shell">${main}</main>${foot}</body></html>`;
+const panel = (title, list, kind) => `<aside class="side-rail side-rail--${kind}"><div class="rail-card rail-desktop"><nav aria-label="${title}"${kind === 'outline' ? ' data-scroll-outline' : ''}><p class="rail-heading">${title}</p>${list}</nav></div><details class="rail-card rail-mobile"><summary>${title}</summary><nav aria-label="${title}"${kind === 'outline' ? ' data-scroll-outline' : ''}>${list}</nav></details></aside>`;
+function menu(current, chain) {
+  const leaf = chain.at(-1);
+  const category = (c, depth=0) => {
+    const child = columns.filter(x => x.parent === c.id);
+    const exact = c === leaf;
+    const parent = chain.includes(c) && !exact;
+    return `<li><a class="rail-link${parent ? ' is-ancestor' : ''}" href="${columnPath(c)}"${exact ? ` aria-current="${current === 'column' ? 'page' : 'location'}"` : ''}>${depth ? '' : icon('rail-icon', c.glyph)}<span>${esc(c.name)}</span></a>${child.length ? `<ul class="rail-nested">${child.map(x => category(x, depth+1)).join('')}</ul>` : ''}</li>`;
+  };
+  return panel('站内导航',`<ul class="rail-list"><li><a class="rail-link" href="./"${current === 'home' ? ' aria-current="page"' : ''}>${folder}<span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list">${topColumns.map(c => category(c)).join('')}</ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html"${current === 'about' ? ' aria-current="page"' : ''}>关于博客</a></li></ul>`,'menu');
+}
+function outline(entries) {
+  const groups = [];
+  for (const e of entries) {
+    if (e.level === 3 && groups.length) groups.at(-1).children.push(e);
+    else groups.push({...e,children:[]});
+  }
+  const link = e => `<a class="rail-link outline-link" href="#${esc(e.id)}" data-heading="${esc(e.id)}">${esc(e.label)}</a>`;
+  const items = groups.map(g => `<li>${link(g)}${g.children.length ? `<ul class="rail-nested">${g.children.map(child => `<li>${link(child)}</li>`).join('')}</ul>` : ''}</li>`).join('');
+  return panel('本页目录',`<ul class="rail-list outline-list">${items}</ul>`,'outline');
+}
+// Keep published heading IDs usable and give subsections stable, linkable IDs.
+function articleOutline(body) {
+  const entries = [];
+  const ids = new Set([...body.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]));
+  let section=0, subsection=0;
+  const decode = s => s.replace(/&(amp|lt|gt|quot|#39);/g, (_, key) => ({amp:'&',lt:'<',gt:'>',quot:'"','#39':"'"})[key]);
+  const html = body.replace(/<h([23])([^>]*)>([\s\S]*?)<\/h\1>/g, (_, raw, attrs, inner) => {
+    const level = Number(raw);
+    if (level === 2) { section++; subsection=0; } else subsection++;
+    const existing = attrs.match(/\bid="([^"]+)"/)?.[1];
+    let id = existing || (level === 2 ? `section-${section}` : `section-${section}-${subsection}`);
+    if (!existing) {
+      while (ids.has(id)) id += '-heading';
+      ids.add(id);
+    }
+    entries.push({level,id,label:decode(inner.replace(/<[^>]*>/g,'')).replace(/\s+/g,' ').trim()});
+    return `<h${level}${attrs}${existing ? '' : ` id="${esc(id)}"`}>${inner}</h${level}>`;
+  });
+  return {html,entries};
+}
+const layout = (title, desc, main, current, chain, entries) => `<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="${esc(desc)}"><title>${esc(title)}</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a>${nav(current)}<div class="site-frame">${menu(current,chain)}${outline(entries)}<main id="main" class="main-content" tabindex="-1">${main}</main></div>${foot}</body></html>`;
 const heading = (id, title, eyebrow) => `<div class="section-head"><div><p class="eyebrow">${eyebrow}</p><h2 id="${id}">${title}</h2></div></div>`;
 const sticker = c => `<span class="column-sticker ${c.tone}" aria-hidden="true">${icon('column-icon', c.glyph)}</span>`;
 const tiles = (list, compact=false) => `<ul class="column-grid${compact ? ' column-grid--sub' : ''}">${list.map(c => `<li><a class="column-tile" href="${columnPath(c)}"><span class="column-tile-top">${sticker(c)}${arrow}</span><strong>${esc(c.name)}</strong><span class="column-caption">${esc(c.caption)}</span><span class="column-count">${listFor(c).length} 篇文章</span></a></li>`).join('')}</ul>`;
@@ -35,7 +76,11 @@ const home = `
 <section id="columns" class="section" aria-labelledby="columnsTitle">${heading('columnsTitle','技术专栏','EXPLORE BY TOPIC')}${tiles(topColumns)}</section>
 <section class="section featured" aria-labelledby="featuredTitle">${heading('featuredTitle','精选文章','EDITOR’S PICK')}<article class="featured-card"><div class="featured-copy">${tag(feature)}<h3><a href="${path(feature)}">${esc(feature.title)}</a></h3><p>${esc(feature.summary)}</p>${meta(feature)}<a class="readlink" href="${path(feature)}">阅读全文</a></div><div class="featured-art" aria-hidden="true"><div class="flow"><span>原始资料</span><i></i><span>文本切片</span><i></i><span>证据检索</span><i></i><span>生成回答</span></div></div></article></section>
 <section id="articles" class="section" aria-labelledby="articlesTitle"><div class="section-head article-head"><div><p class="eyebrow">THE ARCHIVE</p><h2 id="articlesTitle">全部文章</h2></div><label class="searchbox">${search}<span class="sr-only">搜索文章</span><input id="search" type="search" placeholder="搜索文章…" autocomplete="off"></label></div><div class="filters" role="group" aria-label="按专栏筛选"><button type="button" data-filter="all" aria-pressed="true">全部</button>${topColumns.map(c => `<button class="column-filter" type="button" data-filter="${c.id}" aria-pressed="false">${icon('filter-icon',c.glyph)}${esc(c.name)}</button>`).join('')}</div><p id="result-count" class="count" aria-live="polite">${posts.length} 篇文章</p><div class="post-grid">${posts.map(item).join('')}</div><p id="empty" class="empty" hidden>没找到相关文章。可以换一个关键词，或选择「全部」。</p></section>`;
-await writeFile('index.html',layout('开发手记 | 中文技术博客','五个技术专栏：前端、后端、Agent 开发、测试开发与计算机基础。',home,'home'));
+await writeFile('index.html',layout('开发手记 | 中文技术博客','五个技术专栏：前端、后端、Agent 开发、测试开发与计算机基础。',home,'home',[],[
+  {id:'columns',label:'技术专栏'},
+  {id:'featuredTitle',label:'精选文章'},
+  {id:'articles',label:'全部文章'}
+]));
 
 for (const c of columns) {
   const children = columns.filter(child => child.parent === c.id);
@@ -43,13 +88,18 @@ for (const c of columns) {
   const sub = children.length ? `<section class="section" aria-labelledby="topicsTitle">${heading('topicsTitle','子栏目','SUBTOPICS')}${tiles(children,true)}</section>` : '';
   const entries = matches.length ? `<p class="count">${matches.length} 篇文章</p><div class="post-grid">${matches.map(item).join('')}</div>` : '<p class="empty">这个栏目暂时还没有文章。</p>';
   const content = `<section class="section column-page" aria-labelledby="columnTitle">${breadcrumb(trail(c.id),true)}<div class="column-banner">${sticker(c)}<div><p class="eyebrow">DEV FIELD NOTES / 专栏</p><h1 id="columnTitle">${esc(c.name)}</h1><p>${esc(c.caption)}</p></div></div></section>${sub}<section class="section" aria-labelledby="entriesTitle">${heading('entriesTitle','专栏文章','ARTICLES')}${entries}</section>`;
-  await writeFile(columnPath(c),layout(c.name+' | 开发手记',c.caption,content,'column'));
+  await writeFile(columnPath(c),layout(c.name+' | 开发手记',c.caption,content,'column',trail(c.id),[
+    {id:'columnTitle',label:c.name},
+    ...(children.length ? [{id:'topicsTitle',label:'子栏目'}] : []),
+    {id:'entriesTitle',label:'专栏文章'}
+  ]));
 }
 for (const p of posts) {
   const chain = postTrails.get(p);
-  const article = `<article class="reading"><header class="article-top">${breadcrumb(chain)}<div class="intro">${tag(p)}<h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p>${meta(p)}</div></header><div class="prose">${p.body}</div><div class="end"><a class="readlink" href="${columnPath(chain.at(-1))}">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article>`;
-  await writeFile(path(p), layout(p.title+' | 开发手记',p.summary,article));
+  const {html,entries} = articleOutline(p.body);
+  const article = `<article class="reading"><header class="article-top">${breadcrumb(chain)}<div class="intro">${tag(p)}<h1>${esc(p.title)}</h1><p>${esc(p.summary)}</p>${meta(p)}</div></header><div class="prose">${html}</div><div class="end"><a class="readlink" href="${columnPath(chain.at(-1))}">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article>`;
+  await writeFile(path(p), layout(p.title+' | 开发手记',p.summary,article,'article',chain,entries));
 }
-const about = `<article class="reading"><header class="article-top"><a class="return" href="./">返回首页</a><div class="intro"><p class="eyebrow">ABOUT THE BLOG</p><h1>关于开发手记</h1><p>一个用来积累开发方法和实践笔记的中文技术博客。</p></div></header><div class="prose"><p>这里关注从问题出发的技术解释。每篇文章尽量保留核心概念、一个可用的例子，以及容易误解的边界。</p><h2>五个技术专栏</h2><ul>${topColumns.map(c => `<li><a class="about-column" href="${columnPath(c)}"><strong>${esc(c.name)}</strong></a>：${esc(c.caption)}。</li>`).join('')}</ul><p>目前的文章是示例内容。可通过站内搜索查看不同主题。</p><a class="readlink" href="./#articles">查看全部文章</a></div></article>`;
-await writeFile('about.html',layout('关于 | 开发手记','了解开发手记的内容和专栏。',about,'about'));
+const about = `<article class="reading"><header class="article-top"><a class="return" href="./">返回首页</a><div class="intro"><p class="eyebrow">ABOUT THE BLOG</p><h1 id="aboutTitle">关于开发手记</h1><p>一个用来积累开发方法和实践笔记的中文技术博客。</p></div></header><div class="prose"><p>这里关注从问题出发的技术解释。每篇文章尽量保留核心概念、一个可用的例子，以及容易误解的边界。</p><h2 id="aboutColumns">五个技术专栏</h2><ul>${topColumns.map(c => `<li><a class="about-column" href="${columnPath(c)}"><strong>${esc(c.name)}</strong></a>：${esc(c.caption)}。</li>`).join('')}</ul><p>目前的文章是示例内容。可通过站内搜索查看不同主题。</p><a class="readlink" href="./#articles">查看全部文章</a></div></article>`;
+await writeFile('about.html',layout('关于 | 开发手记','了解开发手记的内容和专栏。',about,'about',[],[{id:'aboutTitle',label:'关于开发手记'},{id:'aboutColumns',label:'五个技术专栏'}]));
 await writeFile('.nojekyll','');
