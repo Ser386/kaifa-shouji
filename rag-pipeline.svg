@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 300" width="600" height="300" role="img" aria-labelledby="title description">
+  <title id="title">多模态 RAG 的离线与在线流程</title>
+  <desc id="description">左侧是解析、切分与向量入库。右侧是问题编码、候选粗召回、过滤精排、上下文选择与生成。向量库为在线检索提供候选。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="5" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0l6 3-6 3z" fill="#4877ac"/>
+    </marker>
+  </defs>
+  <rect x=".5" y=".5" width="599" height="299" rx="18" fill="#eaf5ff" stroke="#a9c7e7"/>
+  <rect x="309" y="15" width="276" height="270" rx="14" fill="#eaf8f7"/>
+  <g fill="#21558e" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif" font-size="20" font-weight="700">
+    <text x="35" y="51">01　离线建库</text><text x="337" y="51">02　在线问答</text>
+  </g>
+  <g fill="#fff" stroke="#9bbde0">
+    <rect x="30" y="67" width="238" height="54" rx="9"/>
+    <rect x="30" y="139" width="238" height="54" rx="9"/>
+    <rect x="30" y="211" width="238" height="54" rx="9"/>
+    <rect x="332" y="67" width="238" height="54" rx="9"/>
+    <rect x="332" y="139" width="238" height="54" rx="9"/>
+    <rect x="332" y="211" width="238" height="54" rx="9" fill="#f9fffe"/>
+  </g>
+  <g fill="none" stroke="#4877ac" stroke-width="1.7" marker-end="url(#arrow)">
+    <path d="M149 123v13"/><path d="M149 195v13"/><path d="M451 123v13"/><path d="M451 195v13"/>
+    <path d="M271 238h29V94h28" stroke-dasharray="4 4"/>
+  </g>
+  <g fill="#173658" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif" font-size="18" font-weight="650">
+    <text x="46" y="89">解析多模态资料</text><text x="46" y="161">切分文本、向量化</text><text x="46" y="233">存入向量库</text>
+    <text x="348" y="89">问题编码、粗召回</text><text x="348" y="161">过滤去重、精排</text><text x="348" y="233">选上下文、生成回答</text>
+  </g>
+  <g fill="#395776" font-family="system-ui, Microsoft YaHei, PingFang SC, sans-serif" font-size="15">
+    <text x="46" y="111">ASR · OCR · 文档解析</text><text x="46" y="183">Chunk → Embedding</text><text x="46" y="255">向量 + 原文 + 来源</text>
+    <text x="348" y="111">检索 Top-K 候选</text><text x="348" y="183">Rerank：将证据排在前面</text><text x="348" y="255">Prompt：指令 + 证据 + 问题</text>
+  </g>
+</svg>
