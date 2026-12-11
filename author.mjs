@@ -1,0 +1,215 @@
+import { createServer } from 'node:http';
+import { createHash, randomBytes } from 'node:crypto';
+import { execFile } from 'node:child_process';
+import { access, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { basename, join } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+import { promisify } from 'node:util';
+import { parse } from 'acorn';
+import sanitize from 'sanitize-html';
+
+const root = fileURLToPath(new URL('.', import.meta.url));
+const test = process.argv.includes('--local-test');
+const port = 4173;
+const repo = 'ser386/kaifa-shouji';
+const owner = 'ser386';
+const github = 'https://github.com/Ser386/kaifa-shouji';
+const publicBlog = 'https://ser386.github.io/kaifa-shouji/';
+const local = `http://127.0.0.1:${port}`;
+const {CODESPACES, CODESPACE_NAME, GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN, GITHUB_USER, GITHUB_REPOSITORY} = process.env;
+if (!test && (CODESPACES !== 'true' || GITHUB_USER?.toLowerCase() !== owner ||
+    GITHUB_REPOSITORY?.toLowerCase() !== repo || !/^[a-z0-9-]+$/.test(CODESPACE_NAME || '') ||
+    GITHUB_CODESPACES_PORT_FORWARDING_DOMAIN !== 'app.github.dev')) {
+  console.error('仅开发手记作者 Ser386 可从自己的 GitHub Codespace 启动编辑器。');
+  process.exit(1);
+}
+const origin = test ? local : `https://${CODESPACE_NAME}-${port}.app.github.dev`;
+const csrf = randomBytes(32).toString('hex');
+const exe = promisify(execFile);
+const run = (cmd,args,cwd=root) => exe(cmd,args,{cwd,timeout:45000,maxBuffer:2*1024*1024,env:{...process.env,GIT_TERMINAL_PROMPT:'0'}});
+const git = (...args) => run('git',args);
+const stable = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
+const files = { '/':['author.html','text/html'], '/author.js':['author.js','text/javascript'], '/author.css':['author.css','text/css'] };
+const images = /^[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
+const localImage = /^(?:\.\/)?[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
+const colors = ['sky','lilac','lime','peach','mint'];
+const slugPattern = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const locks = { busy:false };
+const workRef = 'refs/remotes/origin/main';
+const relativeLink = /^(?:(?:\.\/)?[a-z0-9-]+\.(?:html|png|jpe?g|gif|webp|avif|svg))?(?:#[a-z0-9_-]+)?$/i;
+
+class InputError extends Error {
+  constructor(message,status=400) {super(message);this.status=status;}
+}
+const safeMarkup = html => sanitize(html,{
+  allowedTags:['p','br','div','span','strong','b','em','i','u','s','ul','ol','li','h2','h3','blockquote','pre','code','a','img','figure','figcaption','details','summary','hr','table','thead','tbody','tr','th','td','sub','sup'],
+  allowedAttributes:{
+    '*':['id'], a:['href','style'], img:['src','alt','width','height','loading','decoding','style'],
+    span:['class'], summary:['style'], figure:['style'], figcaption:['style'], details:['style','open'],
+    code:['class'],
+  },
+  allowedClasses:{span:['sr-only'],code:[/^language-[\w-]+$/]},
+  allowedSchemes:['https','http','mailto'], allowProtocolRelative:false,
+  allowedStyles:{
+    '*':{
+      width:[/^100%$/], 'max-width':[/^\d+(?:\.\d+)?rem$/], margin:[/^(?:\d+(?:\.\d+)?rem|0)(?: (?:auto|0))?$/],
+      'margin-top':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], color:[/^var\(--(?:muted|accent)\)$/],
+      'font-size':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], 'line-height':[/^1\.5$/],
+      display:[/^block$/], height:[/^auto$/], background:[/^#fff$/], border:[/^1px solid var\(--line\)$/],
+      'border-radius':[/^0$/], 'text-decoration':[/^underline$/], cursor:[/^pointer$/], 'font-weight':[/^700$/],
+    },
+  },
+  transformTags:{
+    a:(tagName,attribs)=>{if(attribs.href && !relativeLink.test(attribs.href) && !/^(?:https?:\/\/|mailto:)[^\s]+$/i.test(attribs.href)) delete attribs.href;return {tagName,attribs};},
+    img:(tagName,attribs)=>{if (!localImage.test(attribs.src || '')) delete attribs.src;return {tagName,attribs};},
+  },
+  exclusiveFilter:f=>f.tag==='img' && !f.attribs.src,
+});
+async function readBlog(dir) {
+  // Each read uses a fresh detached checkout; no cached imports or edited drafts.
+  const [{posts},{columns}] = await Promise.all(
+    ['posts.mjs','columns.mjs'].map(name=>import(pathToFileURL(join(dir,name)).href))
+  );
+  return {posts,columns};
+}
+async function temporaryCheckout(fn) {
+  const {stdout} = await git('remote','get-url','origin');
+  if (test) {
+    if (!stdout.trim().startsWith('/tmp/kaifa-author-test-')) throw new Error('Local testing requires an isolated fixture remote');
+  } else {
+    const remote = new URL(stdout.trim());
+    if (remote.origin!==new URL(github).origin || remote.username || remote.password ||
+        remote.pathname.toLowerCase().replace(/\.git\/?$|\/$/,'')!=='/'+repo) throw new Error('Unexpected Git remote');
+  }
+  await git('fetch','--no-tags','origin',`refs/heads/main:${workRef}`);
+  const dir=await mkdtemp(join(tmpdir(),'blog-author-'));
+  let added=false;
+  try {
+    await git('worktree','add','--quiet','--detach',dir,workRef);added=true;
+    return await fn(dir);
+  } finally {
+    if (added) await git('worktree','remove','--force',dir).catch(()=>{});
+    await rm(dir,{recursive:true,force:true});
+  }
+}
+function updateSource(source,index,post) {
+  const ast=parse(source,{ecmaVersion:'latest',sourceType:'module'});
+  const declaration=ast.body.flatMap(n=>n.declaration?.declarations || n.declarations || []).find(n=>n.id?.name==='posts');
+  if (declaration?.init?.type!=='ArrayExpression') throw new Error('博客文章源文件格式发生变化。');
+  const array=declaration.init;
+  const entry=JSON.stringify(post,null,2);
+  if (index<0) {
+    const first=array.elements[0];
+    if (!first) return source.slice(0,array.start+1)+'\n'+entry+'\n'+source.slice(array.end-1);
+    return source.slice(0,first.end)+',\n'+entry+source.slice(first.end);
+  }
+  const item=array.elements[index];
+  if (item?.type!=='ObjectExpression') throw new Error('找不到要编辑的文章块。');
+  return source.slice(0,item.start)+entry+source.slice(item.end);
+}
+function buildPost(input,old,data) {
+  const text=(key,max)=>String(input[key]??'').trim().slice(0,max);
+  const slug=text('slug',81);
+  if (!slugPattern.test(slug) || slug.length>80 || /^(?:index|about|admin|author|column-.*)$/.test(slug)) throw new InputError('网址标识请用小写英文字母、数字和连字符，不能使用保留名称。');
+  const column=text('column',40);
+  const category=data.columns.find(c=>c.id===column);
+  if (!category) throw new InputError('请选择专栏。');
+  const title=text('title',140), summary=text('summary',320), topic=text('topic',100);
+  if (!title || !summary) throw new InputError('请填写标题和摘要。');
+  const date=text('date',10), dt=new Date(date);
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(date)||Number.isNaN(+dt)||dt.toISOString().slice(0,10)!==date) throw new InputError('请填写有效的发布日期。');
+  const minutes=Number(input.minutes);
+  if (!Number.isInteger(minutes)||minutes<1||minutes>180) throw new InputError('阅读时间请填 1 到 180 分钟。');
+  const body=old && input.body===safeMarkup(old.body)?old.body:safeMarkup(String(input.body??''));
+  if (!body.replace(/<[^>]*>|&nbsp;/g,'').trim()&&!body.includes('<img ')) throw new InputError('正文不能为空。');
+  const color=old && old.column===column && colors.includes(old.color)?old.color:category.tone;
+  return {...old,slug,column,topic:topic||category.name,color,date,minutes,title,summary,body};
+}
+async function load() {
+  return temporaryCheckout(async dir=>{
+    const {posts,columns}=await readBlog(dir);
+    return {csrf,posts:posts.map(p=>({...p,body:safeMarkup(p.body),revision:stable(p)})),
+      columns:columns.map(({id,name,parent,tone})=>({id,name,parent,tone})),
+      images:(await readdir(dir,{withFileTypes:true})).filter(x=>x.isFile()&&images.test(x.name)).map(x=>x.name)};
+  });
+}
+async function publish(input) {
+  if (locks.busy) throw new InputError('另一次发布还在进行，请稍后重试。',409);
+  locks.busy=true;
+  try {
+    return await temporaryCheckout(async dir=>{
+      const data=await readBlog(dir);
+      const index=data.posts.findIndex(p=>p.slug===input.slug);
+      const old=data.posts[index];
+      if (input.revision ? !old || input.revision!==stable(old) : !!old) throw new InputError('线上文章已经变化，或网址标识已被占用。请先保存本机草稿，再刷新文章列表。',409);
+      const post=buildPost(input,old,data);
+      if (old && stable(post)===stable(old)) return {unchanged:true,revision:stable(post),url:publicBlog+post.slug+'.html'};
+      if (!old && await access(join(dir,post.slug+'.html')).then(()=>true,()=>false)) throw new InputError('已有同名页面，请换一个网址标识。',409);
+      const path=join(dir,'posts.mjs');
+      await writeFile(path,updateSource(await readFile(path,'utf8'),index,post));
+      await run(process.execPath,['build.mjs'],dir);
+      await run('git',['diff','--check'],dir);
+      const changed=(await run('git',['status','--porcelain=v1','-z'],dir)).stdout.split('\0').filter(Boolean).map(s=>s.slice(3));
+      if (!changed.length||changed.some(f=>!(/^(?:[-a-z0-9]+\.html|posts\.mjs)$/.test(f)))) throw new Error('Build produced unexpected changes');
+      await run('git',['add','--',...changed],dir);
+      await run('git',['commit','-m',(old?'Update blog post: ':'Add blog post: ')+post.slug],dir);
+      try {
+        await run('git',['push','origin','HEAD:refs/heads/main'],dir);
+      } catch {
+        throw new InputError('GitHub 未接受发布。请确认仓库写权限、网络及最新版本后重试。',409);
+      }
+      return {revision:stable(post),url:publicBlog+post.slug+'.html'};
+    });
+  } finally { locks.busy=false; }
+}
+async function bodyFor(req) {
+  const parts=[];let bytes=0;
+  for await (const part of req) {
+    bytes+=part.length;
+    if(bytes>768*1024) throw new InputError('正文过长。',413);
+    parts.push(part);
+  }
+  try {const x=JSON.parse(Buffer.concat(parts).toString('utf8'));if(!x||typeof x!=='object'||Array.isArray(x)) throw Error();return x;}
+  catch {throw new InputError('无法读取提交内容。');}
+}
+function imageType(name) {
+  const ext=name.split('.').at(-1).toLowerCase();
+  return 'image/'+({svg:'svg+xml',jpg:'jpeg'}[ext]||ext);
+}
+const server=createServer(async(req,res)=>{
+  res.setHeader('Content-Security-Policy',"default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'");
+  res.setHeader('Cache-Control','no-store');
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('X-Robots-Tag','noindex, nofollow');
+  res.setHeader('Referrer-Policy','no-referrer');
+  const send=(status,content,type='application/json; charset=utf-8')=>{
+    res.writeHead(status,{'Content-Type':type});
+    res.end(type.startsWith('application/json')?JSON.stringify(content):content);
+  };
+  try {
+    const path=new URL(req.url,local).pathname;
+    if(req.headers['sec-fetch-site']==='cross-site'&&path!=='/') throw new InputError('请从编辑器打开。',403);
+    if(req.method==='GET'&&Object.hasOwn(files,path)){
+      const [file,type]=files[path];
+      return send(200,await readFile(join(root,file)),type+'; charset=utf-8');
+    }
+    if(req.method==='GET'&&path==='/api/blog') return send(200,await load());
+    if(req.method==='GET'&&path===`/${basename(path)}`&&images.test(basename(path))){
+      const name=basename(path);
+      const {stdout}=await exe('git',['show',`${workRef}:${name}`],{cwd:root,encoding:'buffer',timeout:10000,maxBuffer:15*1024*1024}).catch(()=>({}));
+      if(!stdout) return send(404,{error:'图片不存在。'});
+      if(name.endsWith('.svg')) res.setHeader('Content-Security-Policy',"default-src 'none'; style-src 'unsafe-inline'; sandbox; frame-ancestors 'none'");
+      return send(200,stdout,imageType(name));
+    }
+    if(req.method==='POST'&&path==='/api/publish'){
+      if(req.headers.origin!==origin||req.headers['x-author-csrf']!==csrf||req.headers['content-type']?.split(';')[0]!=='application/json') throw new InputError('编辑会话无效，请刷新。',403);
+      return send(200,await publish(await bodyFor(req)));
+    }
+    return send(404,{error:'页面不存在。'});
+  } catch(error){
+    if(!(error instanceof InputError)) console.error(error.code||error.name);
+    if(!res.headersSent) send(error.status||500,{error:error.status?error.message:'无法读取或构建博客，请稍后重试。'});
+  }
+});
+server.listen(port,'127.0.0.1',()=>console.log(`作者编辑器：${origin}`));

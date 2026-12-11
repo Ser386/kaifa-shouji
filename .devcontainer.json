@@ -1,0 +1,14 @@
+{
+  "name": "开发手记 · 作者工作台",
+  "image": "mcr.microsoft.com/devcontainers/javascript-node:1-24-bookworm",
+  "postCreateCommand": "npm ci --ignore-scripts --no-audit --no-fund",
+  "postStartCommand": "nohup node author.mjs > /tmp/kaifa-author.log 2>&1 < /dev/null &",
+  "forwardPorts": [4173],
+  "portsAttributes": {
+    "4173": {
+      "label": "开发手记 · 私有作者工作台",
+      "onAutoForward": "openBrowser"
+    }
+  },
+  "otherPortsAttributes": { "onAutoForward": "ignore" }
+}

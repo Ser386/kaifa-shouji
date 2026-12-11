@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>作者工作台 · 开发手记</title><link rel="stylesheet" href="/author.css"><script src="/author.js" defer></script></head>
+<body><header class="bar"><div><span class="eyebrow">DEV FIELD NOTES / PRIVATE</span><h1>开发手记 · 作者工作台</h1></div><a href="https://ser386.github.io/kaifa-shouji/" target="_blank" rel="noreferrer">查看公开博客 ↗</a></header>
+<main class="layout">
+<aside class="panel"><div class="section"><h2>文章</h2><button id="new" type="button" disabled>＋ 新增文章</button></div><div id="articles" aria-label="文章列表"></div></aside>
+<section class="panel workspace"><div class="section"><div><span class="eyebrow">EDITOR</span><h2 id="mode">读取文章中…</h2></div><a id="permalink" target="_blank" rel="noreferrer" hidden>查看线上文章 ↗</a></div>
+<p id="status" role="status" aria-live="polite"></p>
+<form id="post" hidden autocomplete="off">
+  <div class="fields">
+    <label class="full">标题<input name="title" required maxlength="140" placeholder="这篇文章讲什么？"></label>
+    <label>专栏<select name="column" required></select></label>
+    <label>网址标识<input name="slug" required maxlength="80" pattern="[a-z0-9]+(-[a-z0-9]+)*" placeholder="例如：spring-bean-lifecycle"><small>已发布的地址不可在这里修改。</small></label>
+    <label>发布日期<input name="date" type="date" required></label>
+    <label>阅读分钟数<input name="minutes" type="number" min="1" max="180" required></label>
+    <label class="full">主题标签 <small>可留空</small><input name="topic" maxlength="100"></label>
+    <label class="full">摘要<textarea name="summary" required maxlength="320" rows="2"></textarea></label>
+  </div>
+  <div class="section body-label"><h3 id="body-label">正文</h3><button id="preview" type="button" aria-pressed="false">预览正文</button></div>
+  <div id="toolbar" class="tools" aria-label="正文排版">
+    <button type="button" data-command="formatBlock" data-value="p">段落</button>
+    <button type="button" data-command="formatBlock" data-value="h2">二级标题</button>
+    <button type="button" data-command="formatBlock" data-value="h3">三级标题</button>
+    <button type="button" data-command="bold">加粗</button>
+    <button type="button" data-command="italic">斜体</button>
+    <button type="button" data-command="insertUnorderedList">列表</button>
+    <button type="button" data-command="formatBlock" data-value="blockquote">引用</button>
+    <button type="button" data-command="formatBlock" data-value="pre">代码块</button>
+    <button type="button" id="link">链接</button>
+    <button type="button" id="image">配图</button>
+  </div>
+  <div id="body" aria-labelledby="body-label" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
+  <div id="preview-content" class="prose read" aria-label="文章预览" hidden></div>
+  <div class="actions"><p>草稿只保存在此浏览器。点发布才会更新公开博客。</p><button id="draft" type="button">保存本机草稿</button><button id="publish" class="primary" type="submit">发布到博客</button></div>
+</form>
+</section>
+</main>
+<dialog id="image-dialog"><h2>插入已有配图</h2><label>选择图片<select id="image-name"></select></label><label>图片说明<input id="image-alt" maxlength="160"></label><div class="dialog-actions"><button type="button" id="image-cancel">取消</button><button type="button" class="primary" id="image-add">插入</button></div></dialog>
+</body></html>
