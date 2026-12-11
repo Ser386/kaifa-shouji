@@ -101,6 +101,17 @@ export const posts = [
   <p><strong>最后记住四句话：</strong>粗召回找全，Rerank 找准，上下文选择保留互补证据，生成时用原文和出处来回答。</p>`
 },
 {
+  "slug": "agent-development",
+  "column": "agent",
+  "topic": "Agent 开发",
+  "color": "lime",
+  "date": "2026-12-11",
+  "minutes": 5,
+  "title": "Agent开发核心知识点",
+  "summary": "agent开发核心要素",
+  "body": "<h2>一.整体架构</h2><div>在 AI Agent 开发中，异步、流式传输、连续对话、多模态、结构化输出、工具调用、MCP、Prompt 和上下文工程，是构建智能应用的重要技术。</div><figure style=\"width:40%;max-width:100%;margin:1rem auto\"><img src=\"./blog-image-f056f725e8b44799afd2873a65d499f26bebc4f158e230f5c899478459ae66a2.png\" alt=\"粘贴的图片\" loading=\"lazy\" decoding=\"async\" width=\"949\" height=\"1005\" style=\"display:block;width:100%;height:auto\" /></figure><h3>1.异步</h3><div>Python 中常使用 asyncio、async/await 实现。</div><div>在三个方面注意，在方法前添加async, 在执行器前添加</div><pre><code class=\"language-python\">import asyncio\nfrom agents import Agent, Runner, function_tool\n\n@function_tool  # 工具装饰器，自动解析函数注释、参数生成 tool schema\ndef get_weather(city: str) -&gt; str:\n    return f\"{city} 今日 9~19℃，阴转多云\"\n# Agent 角色（系统提示词 + 工具 + handoff）\nagent = Agent(\n    name=\"天气助手\",\n    instructions=\"调用工具查询天气\",\n    tools=[get_weather]\n)\n\nasync def main():\n    #  Runner 执行器，内置 ReAct 循环 异步执行\n    result = await Runner.run(agent, \"武汉今天天气\")\n    print(result.final_output)\n\nif __name__ == \"__main__\":\n    asyncio.run(main())</code></pre><p><br /></p>"
+},
+{
   slug:'mysql-keyset-pagination', column:'backend', topic:'数据库', color:'lilac', date:'2026-12-10', minutes:4,
   title:'MySQL 深分页：为什么游标比 OFFSET 更稳',
   summary:'用排序键和唯一键记住上一页的位置，绕开扫描并丢弃大量前置记录的开销。',
