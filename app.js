@@ -1,7 +1,6 @@
 const theme = document.getElementById('theme');
 const root = document.documentElement;
-const preferred = window.matchMedia('(prefers-color-scheme: dark)');
-const activeTheme = () => root.dataset.theme || (preferred.matches ? 'dark' : 'light');
+const activeTheme = () => root.dataset.theme === 'dark' ? 'dark' : 'light';
 function updateThemeButton() {
   const label = activeTheme() === 'dark' ? '切换浅色模式' : '切换深色模式';
   theme?.setAttribute('aria-label', label);
@@ -12,7 +11,6 @@ theme?.addEventListener('click', () => {
   try { localStorage.setItem('dfn-theme', root.dataset.theme); } catch {}
   updateThemeButton();
 });
-preferred.addEventListener('change', updateThemeButton);
 updateThemeButton();
 
 const input = document.getElementById('search');
