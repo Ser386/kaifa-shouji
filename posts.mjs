@@ -43,7 +43,7 @@ export const posts = [
   ${ragOriginal('rag-original-vector-store',1122,390,'各 Chunk 的原始文本送入 Embedding 模型，向量数据库里保留向量、原文、元数据，并用向量索引辅助检索。','图 4｜原版向量入库图。向量负责查找，原文和元数据用来回答和核对出处，索引负责加速。')}
   <details style="margin:1rem 0">
     <summary style="cursor:pointer;color:var(--accent);font-weight:700">展开看一条入库记录（示例）</summary>
-    <pre><code>{
+    <pre><code class="language-json">{
   "chunk_id": "java-video-012",
   "text": "并发扩容在特定线程交错下可能导致链表成环。",
   "embedding": [0.18, -0.42, 0.76, "..."],
@@ -82,7 +82,7 @@ export const posts = [
   <h2 id="answer">五、拼 Prompt：模型需要读到证据原文</h2>
   <p>提示词可以拆成三块：<strong>告诉模型怎么答、给它选中的证据、放上用户的问题。</strong>Embedding 向量只用来找材料，发送给生成模型的是片段原文和来源。</p>
   ${ragOriginal('rag-original-prompt',1143,816,'完整提示词由三块组成：系统指令、检索到的 HashMap 相关文本，以及用户的原始问题。','图 9｜原版 Prompt 示意图。截图里展示的是三块的拼接方式；下方文字示例还给关键证据编号，并写出页码和时间戳。')}
-  <pre><code>指令：基于证据回答。引用用 [1]、[2] 标记。
+  <pre><code class="language-plaintext">指令：基于证据回答。引用用 [1]、[2] 标记。
       证据不足就说明缺什么，不要补造来源。
 证据 [1]（讲义，第 15 页）：HashMap 不提供并发写入同步。
                            多个线程更新时可能互相覆盖写入。
@@ -107,7 +107,7 @@ export const posts = [
   body:`<p>当用户翻到很靠后的一页，<code>LIMIT 20 OFFSET 100000</code> 通常仍需要扫过前面的许多条记录。能不能快，取决于查询条件和执行计划，不是把 LIMIT 写在前面就会变快。</p>
   <h2 id="cursor">一、用上一页最后一行当游标</h2>
   <p>按时间倒序展示文章，再加唯一的 ID 打破同一时间戳的并列。第一页省略游标条件；后续页面传入上一页最后一行的时间和 ID。</p>
-  <pre><code>SELECT id, title, created_at
+  <pre><code class="language-sql">SELECT id, title, created_at
 FROM posts
 WHERE created_at &lt; :last_time
    OR (created_at = :last_time AND id &lt; :last_id)
@@ -124,7 +124,7 @@ LIMIT 20;</code></pre>
   body:`<p>一个测试应该因为功能坏掉而失败，而不是因为按钮换了 CSS 类名。写定位器时，先问用户靠什么找到这个元素。</p>
   <h2 id="locators">一、优先使用角色和名称</h2>
   <p>按钮、链接和输入框尽量用它们的角色或标签定位。如果同名按钮出现在多个区域，先定位区域，再定位区域内的按钮。没有稳定用户语义时，和开发约定专用的测试 ID。</p>
-  <pre><code>const form = page.getByRole('form', { name: '个人设置' });
+  <pre><code class="language-javascript">const form = page.getByRole('form', { name: '个人设置' });
 await form.getByLabel('昵称').fill('示例昵称');
 await form.getByRole('button', { name: '保存' }).click();
 await expect(page.getByRole('status')).toHaveText('保存成功');</code></pre>
@@ -137,7 +137,7 @@ await expect(page.getByRole('status')).toHaveText('保存成功');</code></pre>
   summary:'拆开编译和运行时两条链路。模板怎么变成函数，状态又如何触发局部更新？',
   body:`<p>Vue 不会在每次状态变化时重新解析模板。理解这一点，就能把渲染分成两个阶段：编译器生成渲染函数，运行时执行并更新真实 DOM。</p>
   <h2 id="compile">一、编译：模板变成渲染函数</h2>
-  <pre><code>模板 → 解析为 AST → 转换与标记动态节点 → 生成 render 函数</code></pre>
+  <pre><code class="language-plaintext">模板 → 解析为 AST → 转换与标记动态节点 → 生成 render 函数</code></pre>
   <p>编译器分析模板结构，识别哪些内容可静态复用、哪些节点必须随状态更新。项目中的单文件组件通常在构建时完成这一步。</p>
   <h2 id="runtime">二、运行：比较虚拟节点，再更新 DOM</h2>
   <p>首次运行渲染函数时生成虚拟节点，运行时把它们挂载成真实 DOM。渲染时读取的响应式状态被记录为依赖；状态变化后，Vue 调度组件更新，比较前后节点，并应用需要的 DOM 变更。</p>

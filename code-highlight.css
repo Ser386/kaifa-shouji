@@ -1,0 +1,24 @@
+.code-example {
+  --code-bg:#f4f8fc;--code-edge:#cbdcec;--code-fg:#193551;--code-head:#e6f0fa;
+  --syn-comment:#52677c;--syn-keyword:#713a99;--syn-string:#126148;--syn-number:#963e22;
+  --syn-func:#1a5191;--syn-type:#76500d;--syn-tag:#963d51;
+  min-width:0;max-width:100%;margin:1.1rem 0;border:1px solid var(--code-edge);
+  background:var(--code-bg);color:var(--code-fg);border-radius:0
+}
+html[data-theme=dark] .code-example {
+  --code-bg:#102438;--code-edge:#385166;--code-fg:#e0efff;--code-head:#1c344c;
+  --syn-comment:#a2b5c8;--syn-keyword:#e4b3ff;--syn-string:#93dfbb;--syn-number:#ffc4a7;
+  --syn-func:#9ecbff;--syn-type:#ffe097;--syn-tag:#ffa9bb
+}
+.code-example-label {padding:.42rem .82rem;background:var(--code-head);border-bottom:1px solid var(--code-edge);font:600 .76rem/1.4 system-ui,sans-serif;letter-spacing:.02em;color:var(--code-fg)}
+.prose .code-example pre {max-width:100%;margin:0;padding:.85rem;overflow:auto;background:var(--code-bg);color:var(--code-fg);border:0;border-radius:0;white-space:pre;line-height:1.62;tab-size:4}
+.prose .code-example pre>code {display:block;min-width:max-content;padding:0;border:0;border-radius:0;background:transparent;color:inherit;font:inherit;white-space:pre;overflow-wrap:normal;word-break:normal}
+.code-example .hljs-comment,.code-example .hljs-quote{color:var(--syn-comment);font-style:italic}
+.code-example .hljs-keyword,.code-example .hljs-selector-tag,.code-example .hljs-meta .hljs-keyword{color:var(--syn-keyword);font-weight:600}
+.code-example .hljs-string,.code-example .hljs-regexp,.code-example .hljs-addition{color:var(--syn-string)}
+.code-example .hljs-number,.code-example .hljs-literal,.code-example .hljs-deletion{color:var(--syn-number)}
+.code-example .hljs-title,.code-example .hljs-section,.code-example .hljs-attr,.code-example .hljs-property,.code-example .hljs-variable,.code-example .hljs-selector-id{color:var(--syn-func)}
+.code-example .hljs-built_in,.code-example .hljs-type,.code-example .hljs-class .hljs-title,.code-example .hljs-selector-class,.code-example .hljs-symbol{color:var(--syn-type)}
+.code-example .hljs-name,.code-example .hljs-tag,.code-example .hljs-attribute,.code-example .hljs-meta{color:var(--syn-tag)}
+.code-example .hljs-emphasis{font-style:italic}.code-example .hljs-strong{font-weight:700}
+.code-example pre:focus-visible{outline:2px solid #377dc8;outline-offset:-2px}
