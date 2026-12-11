@@ -238,9 +238,32 @@ async function removeDraft(k){
   try{localStorage.removeItem(k);}catch{}
 }
 
+const articleSearch=q('#article-search'), clearArticleSearch=q('#clear-article-search');
+const normalizeTitle=value=>String(value??'').normalize('NFKC').toLowerCase();
+function resetArticleSearch(){
+  articleSearch.value='';loadList();articleSearch.focus();
+}
+articleSearch.addEventListener('input',event=>{if(!event.isComposing)loadList();});
+articleSearch.addEventListener('compositionend',loadList);
+articleSearch.addEventListener('keydown',event=>{
+  if(event.key==='Escape'&&articleSearch.value){event.preventDefault();resetArticleSearch();}
+});
+clearArticleSearch.addEventListener('click',resetArticleSearch);
 function loadList(){
+  if(!data)return;
+  const terms=normalizeTitle(articleSearch.value).trim().split(/\s+/).filter(Boolean);
+  const matches=terms.length?data.posts.filter(post=>{
+    const title=normalizeTitle(post.title);
+    return terms.every(term=>title.includes(term));
+  }):data.posts;
+  articleSearch.disabled=false;
+  clearArticleSearch.hidden=!articleSearch.value;
+  const counter=q('#article-search-status');
+  counter.textContent=terms.length
+    ? (matches.length?'找到 '+matches.length+' / '+data.posts.length+' 篇':'没有匹配的文章标题。')
+    : (data.posts.length?data.posts.length+' 篇文章':'暂无已发布文章。');
   const list=q('#articles');list.replaceChildren();
-  for(const p of data.posts){
+  for(const p of matches){
     const b=document.createElement('button'),label=document.createElement('small');
     b.type='button';b.className='article';b.textContent=p.title;
     label.textContent=titleFor(p);b.append(label);list.append(b);

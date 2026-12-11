@@ -39,3 +39,11 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 #delete-dialog .delete-title{margin:.45rem 0;overflow-wrap:anywhere}
 #delete-description,#delete-error{font-size:.9rem;line-height:1.5}
 #delete-error{margin-top:.55rem;color:#8b2525;background:#fff1f0;padding:.35rem .55rem}
+
+.article-search{margin:0 0 .7rem}
+.article-search label{display:block;margin:0 0 .22rem;font-size:.84rem;color:var(--muted)}
+.article-search-row{display:flex;align-items:stretch;gap:4px}
+.article-search-row input{flex:1 1 auto;min-width:0}
+.article-search-row input::-webkit-search-cancel-button{appearance:none}
+.article-search-row button{flex:0 0 auto;white-space:nowrap;padding:.28rem .45rem;font-size:.8rem}
+#article-search-status{margin:.25rem 0 0;font-size:.78rem;color:var(--muted)}

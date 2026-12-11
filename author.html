@@ -2,7 +2,15 @@
 <html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>作者工作台 · 开发手记</title><link rel="stylesheet" href="/author.css"><link rel="stylesheet" href="/code-highlight.css"><script src="/highlight.min.js" defer></script><script src="/code-highlight.js" defer></script><script src="/author.js" defer></script></head>
 <body><header class="bar"><div><span class="eyebrow">DEV FIELD NOTES / PRIVATE</span><h1>开发手记 · 作者工作台</h1></div><a href="https://ser386.github.io/kaifa-shouji/" target="_blank" rel="noreferrer">查看公开博客 ↗</a></header>
 <main class="layout">
-<aside class="panel"><div class="section"><h2>文章</h2><button id="new" type="button" disabled>＋ 新增文章</button></div><div id="articles" aria-label="文章列表"></div></aside>
+<aside class="panel"><div class="section"><h2>文章</h2><button id="new" type="button" disabled>＋ 新增文章</button></div><div class="article-search" role="search" aria-label="搜索作者文章">
+    <label for="article-search">按标题搜索</label>
+    <div class="article-search-row">
+      <input id="article-search" type="search" placeholder="输入文章名…" maxlength="140" autocomplete="off" spellcheck="false" aria-controls="articles" disabled>
+      <button id="clear-article-search" type="button" hidden aria-label="清空搜索">清空</button>
+    </div>
+    <p id="article-search-status" role="status" aria-live="polite"></p>
+  </div>
+  <div id="articles" aria-label="文章列表"></div></aside>
 <section class="panel workspace"><div class="section"><div><span class="eyebrow">EDITOR</span><h2 id="mode">读取文章中…</h2></div><a id="permalink" target="_blank" rel="noreferrer" hidden>查看线上文章 ↗</a></div>
 <p id="status" role="status" aria-live="polite"></p>
 <form id="post" hidden autocomplete="off">
