@@ -12,7 +12,7 @@
   <p>例如，视频 <code>12:30–12:58</code> 的音轨提到「旧版 HashMap 并发扩容」，关键帧画了两个节点连成环。合并后的文本可以写成「JDK 7 的 HashMap 在某些并发扩容交错下可能让链表成环」，同时记下时间段。<strong>统一成文本不等于把所有文件拼成一个大字符串。</strong>每个文件自己的标题、页码和时间戳，最后还要用来做引用。</p>
   <h2 id="chunking">二、切分、向量化与存库：把资料变成检索单元</h2>
   <h3 id="section-2-1">1. Chunk 切分：每一块尽量讲清一件事</h3>
-  <p>如果给整本讲义只算一个向量，它可能同时代表集合、线程、锁和 JVM。即使检索命中，系统也得把整本讲义交给模型。切成 Chunk（文本块）后，可以只取与问题相关的几段。</p>
+  <p>如果给整本讲义只算一个向量，它可能同时代表集合、线程、锁和 JVM。即使检索命中，系统也得把整本讲义交给模型。切成 Chunk（文本块）后，可以只取与问题相关的几段。</p><p>Overlap让chunk之间具有上下文信息，一般大小是取5的倍数。</p>
   <figure style="width:100%;max-width:43rem;margin:1.45rem auto"><img src="./rag-original-chunking.png" width="1133" height="1050" loading="lazy" decoding="async" style="display:block;width:100%;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="原文 2,000 Token，每块 512 Token，相邻重叠 64 Token，按 448 Token 步长切成 5 块，最后一块是 208 Token。" /><figcaption style="margin-top:.45rem;color:var(--muted);font-size:.9rem;line-height:1.5">图 2｜原版切分演示截图。橙色是相邻块共享的内容：步长 448，重叠占每个标准块的 12.5%。 <a href="./rag-original-chunking.png" style="color:var(--accent);text-decoration:underline">查看原图<span class="sr-only">：原文 2,000 Token，每块 512 Token，相邻重叠 64 Token，按 448 Token 步长切成 5 块，最后一块是 208 Token。</span></a></figcaption></figure>
   <p>块太小容易把因果、表头和数据切开；块太大会混入无关内容。可以先按标题、段落或视频话题分段，过长再按 Token 切。以 512 Token 一块、相邻重叠 64 Token 为例，步长是 448 Token。这只是初始值：如果片段看起来总是缺半句话，就回头调整边界，而不是只把 Top-K 调大。</p>
   <h3 id="section-2-2">2. Embedding：把片段和问题映射到同一语义空间</h3>
