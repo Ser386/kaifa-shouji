@@ -192,8 +192,9 @@ qwen_ef = QwenEmbeddingFunction(dim=1024)
 
 # 创建集合，相当于向量数据库中的一张表
 collection = client.create_collection(
-    name="sdmz",
-    embedding_function=qwen_ef
+    name="sdmz_cosine_demo",  # 使用新集合，不修改已有的 sdmz 集合
+    embedding_function=qwen_ef,
+    configuration={"hnsw": {"space": "cosine"}}
 )
 
 # ===================== 4. 添加文档到向量数据库 =====================
@@ -224,13 +225,9 @@ print("普通检索结果：")
 print(results)
 
 # ===================== 6. 距离转相似度 =====================
-def l2_distance_to_score(distance):
-    """
-    将 Chroma 返回的 L2 距离转换为近似余弦相似度。
-    前提：向量已经归一化，且集合使用 L2 距离。
-    公式：cosine_similarity = 1 - distance^2 / 2
-    """
-    return 1 - (distance ** 2) / 2.0
+def cosine_distance_to_score(distance):
+    """Chroma 使用 cosine 时，返回的距离 = 1 - 余弦相似度。"""
+    return 1.0 - distance
 
 
 # ===================== 7. 带元数据过滤的检索 =====================
@@ -241,7 +238,7 @@ filtered_results = collection.query(
     where={"NOVEL_NAME": "《红楼梦》"}
 )
 
-# 相似度阈值：只保留大于 0.85 的结果
+# 示例阈值：只保留余弦相似度大于 0.85 的结果。实际阈值用标注过的检索问题来调。
 threshold = 0.85
 final_results = []
 
@@ -252,7 +249,7 @@ metadatas = filtered_results.get("metadatas", [[]])[0]
 
 # 遍历命中的文档、距离和元数据
 for doc, distance, metadata in zip(documents, distances, metadatas):
-    score = l2_distance_to_score(distance)
+    score = cosine_distance_to_score(distance)
 
     # 达到阈值才加入最终结果
     if score &gt; threshold:
