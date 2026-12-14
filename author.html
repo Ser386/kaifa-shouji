@@ -56,8 +56,11 @@
   <div class="section body-label">
     <h3 id="body-label">正文</h3>
   </div>
-  <p id="image-help" class="image-help">把光标放在正文里，按 Ctrl+V 粘贴图片。点选图片可调整显示宽度。</p>
-  <div id="image-size" class="image-size" aria-label="所选图片的尺寸" hidden>
+  <p id="image-help" class="image-help">把光标放在正文里，按 Ctrl+V 粘贴图片。点选图片，在它下方调整显示宽度。</p>
+  <p id="markdown-help" class="image-help" hidden>直接粘贴 Markdown 原文，点「预览正文」查看样式。要拖动图片宽度，可切换到「图文编辑」。</p>
+  <textarea id="markdown-body" aria-label="Markdown 正文" aria-describedby="markdown-help" class="markdown-source" placeholder="## 二级标题&#10;&#10;在这里粘贴或编写 Markdown…" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
+  <div id="body" aria-labelledby="body-label" aria-describedby="image-help" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
+  <div id="image-size" data-author-image-tools class="image-size" contenteditable="false" role="group" aria-label="所选图片的尺寸" hidden>
     <label class="width-label">图片宽度 <output id="image-width-value" for="image-width">80%</output>
       <input type="range" id="image-width" aria-label="图片宽度" min="10" max="100" step="1" value="80" aria-describedby="image-width-note">
     </label>
@@ -67,9 +70,6 @@
     <small id="image-width-note">按正文宽度等比缩放，不改动原图。</small>
     <label class="image-caption">图片说明<input type="text" id="selected-image-alt" maxlength="160" placeholder="描述图片内容"></label>
   </div>
-  <p id="markdown-help" class="image-help" hidden>直接粘贴 Markdown 原文，点「预览正文」查看样式。要拖动图片宽度，可切换到「图文编辑」。</p>
-  <textarea id="markdown-body" aria-label="Markdown 正文" aria-describedby="markdown-help" class="markdown-source" placeholder="## 二级标题&#10;&#10;在这里粘贴或编写 Markdown…" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
-  <div id="body" aria-labelledby="body-label" aria-describedby="image-help" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
   <div id="preview-content" class="prose read" aria-label="文章预览" hidden></div>
 </form>
 </div>

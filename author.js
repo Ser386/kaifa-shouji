@@ -135,20 +135,44 @@ const titleFor=p=>data.columns.find(c=>c.id===p.column)?.name||p.column;
 const imageTypes=new Set(['image/png','image/jpeg','image/webp']);
 const maxImage=6*1024*1024, maxImageTotal=15*1024*1024;
 const sizePanel=q('#image-size'), range=q('#image-width'), widthValue=q('#image-width-value');
+const sizePanelHome=sizePanel.parentElement;
 let activeImage, readingImages=false;
 const imageURL=/^data:image\/(?:png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/i;
 function bodyHTML(){
   const clone=editor.cloneNode(true);
+  // The movable author controls are not article content.
+  for(const controls of clone.querySelectorAll('[data-author-image-tools]'))controls.remove();
   for(const img of clone.querySelectorAll('[data-author-selected]')) img.removeAttribute('data-author-selected');
   for(const pre of clone.querySelectorAll('[data-author-code]')){
     for(const attr of ['data-author-code','data-author-code-selected','contenteditable','tabindex','aria-label'])pre.removeAttribute(attr);
   }
   return clone.innerHTML;
 }
-function setSelectedImage(img){
+function placeImageTools(reveal=false){
+  if(!activeImage||!editor.contains(activeImage)||editor.hidden){
+    sizePanel.hidden=true;
+    if(sizePanel.parentElement!==sizePanelHome)sizePanelHome.insertBefore(sizePanel,preview);
+    return;
+  }
+  // Put the control after the figure or image block, never inside a caption,
+  // link, paragraph or table, so changing the image width cannot shrink the controls.
+  let anchor=activeImage.closest('table, figure')||activeImage;
+  while(anchor.parentElement!==editor&&!anchor.parentElement.matches('div, blockquote, li, details')){
+    anchor=anchor.parentElement;
+  }
+  if(anchor.nextElementSibling!==sizePanel)anchor.after(sizePanel);
+  sizePanel.hidden=false;
+  if(reveal){
+    const bounds=sizePanel.getBoundingClientRect();
+    if(bounds.bottom>window.innerHeight-64&&bounds.top<window.innerHeight+100){
+      sizePanel.scrollIntoView({block:'nearest',inline:'nearest'});
+    }
+  }
+}
+function setSelectedImage(img,reveal=false){
   if(activeImage) activeImage.removeAttribute('data-author-selected');
   activeImage=img&&editor.contains(img)?img:null;
-  sizePanel.hidden=!activeImage||isPreview();
+  placeImageTools(reveal);
   if(!activeImage)return;
   activeImage.setAttribute('data-author-selected','');
   const style=activeImage.closest('figure')?.style||activeImage.style;
@@ -182,7 +206,9 @@ q('#selected-image-alt').addEventListener('input',e=>{
     changed('rich');
   }
 });
-editor.addEventListener('click',e=>{setSelectedImage(e.target.closest('img'));});
+editor.addEventListener('click',e=>{
+  if(!sizePanel.contains(e.target))setSelectedImage(e.target.closest('img'),true);
+});
 function clipboardImages(clip){
   if(!clip)return [];
   const files=Array.from(clip.items||[]).filter(x=>x.kind==='file'&&x.type.startsWith('image/')).map(x=>x.getAsFile()).filter(Boolean);
@@ -263,13 +289,13 @@ async function insertPhotos(files){
     const before=at?.parentNode===editor?at:null;
     for(const fig of figures)editor.insertBefore(fig,before);
     const last=figures.at(-1);
-    setSelectedImage(last.firstElementChild);
     if(!last.nextSibling){
       const line=document.createElement('p');line.append(document.createElement('br'));editor.append(line);
       const cursor=document.createRange();cursor.setStart(line,0);cursor.collapse(true);
       const sel=window.getSelection();editor.focus();sel.removeAllRanges();sel.addRange(cursor);
     }
-    changed('rich');tell('图片已插入。拖动「图片宽度」可等比缩放，发布前仅在这里可见。');
+    setSelectedImage(last.firstElementChild);
+    changed('rich');tell('图片已插入。可在图片下方等比缩放，发布前仅在这里可见。');
   }catch(error){tell(error.message,true);}
   finally {readingImages=false;updateButtons();}
 }
@@ -435,7 +461,7 @@ function showPreview(value){
   }
   preview.hidden=!value;editor.hidden=value||markdown;markdownBody.hidden=value||!markdown;
   toolbar.hidden=value;q('#image-help').hidden=value||markdown;q('#markdown-help').hidden=value||!markdown;
-  sizePanel.hidden=value||markdown||!activeImage||!editor.contains(activeImage);
+  placeImageTools();
   editCodeButton.hidden=markdown||!activeCode;
   markdownButton.setAttribute('aria-pressed',String(!value&&markdown));
   richButton.setAttribute('aria-pressed',String(!value&&!markdown));
@@ -473,9 +499,14 @@ async function sync(){
 }
 q('#new').addEventListener('click',()=>openPost());
 form.addEventListener('input',e=>{if(!e.target.closest('#body')) dirty=true;});
-editor.addEventListener('input',()=>{changed('rich');if(activeImage&&!editor.contains(activeImage))setSelectedImage(null);});
+editor.addEventListener('input',e=>{
+  if(sizePanel.contains(e.target))return;
+  changed('rich');
+  if(activeImage&&(!editor.contains(activeImage)||!editor.contains(sizePanel)))setSelectedImage(null);
+});
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 editor.addEventListener('paste',e=>{
+  if(sizePanel.contains(e.target))return;
   e.preventDefault();
   const clip=e.clipboardData;
   if(!clip)return;
@@ -488,7 +519,8 @@ editor.addEventListener('paste',e=>{
 editor.addEventListener('drop',e=>e.preventDefault());
 document.addEventListener('selectionchange',()=>{
   const sel=window.getSelection();
-  if(sel.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode))selection=sel.getRangeAt(0).cloneRange();
+  if(sel.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode)&&
+    !sizePanel.contains(sel.anchorNode)&&!sizePanel.contains(sel.focusNode))selection=sel.getRangeAt(0).cloneRange();
 });
 function restore(){
   editor.focus();
