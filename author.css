@@ -1,7 +1,7 @@
 :root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#193551;background:#edf5ff;--accent:#225c9c;--muted:#52677e;--line:#cadbeb;line-height:1.5}
 *,*::before,*::after{box-sizing:border-box}
 [hidden]{display:none!important}
-body{margin:0}
+body{margin:0;padding-bottom:calc(56px + env(safe-area-inset-bottom, 0px))}
 .bar{background:#fff;border-bottom:1px solid var(--line);padding:20px max(24px,calc((100vw - 1320px)/2));display:flex;align-items:center;justify-content:space-between;gap:20px}
 h1,h2,h3,p{margin:0} h1{font-size:clamp(1.2rem,2.8vw,1.8rem)} h2{font-size:1.14rem} .eyebrow{font-size:.7rem;font-weight:700;letter-spacing:.1em;color:var(--accent)}
 a{color:var(--accent)} button,input,textarea,select{font:inherit;color:inherit}
@@ -55,7 +55,7 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 .editing-grid:has(>.tools[hidden]){grid-template-columns:minmax(0,1fr)}
 .editing-content{grid-column:1;grid-row:1;min-width:0}
 .editing-content>.image-help:first-child,.editing-content>.image-help{margin-top:0}
-.editing-grid>.tools{grid-column:2;grid-row:1;position:sticky;top:12px;z-index:2;display:grid;grid-template-columns:1fr;align-content:start;max-height:calc(100dvh - 24px);overflow:auto}
+.editing-grid>.tools{grid-column:2;grid-row:1;position:sticky;top:12px;z-index:2;display:grid;grid-template-columns:1fr;align-content:start;max-height:calc(100dvh - 70px);overflow:auto}
 .tools button{text-align:left;padding:.34rem .52rem}
 .tool-heading{font-size:.8rem;font-weight:700;color:var(--muted);margin:0 .1rem .18rem}
 .markdown-source{display:block;min-height:560px;padding:clamp(12px,2vw,22px);font:15px/1.65 ui-monospace,Consolas,"Microsoft YaHei",monospace;tab-size:4}
@@ -68,3 +68,7 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
   .editing-content{grid-row:2}
   .markdown-source{min-height:500px}
 }
+
+.page-jump{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:4px;padding:4px;background:#f1f7fe;border:1px solid var(--line);box-shadow:0 2px 8px #19355120}
+.page-jump button{min-height:34px;white-space:nowrap;font-size:.85rem;padding:.28rem .52rem}
+.page-jump span{font-weight:700}

@@ -618,5 +618,13 @@ confirmDelete.addEventListener('click',async()=>{
   }catch(error){showDeleteError(error.message||'无法删除，请刷新后重试。');}
   finally{deleting=false;setPending(false);updateDeleteControls();}
 });
+function jumpPage(toEnd){
+  const scroller=document.scrollingElement||document.documentElement;
+  const top=toEnd?scroller.scrollHeight-scroller.clientHeight:0;
+  const behavior=window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+  window.scrollTo({top,behavior});
+}
+q('#jump-top').addEventListener('click',()=>jumpPage(false));
+q('#jump-bottom').addEventListener('click',()=>jumpPage(true));
 sync().then(()=>{q('#new').disabled=false;openPost(data.posts[0],true);})
 .catch(error=>{q('#mode').textContent='暂时无法打开编辑器';tell(error.message+' 请刷新重试。',true);});
