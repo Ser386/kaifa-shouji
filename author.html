@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>作者工作台 · 开发手记</title><link rel="stylesheet" href="/author.css"><link rel="stylesheet" href="/code-highlight.css"><script src="/highlight.min.js" defer></script><script src="/code-highlight.js" defer></script><script src="/author.js" defer></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow"><title>作者工作台 · 开发手记</title><link rel="stylesheet" href="/author.css"><link rel="stylesheet" href="/code-highlight.css"><script src="/highlight.min.js" defer></script><script src="/code-highlight.js" defer></script><script src="/author-markdown-vendor.js" defer></script><script src="/author.js" defer></script></head>
 <body><header class="bar"><div><span class="eyebrow">DEV FIELD NOTES / PRIVATE</span><h1>开发手记 · 作者工作台</h1></div><a href="https://ser386.github.io/kaifa-shouji/" target="_blank" rel="noreferrer">查看公开博客 ↗</a></header>
 <main class="layout">
 <aside class="panel"><div class="section"><h2>文章</h2><button id="new" type="button" disabled>＋ 新增文章</button></div><div class="article-search" role="search" aria-label="搜索作者文章">
@@ -23,8 +23,17 @@
     <label class="full">主题标签 <small>可留空</small><input name="topic" maxlength="100"></label>
     <label class="full">摘要<textarea name="summary" required maxlength="320" rows="2"></textarea></label>
   </div>
-  <div class="section body-label"><h3 id="body-label">正文</h3><button id="preview" type="button" aria-pressed="false">预览正文</button></div>
-  <div id="toolbar" class="tools" aria-label="正文排版">
+  <div class="section body-label">
+    <h3 id="body-label">正文</h3>
+    <div class="view-controls" role="group" aria-label="正文视图">
+      <button id="markdown-mode" type="button" aria-pressed="false">Markdown</button>
+      <button id="rich-mode" type="button" aria-pressed="false">图文编辑</button>
+      <button id="preview" type="button" aria-pressed="false">预览正文</button>
+    </div>
+  </div>
+  <div class="editing-grid">
+  <div id="toolbar" class="tools" role="group" aria-label="正文排版">
+    <p class="tool-heading">排版工具</p>
     <button type="button" data-command="formatBlock" data-value="p">段落</button>
     <button type="button" data-command="formatBlock" data-value="h2">二级标题</button>
     <button type="button" data-command="formatBlock" data-value="h3">三级标题</button>
@@ -39,6 +48,7 @@
     <button type="button" id="upload-image">插入本地图片</button>
     <input type="file" id="local-image" accept="image/png,image/jpeg,image/webp" multiple hidden>
   </div>
+  <div class="editing-content">
   <p id="image-help" class="image-help">把光标放在正文里，按 Ctrl+V 粘贴图片。点选图片可调整显示宽度。</p>
   <div id="image-size" class="image-size" aria-label="所选图片的尺寸" hidden>
     <label class="width-label">图片宽度 <output id="image-width-value" for="image-width">80%</output>
@@ -50,8 +60,12 @@
     <small id="image-width-note">按正文宽度等比缩放，不改动原图。</small>
     <label class="image-caption">图片说明<input type="text" id="selected-image-alt" maxlength="160" placeholder="描述图片内容"></label>
   </div>
+  <p id="markdown-help" class="image-help" hidden>直接粘贴 Markdown 原文，点「预览正文」查看样式。要拖动图片宽度，可切换到「图文编辑」。</p>
+  <textarea id="markdown-body" aria-label="Markdown 正文" aria-describedby="markdown-help" class="markdown-source" placeholder="## 二级标题&#10;&#10;在这里粘贴或编写 Markdown…" spellcheck="false" autocapitalize="off" autocomplete="off" hidden></textarea>
   <div id="body" aria-labelledby="body-label" aria-describedby="image-help" class="prose edit" contenteditable="true" role="textbox" aria-multiline="true" spellcheck="false"></div>
   <div id="preview-content" class="prose read" aria-label="文章预览" hidden></div>
+  </div>
+  </div>
   <div class="actions"><p>草稿只保存在此浏览器。点发布才会更新公开博客。</p><button id="delete-post" class="danger-outline" type="button" hidden>删除文章</button><button id="draft" type="button">保存本机草稿</button><button id="publish" class="primary" type="submit">发布到博客</button></div>
 </form>
 </section>

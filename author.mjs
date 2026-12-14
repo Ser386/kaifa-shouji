@@ -44,6 +44,7 @@ const git = (...args) => run('git',args);
 const stable = x => createHash('sha256').update(JSON.stringify(x)).digest('hex');
 const files = {
   '/':['author.html','text/html'], '/author.js':['author.js','text/javascript'], '/author.css':['author.css','text/css'],
+  '/author-markdown-vendor.js':['author-markdown-vendor.js','text/javascript'],
   '/highlight.min.js':['highlight.min.js','text/javascript'],
   '/code-highlight.js':['code-highlight.js','text/javascript'], '/code-highlight.css':['code-highlight.css','text/css'],
 };
@@ -82,11 +83,11 @@ function toImageAsset(src) {
 function safeMarkup(html,assets) {
   let total=0;
   return sanitize(html,{
-  allowedTags:['p','br','div','span','strong','b','em','i','u','s','ul','ol','li','h2','h3','blockquote','pre','code','a','img','figure','figcaption','details','summary','hr','table','thead','tbody','tr','th','td','sub','sup'],
+  allowedTags:['p','br','div','span','strong','b','em','i','u','s','del','ul','ol','li','h2','h3','h4','h5','h6','blockquote','pre','code','a','img','figure','figcaption','details','summary','hr','table','thead','tbody','tr','th','td','sub','sup'],
   allowedAttributes:{
     '*':['id'], a:['href','style'], img:['src','alt','width','height','loading','decoding','style'],
     span:['class'], summary:['style'], figure:['style'], figcaption:['style'], details:['style','open'],
-    code:['class'],
+    code:['class'], ol:['start'], th:['align'], td:['align'],
   },
   allowedClasses:{span:['sr-only'],code:[/^language-[\w-]+$/]},
   allowedSchemes:['https','http','mailto'], allowProtocolRelative:false,
@@ -100,6 +101,7 @@ function safeMarkup(html,assets) {
     },
   },
   transformTags:{
+    ol:(tagName,attribs)=>{if(!/^\d{1,9}$/.test(attribs.start||''))delete attribs.start;return {tagName,attribs};},
     a:(tagName,attribs)=>{if(attribs.href && !relativeLink.test(attribs.href) && !/^(?:https?:\/\/|mailto:)[^\s]+$/i.test(attribs.href)) delete attribs.href;return {tagName,attribs};},
     img:(tagName,attribs)=>{
       if (assets && /^data:/i.test(attribs.src || '')) {
@@ -189,7 +191,12 @@ function buildPost(input,old,data,assets) {
   const body=old && input.body===safeMarkup(old.body)?old.body:safeMarkup(String(input.body??''),assets);
   if (!body.replace(/<[^>]*>|&nbsp;/g,'').trim()&&!body.includes('<img ')) throw new InputError('正文不能为空。');
   const color=old && old.column===column && colors.includes(old.color)?old.color:category.tone;
-  return {...old,slug,column,topic:topic||category.name,color,date,minutes,title,summary,body};
+  const post={...old,slug,column,topic:topic||category.name,color,date,minutes,title,summary,body};
+  if(typeof input.markdown==='string'){
+    if(input.markdown.length>800000) throw new InputError('Markdown 原文太长，请拆成两篇再发布。',413);
+    post.markdown=input.markdown;
+  }else if(!old||body!==old.body) delete post.markdown;
+  return post;
 }
 async function load() {
   return temporaryCheckout(async dir=>{
