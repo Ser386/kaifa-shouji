@@ -1,0 +1,483 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="混合检索"><title>langchain结合混合索引的例子 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 离线入库阶段</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">1. 文档加载</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">2. 文档分块</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">3. 自定义 Embedding</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">4. FAISS 向量库</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">5. 入库</a></li><li><a class="rail-link outline-link" href="#section-1-6" data-heading="section-1-6">6. 主入口</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 在线检索模块</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1. BM25 检索器</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. RRF 混合排序</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">3. 混合检索</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">4. RAG 生成链</a></li><li><a class="rail-link outline-link" href="#section-2-5" data-heading="section-2-5">5. Prompt 约束</a></li></ul></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 离线入库阶段</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">1. 文档加载</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">2. 文档分块</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">3. 自定义 Embedding</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">4. FAISS 向量库</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">5. 入库</a></li><li><a class="rail-link outline-link" href="#section-1-6" data-heading="section-1-6">6. 主入口</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 在线检索模块</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1. BM25 检索器</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. RRF 混合排序</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">3. 混合检索</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">4. RAG 生成链</a></li><li><a class="rail-link outline-link" href="#section-2-5" data-heading="section-2-5">5. Prompt 约束</a></li></ul></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>langchain结合混合索引的例子</h1><p>混合检索</p><div class="meta"><time datetime="2026-12-14">2026.12.14</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><ol>
+<li><strong>离线入库阶段（<code>knowledge_index.py</code>）</strong>
+文档读取 → 分块 → 向量化 → 存入 FAISS</li>
+<li><strong>在线问答阶段（<code>rag_chain.py</code>）</strong>
+向量检索 + BM25 检索 → RRF 融合 → 拼 Prompt → LLM 生成回答</li>
+</ol>
+<h2 id="section-1">一 离线入库阶段</h2>
+<h3 id="section-1-1">1. 文档加载</h3>
+<p><code>load_document(file_path)</code></p>
+<ul>
+<li>根据后缀选择加载器：<ul>
+<li><code>.txt</code> → <code>TextLoader</code></li>
+<li><code>.pdf</code> → <code>PyPDFLoader</code></li>
+<li><code>.docx</code> → <code>Docx2txtLoader</code></li>
+<li><code>.csv</code> → <code>CSVLoader</code></li>
+</ul>
+</li>
+<li>统一返回 <code>List[Document]</code>，每个文档包含：<ul>
+<li><code>page_content</code>：文本内容</li>
+<li><code>metadata</code>：来源等元数据</li>
+</ul>
+</li>
+</ul>
+<h3 id="section-1-2">2. 文档分块</h3>
+<p><code>split_documents(documents)</code></p>
+<ul>
+<li>使用 <code>RecursiveCharacterTextSplitter</code></li>
+<li>参数来自配置：<code>chunk_size</code>、<code>chunk_overlap</code></li>
+<li>分隔符优先级：</li>
+</ul>
+<pre><code>\n\n → \n → 中文句号/感叹号/问号 → 英文标点 → 空格
+</code></pre>
+<ul>
+<li>目的：尽量保留语义完整性，避免把句子硬切断。</li>
+</ul>
+<h3 id="section-1-3">3. 自定义 Embedding</h3>
+<p><code>QwenEmbeddings</code></p>
+<ul>
+<li>继承 <code>langchain_core.embeddings.Embeddings</code></li>
+<li>封装阿里云百炼 <code>text-embedding-v4</code></li>
+<li>实现两个核心方法：<ul>
+<li><code>embed_documents(texts)</code>：批量文档向量化</li>
+<li><code>embed_query(text)</code>：单条查询向量化</li>
+</ul>
+</li>
+<li>异常时：<ul>
+<li>批量方法跳过失败文本</li>
+<li>查询方法返回全零向量兜底</li>
+</ul>
+</li>
+</ul>
+<h3 id="section-1-4">4. FAISS 向量库</h3>
+<p><code>get_vector_store()</code></p>
+<ul>
+<li>本地存在 <code>index.faiss</code> 和 <code>index.pkl</code> 时直接加载</li>
+<li>不存在则创建空索引</li>
+<li>这里有一个小技巧：先插入一条占位文档，再删除，从而得到空 FAISS 索引</li>
+<li>使用 <code>save_local()</code> 持久化到磁盘</li>
+</ul>
+<h3 id="section-1-5">5. 入库</h3>
+<p><code>add_documents_to_vector_store(documents)</code></p>
+<ul>
+<li>先分块</li>
+<li>清洗 <code>metadata["source"]</code>：<ul>
+<li>Windows 反斜杠转成正斜杠</li>
+<li>取文件名</li>
+<li>去掉扩展名，例如 <code>news4.pdf → news4</code></li>
+</ul>
+</li>
+<li>调用 <code>vector_store.add_documents(chunks)</code></li>
+<li>保存索引</li>
+</ul>
+<h3 id="section-1-6">6. 主入口</h3>
+<p>遍历 <code>uploads</code> 目录，加载所有文件，统一分块后入库。</p><p><br /></p><pre><code class="language-python">"""
+新闻RAG的步骤：
+使用langchain的组件完成:
+(1) 新闻文档的读取，把txt/pdf/csv/docx 等文件加载为纯文本-&gt;langchain的文档加载器
+(2) 文档分块
+(3) 分块后的文档向量化存入向量数据库FAISS
+(4) 混合检索(向量检索+bm25检索)-&gt;rrf的排序
+(5) 将检索结果交给LLM进行生成 
+
+"""
+import os 
+import re 
+from openai import OpenAI 
+from typing import Dict,List,Any,Optional
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_text_splitters import RecursiveCharacterTextSplitter
+from langchain_community.document_loaders import (
+    TextLoader,
+    PyPDFLoader,
+    Docx2txtLoader,
+    CSVLoader
+)
+from langchain_community.vectorstores import FAISS
+from langchain_openai import ChatOpenAI
+from config import settings
+
+# 定义qwen模型作为后续向量化模型,需要对应一个qwen model类
+class QwenEmbeddings(Embeddings):
+    """
+    封装百炼text-embedding-v4模型，实现langchain embeddings接口
+    langchain embeddings接口要求实现两个方法:
+    (1) embed_documents: 批量对文档做向量化的方法(向量入库调用)
+    (2) embed_query: 单条查询向量（检索时候调用）
+    FAISS里面有两个核心方法from_documents(从文档中构建vectordb的方法)/add_documents(将新文档加入现有向量库的方法)/similarity_search
+    会在内部自动调用这两个方法完成向量化和检索
+    """
+    def __init__(self,dim:int=1024):
+        self.dim=dim
+        self.client=OpenAI(api_key=settings.BAILIAN_API_KEY,base_url=settings.BAILIAN_BASE_URL)
+    def embed_documents(self,texts:List[str])-&gt;List[List[float]]:
+        embeddings=[]
+        for i,text in enumerate(texts):
+            try:
+                resp=self.client.embeddings.create(
+                    model=settings.EMBEDDING_MODEL,
+                    input=text,
+                    dimensions=self.dim 
+                )
+                embeddings.append(resp.data[0].embedding) #取出某一条知识的向量化列表
+                if (i+1) % 10==0:
+                    print(f"[embedding]已处理{i+1}/len({texts})条文本")
+            except Exception as e:
+                print(f"当前{text}文本嵌入发生错误:{e}")
+        return embeddings
+    def embed_query(self, text:str)-&gt;List[float]:
+        try:
+            resp=self.client.embeddings.create(
+                                model=settings.EMBEDDING_MODEL,
+                                input=text,
+                                dimensions=self.dim)
+            return resp.data[0].embedding
+        except Exception as e:
+            print(f"当前{text}文本嵌入发生错误:{e}")
+            return [0.0]*self.dim #返回全0.0的1024维向量
+
+# step1: 不同格式新闻文档的读取
+# Document：向量数据库中的知识的数据类型
+def load_document(file_path:str)-&gt;List[Document]:
+    """
+    根据文件扩展名选择合适的加载器读取文件
+    返回langchain Document 对象列表(每个对象包含page_content---&gt;用于向量化的部分和metadata---&gt;元数据部署)
+    """
+    ext=os.path.splitext(file_path)[1].lower()
+    if ext==".txt":
+        loader=TextLoader(file_path,encoding="utf-8")
+    elif ext==".pdf":
+        loader=PyPDFLoader(file_path)
+    elif ext==".docx":
+        loader=Docx2txtLoader(file_path)
+    elif ext==".csv":
+        loader=CSVLoader(file_path)
+    else:
+        raise ValueError(f"不支持的文档类型:{ext}")
+    # 执行文档加载
+    documents=loader.load()
+    print(f"[文档读取]成功加载,一共{len(documents)}个文档片段")
+    return documents 
+
+
+
+# step2. 文档分块
+def split_documents(documents:List[Document])-&gt;List[Document]:
+    """
+    把长文档Docunments 切分成较小的文本块(chunks)，
+    使用RecursiveCharacterTextSplitter：分割器
+        - 按照定义好的优先级列表进行递归切分，直到满足块大小的限制
+        - 尽量保证语句/语义的完整性
+    """
+    #实例化一个递归文档切分器对象
+    text_splitter=RecursiveCharacterTextSplitter(
+        chunk_size=settings.CHUNK_SIZE,
+        chunk_overlap=settings.CHUNK_OVERLAP,
+        separators=["\n\n","\n","。","！","？",".","!","?"," "] #代表优先按照\n\n切分
+    )
+    chunks=text_splitter.split_documents(documents=documents)
+    print(f"[分块处理]原始文档{len(documents)}-&gt;切分后文档:{len(chunks)}个块")
+    return chunks
+
+# documents=load_document(file_path="D:\\ai_llm_learning\\lecture20-rag_system\\data\\news4.pdf")
+# print("documents:",documents)
+# split_documents(documents=documents)
+
+# step3: 文档向量化
+# (1) 创建一个向量库数据集
+def get_vector_store()-&gt;FAISS:
+    """
+    获取FAISS向量存储实例
+    - 如果本地已有索引文件,则直接加载本地的空/已有的索引
+    - 如果没有则创建空的索引
+    FAISS 在磁盘上保存两个文件:
+    - index.faiss:存储向量二进制索引文件
+    - index.pickle(序列化):存储元数据
+    """
+    os.makedirs(settings.FAISS_INDEX_DIR,exist_ok=True)
+    # 实话化qwen embedding对象
+    embedding=QwenEmbeddings(dim=settings.EMBEDDING_DIM)
+    #检查当前是否已有索引文件
+    index_path=os.path.join(settings.FAISS_INDEX_DIR,"index.faiss")
+    pkl_path=os.path.join(settings.FAISS_INDEX_DIR,"index.pkl")
+    # 如果有索引文件
+    if os.path.exists(index_path) and os.path.exists(pkl_path):
+        try:
+            print("[向量库]加载本地存储的FAISS索引")
+            vector_store=FAISS.load_local(
+                folder_path=settings.FAISS_INDEX_DIR,
+                embeddings=embedding, #传入embedding对象
+                allow_dangerous_deserialization=True
+            )
+            return vector_store
+        except Exception as e:
+            print(f"[向量库加]载失败,将重新创建索引,失败原因:{e}")
+
+    # 创建的新向量库空索引
+    print("[向量库]创建新的FAISS索引（空索引）")
+    vector_store=FAISS.from_documents(
+        documents=[Document(page_content="初始化占用",metata={"source":"init"})], #随便赛一条数据进去
+        embedding=embedding
+    )
+    #删除占位文档
+    placeholder_id=vector_store.index_to_docstore_id[0] #取出第0条向量的id
+    vector_store.delete([placeholder_id])
+    # 将重建好的索引保存到磁盘
+    vector_store.save_local(settings.FAISS_INDEX_DIR)
+    return vector_store 
+# get_vector_store()
+
+# 将chunks向量化存入vectore_store
+def add_documents_to_vector_store(documents:List[Document])-&gt;int:
+    """
+    将文档分块后存入FAISS向量库
+    将documents中的metadata中的来源source路径值改成news1、news2的值
+    FAISS.add_document -&gt;同时存入向量化结果(page_content)、metadatas
+    """
+    #文档分块
+    chunks=split_documents(documents=documents)
+    # 修正metadata中的source
+    for chunk in chunks:
+        temp_source=chunk.metadata.get("source","")
+        temp_source=temp_source.replace("\\","/")
+        real_source=temp_source.split("/")[-1] #news4.pdf
+        real_source=real_source.split(".")[0]
+        chunk.metadata['source']=real_source
+    print(f"处理metadata后的chunks:{chunks}")
+
+    # 实例化一个空的向量库数据集
+    vector_store=get_vector_store()
+    vector_store.add_documents(chunks) #将chunks存入vectordb
+    #将存完的结果保存到本地
+    vector_store.save_local(settings.FAISS_INDEX_DIR)
+    print(f"[向量库]成功将len({chunks})个文本块存入向量库")
+    return len(chunks)
+
+
+#定义主函数实现将所有新闻完成向量化
+if __name__=="__main__":
+    file_dir="D:\\ai_llm_learning\\lecture20-rag_system\\data\\uploads"
+    whole_document_list=[] #存储索引新闻文档分块的结果
+    for file in os.listdir(file_dir): #将所有该目录下的文件命以list的形式显示路径
+        file_path=os.path.join(file_dir,file) #每个news完整目录文件
+        document_list=load_document(file_path) #将一个文档分块
+        whole_document_list.extend(document_list)
+    
+    splitted_docs=split_documents(whole_document_list)
+    print(f"splitted_docs:{len(splitted_docs)}")
+
+    #将分块结果存入向量库
+    chunk_num=add_documents_to_vector_store(splitted_docs)
+    print(f"完成入库向量数量:{chunk_num}")</code></pre>
+<h2 id="section-2">二 在线检索模块</h2>
+<h3 id="section-2-1">1. BM25 检索器</h3>
+<p><code>get_bm25_retriever(file_dir)</code></p>
+<ul>
+<li>重新读取并切分 <code>uploads</code> 目录中的文档</li>
+<li>使用 <code>jieba.cut</code> 做中文分词</li>
+<li>通过 <code>BM25Retriever.from_documents()</code> 构建稀疏检索器</li>
+<li><code>k</code> 由 <code>BM25_TOP_K</code> 控制</li>
+</ul>
+<blockquote>
+<p>注意：当前实现每次启动都会重新构建 BM25，没有持久化。</p>
+</blockquote>
+<h3 id="section-2-2">2. RRF 混合排序</h3>
+<p><code>rrf_fuse(vector_docs, bm25_docs)</code></p>
+<p>RRF 公式：</p>
+<p>(score(d)=\sum \frac{1}{k+rank_i(d)})</p>
+<ul>
+<li>向量检索结果和 BM25 结果分别按排名计分</li>
+<li>同一文档在两路都命中时，分数累加</li>
+<li>按融合分数降序排列</li>
+<li>最终取前 <code>final_k</code> 个文档</li>
+</ul>
+<h3 id="section-2-3">3. 混合检索</h3>
+<p><code>retrieve_relavant_docs(question)</code></p>
+<ul>
+<li>用正则 <code>news\d+</code> 提取问题中提到的新闻名称，例如 <code>news1</code></li>
+<li><strong>向量检索</strong>：<ul>
+<li>有指定新闻名时，使用 <code>filter={"source": news_name_list}</code></li>
+<li>没有则全库检索</li>
+</ul>
+</li>
+<li><strong>BM25 检索</strong>：<ul>
+<li>先检索</li>
+<li>如果指定了新闻名，再按 <code>metadata.source</code> 过滤</li>
+</ul>
+</li>
+<li>两路结果交给 <code>rrf_fuse()</code> 融合</li>
+</ul>
+<h3 id="section-2-4">4. RAG 生成链</h3>
+<p><code>build_rag_chain(question)</code></p>
+<ul>
+<li>调用混合检索得到相关文档</li>
+<li>将所有 <code>page_content</code> 用 <code>---</code> 拼接成 <code>context</code></li>
+<li>使用 <code>ChatPromptTemplate</code> 构造提示词</li>
+<li>创建 <code>ChatOpenAI</code>，连接百炼大模型</li>
+<li>链结构：</li>
+</ul>
+<pre><code>prompt | llm | StrOutputParser()
+</code></pre>
+<ul>
+<li>调用后返回：<ul>
+<li><code>question</code></li>
+<li><code>answer</code></li>
+<li><code>sources</code></li>
+<li><code>num_chunks_retrieved</code></li>
+</ul>
+</li>
+</ul>
+<h3 id="section-2-5">5. Prompt 约束</h3>
+<p>要求模型：</p>
+<ul>
+<li>只根据参考资料回答</li>
+<li>资料不足时明确说无法回答</li>
+<li>不使用无关上下文</li>
+<li>避免编造内容</li>
+</ul>
+<pre><code class="language-python">import os 
+import re 
+from openai import OpenAI 
+from typing import Dict,List,Any,Optional
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_community.vectorstores import FAISS
+from langchain_openai import ChatOpenAI
+from config import settings
+from knowledge_index import load_document,split_documents,QwenEmbeddings
+import jieba 
+from langchain_community.retrievers import BM25Retriever
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+#定义中文分词器
+def chinese_tokenizer(text):
+    return list(jieba.cut(text))
+
+#定义bm25稀疏检索器的构建
+def get_bm25_retriever(file_dir:str,k:int=settings.BM25_TOP_K):
+    whole_document_list=[] #存储索引新闻文档分块的结果
+    for file in os.listdir(file_dir): #将所有该目录下的文件命以list的形式显示路径
+        file_path=os.path.join(file_dir,file) #每个news完整目录文件
+        document_list=load_document(file_path) #将一个文档分块
+        whole_document_list.extend(document_list)
+    
+    chunks=split_documents(whole_document_list)
+     # source-&gt;news1、news2
+    print(f"splitted_docs:{len(chunks)}")
+    for chunk in chunks:
+        temp_source=chunk.metadata.get("source","")
+        temp_source=temp_source.replace("\\","/")
+        real_source=temp_source.split("/")[-1] #news4.pdf
+        real_source=real_source.split(".")[0]
+        chunk.metadata['source']=real_source
+    print(f"处理metadata后的chunks:{chunks}") 
+    try:
+        retriever=BM25Retriever.from_documents(chunks,k=k,preprocess_func=chinese_tokenizer)
+        return retriever
+    except Exception as e:
+        print(f"遇到错误:{e}")
+        return None
+
+bm25_retriever=get_bm25_retriever(file_dir="D:\\ai_llm_learning\\lecture20-rag_system\\data\\uploads")
+print(bm25_retriever)
+
+# 定义rrf融合方法
+def rrf_fuse(vector_docs,bm25_docs,k=settings.RRF_K,final_k=settings.final_k):
+    """
+    倒数排名融合:
+    score(d)= sum(1/(k+rank_i(d))) 
+    """
+    scores={}
+    doc_map={}
+    for rank,doc in enumerate(vector_docs,start=1):
+        key=doc.page_content
+        scores[key]=scores.get(key,0.0)+1/(k+rank)
+        doc_map[key]=doc
+    for rank,doc in enumerate(bm25_docs,start=1):
+        key=doc.page_content
+        scores[key]=scores.get(key,0.0)+1/(k+rank)
+        doc_map[key]=doc
+    sorted_keys=sorted(scores.keys(),key=lambda x:scores[x],reverse=True)
+    fused=[doc_map[key] for key in sorted_keys[:final_k]]
+    return fused
+
+import re 
+# 混合检索
+def retrieve_relavant_docs(question,top_k=None,bm25_retriever=bm25_retriever):
+    if top_k is None:
+        top_k=settings.SEARCH_TOP_K
+    # 通过正则提取用户说话时候提到的文章名称,
+    news_name_list=re.findall(r'news\d+',question)
+    print(f"用户本轮中提到的文章名:{news_name_list}") #[news1,news2]
+
+    # 向量检索
+    embedding=QwenEmbeddings(dim=settings.EMBEDDING_DIM)
+    vector_store=FAISS.load_local(folder_path=settings.FAISS_INDEX_DIR,
+                                  embeddings=embedding,
+                                  allow_dangerous_deserialization=True)
+    if news_name_list:
+        vector_docs=vector_store.similarity_search(
+            query=question,
+            k=settings.SEARCH_TOP_K,
+            filter={"source":news_name_list})
+    else:
+        vector_docs=vector_store.similarity_search(
+            query=question,
+            k=settings.SEARCH_TOP_K
+        )
+    print(f"[向量检索]检索到:len(vector_docs)个,vector_docs：{vector_docs}")
+    #bm25检索
+    bm25_docs=bm25_retriever.invoke(question)
+    if news_name_list:
+        bm25_docs=[doc for doc in bm25_docs if doc.metadata.get("source","") in news_name_list]
+    print(f"bm25检索结果:{bm25_docs}")
+    relevant_docs=rrf_fuse(vector_docs,bm25_docs)
+    print(f"混合检索融合结果:{relevant_docs}")
+    return relevant_docs
+
+
+# RAG 提示词模板 - 指导 LLM 基于检索到的上下文回答问题
+RAG_PROMPT_TEMPLATE = """你是一个知识库问答助手。请根据下面提供的参考信息来回答用户的问题。要求：
+1. 只基于参考信息回答，不要编造内容
+2. 如果参考信息中没有相关内容，请如实说"根据已有资料，我无法回答这个问题"
+3. 如果参考信息与用户问题无关，请勿将之用于回复
+参考信息：{context}
+用户问题：{question}
+回答："""
+def build_rag_chain(question: str) -&gt; Dict[str, Any]:
+    relevant_docs = retrieve_relavant_docs(question)
+    if not relevant_docs:
+        return {"question": question,"answer": "抱歉，当前知识库中没有找到相关信息。","sources": [],"num_chunks_retrieved": 0}
+    context_text = "\n\n---\n\n".join(
+        [doc.page_content for doc in relevant_docs])
+    prompt = ChatPromptTemplate.from_template(RAG_PROMPT_TEMPLATE)
+    print("prompt:",prompt)
+    llm=ChatOpenAI(
+        model=settings.LLM_MODEL,
+        api_key=settings.BAILIAN_API_KEY,
+        base_url=settings.BAILIAN_BASE_URL,
+        temperature=0.1)  # 低温度 = 回答更确定、更少"发挥"
+    # 定义狼chain rag检索链，将prompt给到LLM处理输出结果，将结果格式化输出为string,StrOutputParser(格式化解析器)
+    rag_chain = prompt | llm | StrOutputParser()
+    print("rag_chain:",rag_chain)
+    try:
+        answer = rag_chain.invoke({
+            "context": context_text,
+            "question": question})
+    except Exception as e:
+        print(f"[RAG 生成] LLM 调用失败: {e}")
+        answer = "生成回答时出现错误，请稍后重试。"
+    sources = []
+    print(f"[RAG 生成] 回答完成，长度 {len(answer)} 字符,生成结果：{answer}")
+    return {"question": question,"answer": answer,"sources": sources,"num_chunks_retrieved": len(relevant_docs)}
+
+
+
+if __name__ == "__main__":
+    question = "浓厚" #我国汽车产销 汽车
+    # 测试 RAG 问答
+    return_result = build_rag_chain(question)
+    print(f"build_rag_chain result: {return_result.get('answer', '')[:200]}...")
+</code></pre>
+</div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
