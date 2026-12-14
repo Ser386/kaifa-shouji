@@ -49,15 +49,15 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 .article-search-row button{flex:0 0 auto;white-space:nowrap;padding:.28rem .45rem;font-size:.8rem}
 #article-search-status{margin:.25rem 0 0;font-size:.78rem;color:var(--muted)}
 
-.view-controls{display:flex;flex-wrap:wrap;gap:6px}
-.view-controls button{font-size:.85rem}
+.editing-rail>.view-controls{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:7px;border:1px solid var(--line);background:#f1f7fe;flex:none}
+.view-controls button{padding:.35rem .42rem;font-size:.83rem;white-space:nowrap}
 .view-controls button[aria-pressed=true]{color:#164b81;border-color:#5487b9;background:#e0efff}
 .editing-grid{display:grid;grid-template-columns:minmax(0,1fr) 152px;gap:12px;align-items:start}
 .editing-content{grid-column:1;grid-row:1;min-width:0}
 .editing-content>.image-help:first-child,.editing-content>.image-help{margin-top:0}
 .editing-rail{grid-column:2;grid-row:1;position:sticky;top:12px;z-index:2;display:flex;flex-direction:column;gap:8px;max-height:calc(100dvh - 70px);min-width:0}
 .editing-rail>.tools{display:grid;grid-template-columns:minmax(0,1fr);align-content:start;min-height:0;overflow:auto}
-.editing-grid:has(>#post[hidden]) .editing-rail :is(.tools,.actions){display:none}
+.editing-grid:has(>#post[hidden]) .editing-rail :is(.view-controls,.tools,.actions){display:none}
 .editing-rail .actions{display:grid;gap:4px;padding:7px;border:1px solid var(--line);background:#f1f7fe;flex:none}
 .actions button{width:100%;padding:.35rem .42rem;font-size:.83rem;white-space:nowrap}
 .actions .danger-outline{margin-top:5px}
@@ -70,6 +70,8 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 @media(max-width:700px){
   .editing-grid{grid-template-columns:minmax(0,1fr);gap:8px}
   .editing-rail{grid-column:1;grid-row:1;top:0;gap:4px;max-height:none;background:#fff}
+  .editing-rail>.view-controls{display:flex;flex-wrap:wrap;justify-content:flex-end;padding:4px}
+  .view-controls button{padding:.28rem .44rem;font-size:.8rem}
   .editing-rail>.tools{display:flex;flex-wrap:nowrap;overflow-x:auto}
   .editing-rail>.tools>button{white-space:nowrap;flex:none}
   .editing-rail .tool-heading,.editing-rail .draft-note{display:none}
