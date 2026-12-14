@@ -306,19 +306,35 @@ q('#local-image').addEventListener('change',e=>{
 });
 
 const codeDialog=q('#code-dialog'), codeLang=q('#code-language'), codeText=q('#code-text');
-const editCodeButton=q('#edit-code');
+const editCodeButton=q('#edit-code'), deleteCodeButton=q('#delete-code');
 let activeCode, codeTarget, codeBefore, codeOpener, codeSelection;
 for(const [value,label] of Object.entries(window.BlogCode.languages))codeLang.add(new Option(label,value));
 function markCodeBlock(pre){
   pre.dataset.authorCode=window.BlogCode.languages[window.BlogCode.languageOf(pre)];
   pre.setAttribute('contenteditable','false');pre.tabIndex=0;
-  pre.setAttribute('aria-label',pre.dataset.authorCode+'代码块，按 Enter 编辑');
+  pre.setAttribute('aria-label',pre.dataset.authorCode+'代码块，按 Enter 编辑，按 Delete 删除');
 }
 function selectCode(pre){
   if(activeCode)activeCode.removeAttribute('data-author-code-selected');
   activeCode=pre&&editor.contains(pre)?pre:null;
-  editCodeButton.hidden=!activeCode;
+  editCodeButton.hidden=deleteCodeButton.hidden=!activeCode;
   if(activeCode)activeCode.dataset.authorCodeSelected='';
+}
+function removeCodeBlock(pre){
+  if(!pre||!editor.contains(pre)||busy||readingImages||switchingMode||isPreview()||editMode==='markdown')return;
+  selectCode(null);
+  editor.focus({preventScroll:true});
+  const sel=window.getSelection(), block=document.createRange();
+  block.selectNode(pre);
+  sel.removeAllRanges();sel.addRange(block);
+  // Delete through the editing engine where supported so Ctrl+Z can restore it.
+  document.execCommand('delete');
+  if(editor.contains(pre)){
+    block.collapse(true);pre.remove();
+    sel.removeAllRanges();sel.addRange(block);
+  }
+  changed('rich');
+  tell('已从正文删除代码块。发布前不会改动线上文章。');
 }
 function showCodeDialog(target=null){
   if(busy||readingImages||isPreview())return;
@@ -334,12 +350,18 @@ function showCodeDialog(target=null){
 }
 q('#insert-code').addEventListener('click',()=>showCodeDialog());
 editCodeButton.addEventListener('click',()=>showCodeDialog(activeCode));
+deleteCodeButton.addEventListener('click',()=>removeCodeBlock(activeCode));
 editor.addEventListener('click',e=>selectCode(e.target.closest('pre')));
+editor.addEventListener('focusin',e=>{if(e.target.matches('pre[data-author-code]'))selectCode(e.target);});
 editor.addEventListener('dblclick',e=>{
   const pre=e.target.closest('pre');if(pre){e.preventDefault();showCodeDialog(pre);}
 });
 editor.addEventListener('keydown',e=>{
-  if(e.target.matches('pre[data-author-code]')&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showCodeDialog(e.target);}
+  if(!e.target.matches('pre[data-author-code]'))return;
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();showCodeDialog(e.target);}
+  if((e.key==='Delete'||e.key==='Backspace')&&!e.altKey&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey){
+    e.preventDefault();removeCodeBlock(e.target);
+  }
 });
 q('#code-cancel').addEventListener('click',()=>codeDialog.close());
 codeDialog.addEventListener('close',()=>{if(codeOpener?.isConnected)codeOpener.focus();});
@@ -462,7 +484,7 @@ function showPreview(value){
   preview.hidden=!value;editor.hidden=value||markdown;markdownBody.hidden=value||!markdown;
   toolbar.hidden=value;q('#image-help').hidden=value||markdown;q('#markdown-help').hidden=value||!markdown;
   placeImageTools();
-  editCodeButton.hidden=markdown||!activeCode;
+  editCodeButton.hidden=deleteCodeButton.hidden=markdown||!activeCode;
   markdownButton.setAttribute('aria-pressed',String(!value&&markdown));
   richButton.setAttribute('aria-pressed',String(!value&&!markdown));
   q('#preview').setAttribute('aria-pressed',String(value));q('#preview').textContent=value?'返回编辑':'预览正文';
@@ -503,6 +525,7 @@ editor.addEventListener('input',e=>{
   if(sizePanel.contains(e.target))return;
   changed('rich');
   if(activeImage&&(!editor.contains(activeImage)||!editor.contains(sizePanel)))setSelectedImage(null);
+  if(activeCode&&!editor.contains(activeCode))selectCode(null);
 });
 window.addEventListener('beforeunload',e=>{if(dirty){e.preventDefault();e.returnValue='';}});
 editor.addEventListener('paste',e=>{
