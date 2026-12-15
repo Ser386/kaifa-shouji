@@ -46,7 +46,7 @@ export const posts = [
   "minutes": 5,
   "title": "LangChain开发流程",
   "summary": "LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口",
-  "body": "<p>LangChain 提供模型、消息、工具、检索器、<code>create_agent</code>、中间件等标准化接口。\nlangGraph 负责状态管理、持久化、流式输出、人机交互（HITL）、中断恢复、循环与分支。</p><p> 一个简单的langChain代码示例</p><figure style=\"width:68%;max-width:100%;margin:1rem auto\"><img src=\"./blog-image-6e6bfac72a8c96c901e60f3f39e588c2b46e6fc49a3f7324cd78d6b691be9b7a.png\" alt=\"粘贴的图片\" loading=\"lazy\" decoding=\"async\" width=\"1689\" height=\"789\" style=\"display:block;width:100%;height:auto\" /></figure>\n"
+  "body": "<p>LangChain 提供模型、消息、工具、检索器、<code>create_agent</code>、中间件等标准化接口。\nlangGraph 负责状态管理、持久化、流式输出、人机交互（HITL）、中断恢复、循环与分支。</p><p> <a href=\"https://ser386.github.io/kaifa-shouji/langchain-demo.html\" style=\"color:rgb(184, 46, 66)\">一个简单的langChain代码示例</a></p><figure style=\"width:68%;max-width:100%;margin:1rem auto\"><img src=\"./blog-image-6e6bfac72a8c96c901e60f3f39e588c2b46e6fc49a3f7324cd78d6b691be9b7a.png\" alt=\"粘贴的图片\" loading=\"lazy\" decoding=\"async\" width=\"1689\" height=\"789\" style=\"display:block;width:100%;height:auto\" /></figure>\n"
 },
 {
   "slug": "translate",
