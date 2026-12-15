@@ -471,15 +471,50 @@ function render(p){
   if(editMode==='markdown'&&sourceMode==='rich')markdownBody.value=window.BlogMarkdown.toSource(editor);
   showPreview(false);
 }
+// The preview uses the public reading styles in an isolated, script-free document.
+let previewResize;
+function renderPreview(markdown){
+  const h=document.createElement('h1'),intro=document.createElement('p');
+  h.textContent=fields.title.value||'未命名文章';intro.textContent=fields.summary.value;
+  const copy=markdown?markdownMarkup():document.createElement('div');
+  if(!markdown)copy.innerHTML=bodyHTML();
+  copy.className='prose';
+  for(const img of copy.querySelectorAll('img[loading="lazy"]'))img.loading='eager';
+  window.BlogCode.render(copy);
+
+  const frame=document.createElement('iframe');
+  frame.className='preview-frame';frame.title='博客正文预览';
+  frame.setAttribute('sandbox','allow-same-origin');
+  frame.addEventListener('load',()=>{
+    const doc=frame.contentDocument, article=doc?.querySelector('.reading');
+    if(!article||!frame.isConnected)return;
+    article.querySelector('.intro').append(h,intro);
+    article.append(copy);
+    doc.addEventListener('click',e=>{if(e.target.closest?.('a'))e.preventDefault();});
+    doc.addEventListener('auxclick',e=>{if(e.target.closest?.('a'))e.preventDefault();});
+    const fit=()=>{frame.style.height=Math.ceil(article.getBoundingClientRect().height)+'px';};
+    previewResize?.disconnect();previewResize=new ResizeObserver(fit);
+    previewResize.observe(article);
+    fit();
+  },{once:true});
+  frame.srcdoc=`<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta http-equiv="Content-Security-Policy" content="script-src 'none'; frame-src 'none'; object-src 'none'">
+    <link rel="stylesheet" href="/preview-style.css"><link rel="stylesheet" href="/code-highlight.css">
+    <style>html,body{overflow:hidden}body{background:var(--surface)}
+    .site-frame{display:block;margin:0 auto;padding:0;width:100%}
+    .main-content>.reading{margin:0;display:flow-root;overflow-x:auto}
+    .reading .article-top{display:flow-root}.reading .intro{margin-top:0}</style>
+    </head><body><div class="site-frame"><main class="main-content"><article class="reading">
+    <header class="article-top"><div class="intro"></div></header>
+    </article></main></div></body></html>`;
+  preview.replaceChildren(frame);
+}
 function showPreview(value){
   const markdown=editMode==='markdown';
-  if(value){
-    const h=document.createElement('h2'),intro=document.createElement('p');
-    h.textContent=fields.title.value||'未命名文章';intro.textContent=fields.summary.value;
-    const copy=markdown?markdownMarkup():document.createElement('div');
-    if(!markdown)copy.innerHTML=bodyHTML();
-    window.BlogCode.render(copy);
-    preview.replaceChildren(h,intro,copy);
+  if(value)renderPreview(markdown);
+  else if(preview.firstChild){
+    previewResize?.disconnect();previewResize=null;preview.replaceChildren();
   }
   preview.hidden=!value;editor.hidden=value||markdown;markdownBody.hidden=value||!markdown;
   toolbar.hidden=value;q('#image-help').hidden=value||markdown;q('#markdown-help').hidden=value||!markdown;
@@ -579,7 +614,6 @@ q('#image-add').addEventListener('click',()=>{
   if(editMode==='markdown')markdownBlock(fig.outerHTML);else command('insertHTML',fig.outerHTML);
 });
 q('#preview').addEventListener('click',()=>showPreview(!isPreview()));
-preview.addEventListener('click',e=>{if(e.target.closest('a'))e.preventDefault();});
 q('#draft').addEventListener('click',async ()=>{
   if(readingImages||busy)return;
   const opened=current, record=input(true);

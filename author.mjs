@@ -309,6 +309,11 @@ const server=createServer(async(req,res)=>{
       const [file,type]=files[path];
       return send(200,await readFile(join(root,file)),type+'; charset=utf-8');
     }
+    // Use the same main revision the public article content and images come from.
+    if(req.method==='GET'&&path==='/preview-style.css'){
+      const {stdout}=await git('show',workRef+':style.css');
+      return send(200,stdout,'text/css; charset=utf-8');
+    }
     if(req.method==='GET'&&path==='/api/blog') return send(200,await load());
     if(req.method==='GET'&&path==='/api/session') return send(200,{csrf});
     if(req.method==='GET'&&path===`/${basename(path)}`&&images.test(basename(path))){

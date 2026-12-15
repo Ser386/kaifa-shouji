@@ -66,7 +66,7 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 .tools button{text-align:left;padding:.34rem .52rem}
 .tool-heading{font-size:.8rem;font-weight:700;color:var(--muted);margin:0 .1rem .18rem}
 .markdown-source{display:block;min-height:560px;padding:clamp(12px,2vw,22px);font:15px/1.65 ui-monospace,Consolas,"Microsoft YaHei",monospace;tab-size:4}
-.read{overflow-x:auto}.read table{border-collapse:collapse;margin:.9rem 0}.read :is(th,td){border:1px solid var(--line);padding:.32rem .55rem;text-align:start}.read th{background:#f1f7fe}
+.preview-frame{display:block;width:100%;min-height:120px;border:0;background:#fff}
 @media(max-width:700px){
   .editing-grid{grid-template-columns:minmax(0,1fr);gap:8px}
   .editing-rail{grid-column:1;grid-row:1;top:0;gap:4px;max-height:none;background:#fff}
