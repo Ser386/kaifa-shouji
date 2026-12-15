@@ -86,7 +86,7 @@ function safeMarkup(html,assets) {
   allowedTags:['p','br','div','span','strong','b','em','i','u','s','del','ul','ol','li','h2','h3','h4','h5','h6','blockquote','pre','code','a','img','figure','figcaption','details','summary','hr','table','thead','tbody','tr','th','td','sub','sup'],
   allowedAttributes:{
     '*':['id'], a:['href','style'], img:['src','alt','width','height','loading','decoding','style'],
-    span:['class'], summary:['style'], figure:['style'], figcaption:['style'], details:['style','open'],
+    span:['class','style'], u:['style'], b:['style'], strong:['style'], i:['style'], em:['style'], s:['style'], del:['style'], summary:['style'], figure:['style'], figcaption:['style'], details:['style','open'],
     code:['class'], ol:['start'], th:['align'], td:['align'],
   },
   allowedClasses:{span:['sr-only'],code:[/^language-[\w-]+$/]},
@@ -94,10 +94,10 @@ function safeMarkup(html,assets) {
   allowedStyles:{
     '*':{
       width:[percentWidth], 'max-width':[/^\d+(?:\.\d+)?rem$/,/^100%$/], margin:[/^(?:\d+(?:\.\d+)?rem|0)(?: (?:auto|0))?$/],
-      'margin-top':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], color:[/^var\(--(?:muted|accent)\)$/],
+      'margin-top':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], color:[/^(?:var\(--(?:muted|accent)\)|#[0-9a-f]{6}|rgb\(\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*\))$/i],
       'font-size':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], 'line-height':[/^1\.5$/],
       display:[/^block$/], height:[/^auto$/], background:[/^#fff$/], border:[/^1px solid var\(--line\)$/],
-      'border-radius':[/^0$/], 'text-decoration':[/^underline$/], cursor:[/^pointer$/], 'font-weight':[/^700$/],
+      'border-radius':[/^0$/], 'text-decoration':[/^underline$/], 'text-decoration-line':[/^underline$/], cursor:[/^pointer$/], 'font-weight':[/^700$/],
     },
   },
   transformTags:{

@@ -16,8 +16,8 @@ markdown.use({renderer:{
 const html = new Turndown({headingStyle:'atx',codeBlockStyle:'fenced',strongDelimiter:'**',emDelimiter:'*'});
 html.use([tables,strikethrough]);
 html.addRule('keepBlogMarkup',{
-  filter:node=>node.matches('figure, details, div, table[style], p[style], span[class], [id], img[style], img[width]'),
-  replacement:(_,node)=>node.matches('span,img')?node.outerHTML:'\n\n'+node.outerHTML+'\n\n',
+  filter:node=>node.matches('figure, details, div, table[style], p[style], u, :is(b,strong,i,em,s,del,span)[style], span[class], [id], img[style], img[width]'),
+  replacement:(_,node)=>node.matches('span,u,b,strong,i,em,s,del,img')?node.outerHTML:'\n\n'+node.outerHTML+'\n\n',
 });
 
 const tags='p br div span strong b em i u s del ul ol li h2 h3 h4 h5 h6 blockquote pre code a img figure figcaption details summary hr table thead tbody tr th td sub sup'.split(' ');
@@ -27,12 +27,12 @@ const cssRules={
   'max-width':/^(?:\d+(?:\.\d+)?rem|100%)$/,
   'margin':/^(?:\d+(?:\.\d+)?rem|0(?:px)?)(?: (?:auto|0(?:px)?))?$/,
   'margin-top':/^(?:\d+(?:\.\d+)?|\.\d+)rem$/,
-  'color':/^var\(--(?:muted|accent)\)$/,
+  'color':/^(?:var\(--(?:muted|accent)\)|#[0-9a-f]{6}|rgb\(\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*\))$/i,
   'font-size':/^(?:\d+(?:\.\d+)?|\.\d+)rem$/,
   'line-height':/^1\.5$/, display:/^block$/, height:/^auto$/,
   background:/^(?:#fff|rgb\(255, 255, 255\))$/,
   border:/^1px solid var\(--line\)$/, 'border-radius':/^0(?:px)?$/,
-  'text-decoration':/^underline$/, cursor:/^pointer$/, 'font-weight':/^700$/,
+  'text-decoration':/^underline$/, 'text-decoration-line':/^underline$/, cursor:/^pointer$/, 'font-weight':/^700$/,
 };
 const localImage=/^(?:\.\/)?[-a-z\d_.]+\.(?:png|jpe?g|gif|webp|avif|svg)$/i;
 const relativeLink=/^(?:(?:\.\/)?[a-z0-9-]+\.(?:html|png|jpe?g|gif|webp|avif|svg))?(?:#[a-z0-9_-]+)?$/i;

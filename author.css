@@ -86,3 +86,5 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 .page-jump{position:fixed;right:max(12px,env(safe-area-inset-right,0px));bottom:max(12px,env(safe-area-inset-bottom,0px));z-index:5;display:flex;gap:4px;padding:4px;background:#f1f7fe;border:1px solid var(--line);box-shadow:0 2px 8px #19355120}
 .page-jump button{min-height:34px;white-space:nowrap;font-size:.85rem;padding:.28rem .52rem}
 .page-jump span{font-weight:700}
+
+#text-color{width:auto;max-width:100%;padding:.25rem .32rem;background:#fff;font-size:.84rem;font-weight:600}

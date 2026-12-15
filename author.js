@@ -105,6 +105,22 @@ function markdownBlock(text,start=markdownBody.selectionStart,end=markdownBody.s
 function markdownCommand(name,arg){
   const md=markdownBody;
   const start=md.selectionStart,end=md.selectionEnd,selected=md.value.slice(start,end);
+  if(name==='underline'||name==='foreColor'){
+    if(start===end)return tell('请先选中要设置格式的文字。',true);
+    if(selected.includes('\n'))return tell('Markdown 模式下请逐行设置文字颜色或下划线。',true);
+    const underline=name==='underline',close=underline?'</u>':'</span>';
+    const before=md.value.slice(0,start),after=md.value.slice(end);
+    const opening=underline?'<u>':`<span style="color:${arg}">`;
+    const existing=underline?(before.endsWith('<u>')?'<u>':''):
+      (before.match(/<span style="color:#[0-9a-f]{6}">$/i)?.[0]||'');
+    if(existing&&after.startsWith(close)){
+      if(underline)editMarkdown(selected,start-existing.length,end+close.length,0,selected.length);
+      else editMarkdown(opening+selected+close,start-existing.length,end+close.length,opening.length,opening.length+selected.length);
+    }else{
+      editMarkdown(opening+selected+close,start,end,opening.length,opening.length+selected.length);
+    }
+    tell('');return;
+  }
   if(name==='bold'||name==='italic'){
     const marker=name==='bold'?'**':'*';
     if(!selected && md.value.slice(start,start+marker.length)===marker){
@@ -145,6 +161,12 @@ function bodyHTML(){
   for(const img of clone.querySelectorAll('[data-author-selected]')) img.removeAttribute('data-author-selected');
   for(const pre of clone.querySelectorAll('[data-author-code]')){
     for(const attr of ['data-author-code','data-author-code-selected','contenteditable','tabindex','aria-label'])pre.removeAttribute(attr);
+  }
+  // Browsers may emit legacy font tags when typing next to colored text.
+  for(const font of clone.querySelectorAll('font[color]')){
+    const span=document.createElement('span'),color=font.getAttribute('color');
+    if(/^#[0-9a-f]{6}$/i.test(color))span.style.color=color;
+    span.append(...font.childNodes);font.replaceWith(span);
   }
   return clone.innerHTML;
 }
@@ -575,21 +597,37 @@ editor.addEventListener('paste',e=>{
   else if(/<img\b/i.test(clip.getData('text/html')))tell('剪贴板只有图片链接。请复制图像本身，或使用「插入本地图片」。',true);
 });
 editor.addEventListener('drop',e=>e.preventDefault());
-document.addEventListener('selectionchange',()=>{
+function rememberRichSelection(){
   const sel=window.getSelection();
   if(sel.rangeCount&&editor.contains(sel.anchorNode)&&editor.contains(sel.focusNode)&&
     !sizePanel.contains(sel.anchorNode)&&!sizePanel.contains(sel.focusNode))selection=sel.getRangeAt(0).cloneRange();
-});
+}
+document.addEventListener('selectionchange',rememberRichSelection);
 function restore(){
   editor.focus();
   if(selection){const sel=window.getSelection();sel.removeAllRanges();sel.addRange(selection);}
 }
 function command(name,arg){
   if(editMode==='markdown'){markdownCommand(name,arg);return;}
-  restore();document.execCommand(name,false,arg);changed('rich');
+  rememberRichSelection();
+  if((name==='underline'||name==='foreColor')&&(!selection||selection.collapsed||
+    !editor.contains(selection.commonAncestorContainer)||!selection.toString())) {
+    return tell('请先选中要设置格式的文字。',true);
+  }
+  restore();
+  if(name==='foreColor')document.execCommand('styleWithCSS',false,true);
+  try{document.execCommand(name,false,arg);}
+  finally{if(name==='foreColor')document.execCommand('styleWithCSS',false,false);}
+  if(name==='underline'||name==='foreColor')tell('');
+  changed('rich');
 }
-toolbar.addEventListener('mousedown',e=>{if(e.target.closest('button'))e.preventDefault();});
+toolbar.addEventListener('mousedown',e=>{rememberRichSelection();if(e.target.closest('button'))e.preventDefault();});
 toolbar.addEventListener('click',e=>{const b=e.target.closest('[data-command]');if(b)command(b.dataset.command,b.dataset.value);});
+q('#text-color').addEventListener('change',e=>{
+  const color=e.target.value;
+  e.target.selectedIndex=0;
+  if(/^#[0-9a-f]{6}$/i.test(color))command('foreColor',color);
+});
 q('#link').addEventListener('click',()=>{
   const md=editMode==='markdown', start=markdownBody.selectionStart,end=markdownBody.selectionEnd;
   if(md?start===end:!selection||selection.collapsed)return tell('先选中一段要设为链接的文字。',true);
