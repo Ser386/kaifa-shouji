@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="把 sdmz.json里的小说文本切片 / 条目，通过阿里云百炼的 Embedding 模型转成向量，存入 Chroma 向量数据库；之后用自然语言问题做语义检索，还支持按小说名过滤、相似度阈值筛选。"><title>基于Chroma的数据向量化入库实现 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>基于Chroma的数据向量化入库实现</h1><p>把 sdmz.json里的小说文本切片 / 条目，通过阿里云百炼的 Embedding 模型转成向量，存入 Chroma 向量数据库；之后用自然语言问题做语义检索，还支持按小说名过滤、相似度阈值筛选。</p><div class="meta"><time datetime="2026-12-14">2026.12.14</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><p>不需要自己手动把每条文本转成向量再传给 Chroma
+只要做两件事：</p>
+<ol>
+<li>给 Chroma 绑定一个自定义 <code>EmbeddingFunction</code></li>
+<li>调用 <code>collection.add()</code> 时只传原始文本</li>
+</ol>
+<p>Chroma会自动完成：原始文本-&gt;调用QwenEmbeddingFunction-&gt;得到向量-&gt;把向量、原文、元数据、ID 一起写入本地数据库</p>
+<p>在自定义 Embedding 函数时，关键是 <code>__call__</code> 方法，Chroma 内部需要向量时，会自动调用这个方法，并把文本列表传进去，也就是说它内部会调用text_embedding的模型转换文本。</p>
+<p>创建客户端和集合两种方式：</p>
+<p>①</p>
+<pre><code class="language-python">client = chromadb.PersistentClient(path="./chroma_db")
+</code></pre>
+<p>PersistentClient ：表示数据持久化保存到本地 <code>./chroma_db</code> 文件夹。</p>
+<p>②</p>
+<pre><code class="language-python">client = chromadb.Client() 
+</code></pre>
+<p>据通常只存在内存中，程序结束后就没了</p>
+<p>集合add中传入的是：</p>
+<pre><code class="language-plaintext">documents = ["正文1", "正文2", "正文3"]
+metadatas = [{"title": "标题1", "NOVEL_NAME": "《水浒传》"}, ...]
+ids = ["1", "2", "3"]
+</code></pre>
+<p>查询时也会自动embedding:
+Chroma会将问题向量化-&gt;与库中所有文档向量计算余弦距离-&gt;按距离从小到大排序-&gt;返回 Top 3 的原文、距离、元数据、ID</p>
+<p>写入和查询是同一个 Embedding 函数</p>
+<pre><code class="language-python">import json
+import os
+from dotenv import load_dotenv
+from openai import OpenAI
+import chromadb
+from chromadb.api.types import EmbeddingFunction, Documents, Embeddings
+
+# 加载 .env 环境变量
+load_dotenv()
+
+# ======== 1. 自定义 Embedding 函数，需要继承 EmbeddingFunction===========
+class QwenEmbeddingFunction(EmbeddingFunction[Documents]):
+    """
+    封装阿里云百炼 text-embedding-v4。
+    Chroma 在添加文档或查询时，会自动调用 __call__ 方法完成向量化。
+    """
+
+    def __init__(self, dim=1024):
+        self.dim = dim
+        self.client = OpenAI(
+            api_key=os.getenv("bailian_api_key", ""),
+            base_url="https://llm-gc0lg2n4mf4beaug.cn-beijing.maas.aliyuncs.com/compatible-mode/v1"
+        )
+
+    def __call__(self, texts: Documents) -&gt; Embeddings:
+        """
+        输入：一组文本，类型为 List[str]
+        输出：一组向量，类型为 List[List[float]]
+        """
+        embeddings = []
+
+        for text in texts:
+            try:
+                # 调用百炼 Embedding API
+                resp = self.client.embeddings.create(
+                    model="text-embedding-v4",
+                    input=text,
+                    dimensions=self.dim
+                )
+
+                # 取出当前文本的向量
+                embeddings.append(resp.data[0].embedding)
+
+            except Exception as e:
+                print(f"Embedding 调用失败：{e}")
+
+        return embeddings
+
+
+# ===================== 2. 读取小说数据 =====================
+with open("sdmz.json", mode="r", encoding="utf-8") as f:
+    raw_data = json.loads(f.read())
+
+# ===================== 3. 创建 Chroma 客户端和集合 =====================
+# PersistentClient 会把数据保存到本地目录；
+# 如果只是临时测试，也可以使用 chromadb.Client()
+client = chromadb.PersistentClient(path="./chroma_db")
+
+# 实例化自定义 Embedding 函数
+qwen_ef = QwenEmbeddingFunction(dim=1024)
+
+# 创建集合，相当于向量数据库中的一张表
+collection = client.create_collection(
+    name="sdmz_cosine_demo",  # 使用新集合，不修改已有的 sdmz 集合
+    embedding_function=qwen_ef,
+    configuration={"hnsw": {"space": "cosine"}}
+)
+
+# ===================== 4. 添加文档到向量数据库 =====================
+# documents：原始文本，Chroma 会自动调用 qwen_ef 向量化
+# metadatas：元数据，用于后续过滤
+# ids：每条文档的唯一标识
+collection.add(
+    documents=[item["content"] for item in raw_data],
+    metadatas=[
+        {
+            "title": item["title"],
+            "NOVEL_NAME": item["NOVEL_NAME"]
+        }
+        for item in raw_data
+    ],
+    ids=[str(item["id"]) for item in raw_data]
+)
+
+# ===================== 5. 普通语义检索 =====================
+# query_texts：用户问题
+# n_results：返回最相似的 Top N 条结果
+results = collection.query(
+    query_texts=["谁智取了生辰纲？"],
+    n_results=3
+)
+
+print("普通检索结果：")
+print(results)
+
+# ===================== 6. 距离转相似度 =====================
+def cosine_distance_to_score(distance):
+    """Chroma 使用 cosine 时，返回的距离 = 1 - 余弦相似度。"""
+    return 1.0 - distance
+
+
+# ===================== 7. 带元数据过滤的检索 =====================
+# where 表示只在 NOVEL_NAME 为《红楼梦》的文档中检索
+filtered_results = collection.query(
+    query_texts=["贾宝玉含玉出身"],
+    n_results=2,
+    where={"NOVEL_NAME": "《红楼梦》"}
+)
+
+# 示例阈值：只保留余弦相似度大于 0.85 的结果。实际阈值用标注过的检索问题来调。
+threshold = 0.85
+final_results = []
+
+# Chroma 返回结构是二维列表，因为支持一次查询多个问题
+documents = filtered_results.get("documents", [[]])[0]
+distances = filtered_results.get("distances", [[]])[0]
+metadatas = filtered_results.get("metadatas", [[]])[0]
+
+# 遍历命中的文档、距离和元数据
+for doc, distance, metadata in zip(documents, distances, metadatas):
+    score = cosine_distance_to_score(distance)
+
+    # 达到阈值才加入最终结果
+    if score &gt; threshold:
+        final_results.append({
+            "text": doc,
+            "score": score,
+            "title": metadata.get("title"),
+            "novel_name": metadata.get("NOVEL_NAME")
+        })
+
+print("过滤后的检索结果：")
+print(final_results)
+</code></pre>
+</div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
