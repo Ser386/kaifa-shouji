@@ -87,4 +87,4 @@ button.danger:hover:not(:disabled){background:#822020;color:#fff}
 .page-jump button{min-height:34px;white-space:nowrap;font-size:.85rem;padding:.28rem .52rem}
 .page-jump span{font-weight:700}
 
-#text-color{width:auto;max-width:100%;padding:.25rem .32rem;background:#fff;font-size:.84rem;font-weight:600}
+#text-color,#text-align{width:auto;max-width:100%;padding:.25rem .32rem;background:#fff;font-size:.84rem;font-weight:600}

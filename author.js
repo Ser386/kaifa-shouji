@@ -102,6 +102,46 @@ function markdownBlock(text,start=markdownBody.selectionStart,end=markdownBody.s
   const trailing=after?(after.startsWith('\n\n')?'':after.startsWith('\n')?'\n':'\n\n'):'\n\n';
   editMarkdown(leading+text+trailing,start,end);
 }
+// Markdown has no paragraph alignment syntax. Keep Markdown inside a safe HTML wrapper.
+function alignMarkdown(alignment){
+  const md=markdownBody, source=md.value;
+  const from=md.selectionStart,to=md.selectionEnd;
+  const tokens=window.BlogMarkdown.blocks(source);
+  const opening=/^<div style="text-align:(left|center|right|justify)">\s*$/;
+  const closing=/^<\/div>\s*$/;
+  const stack=[],groups=[];
+  for(const token of tokens){
+    if(token.type!=='html')continue;
+    if(opening.test(token.raw))stack.push(token);
+    else if(closing.test(token.raw)&&stack.length)groups.push({open:stack.pop(),close:token});
+  }
+  const group=groups.find(({open,close})=>open.start<=from&&to<=close.end);
+  if(group){
+    const {open}=group, old=open.raw.match(opening)[1];
+    const index=open.start+open.raw.indexOf(old,open.raw.indexOf('text-align:')+11);
+    const delta=alignment.length-old.length;
+    const move=pos=>Math.max(0,pos+(pos>=index+old.length?delta:0));
+    md.focus({preventScroll:true});md.setRangeText(alignment,index,index+old.length);
+    md.setSelectionRange(move(from),move(to));changed('markdown');tell('');return;
+  }
+  const content=tokens.filter(t=>t.type!=='space');
+  const point=from===to;
+  const chosen=point?[content.find(t=>t.start<=from&&from<t.end)||
+    content.filter(t=>t.end<=from).at(-1)].filter(Boolean):
+    content.filter(t=>t.end>from&&t.start<to);
+  if(!chosen.length)return tell('先在要对齐的段落中放置光标。',true);
+  if(chosen.some(t=>t.type==='code'||t.type==='html')){
+    return tell('请选择普通段落、标题或列表，不要跨过代码块或已有 HTML 区块。',true);
+  }
+  const start=chosen[0].start;
+  const end=chosen.at(-1).end;
+  const raw=source.slice(start,end), body=raw.replace(/\n+$/,'');
+  const head=`<div style="text-align:${alignment}">\n\n`;
+  const tail='\n\n</div>'+(end<source.length?'\n\n':raw.endsWith('\n')?'\n':'');
+  const gap=start&& !source.slice(0,start).endsWith('\n\n')?(source[start-1]==='\n'?'\n':'\n\n'):'';
+  editMarkdown(gap+head+body+tail,start,end,gap.length+head.length,gap.length+head.length+body.length);
+  tell('');
+}
 function markdownCommand(name,arg){
   const md=markdownBody;
   const start=md.selectionStart,end=md.selectionEnd,selected=md.value.slice(start,end);
@@ -627,6 +667,18 @@ q('#text-color').addEventListener('change',e=>{
   const color=e.target.value;
   e.target.selectedIndex=0;
   if(/^#[0-9a-f]{6}$/i.test(color))command('foreColor',color);
+});
+const alignmentCommands={left:'justifyLeft',center:'justifyCenter',right:'justifyRight',justify:'justifyFull'};
+q('#text-align').addEventListener('change',e=>{
+  const value=e.target.value;
+  e.target.selectedIndex=0;
+  if(!Object.hasOwn(alignmentCommands,value))return;
+  if(editMode==='markdown'){alignMarkdown(value);return;}
+  rememberRichSelection();
+  if(!selection||!editor.contains(selection.commonAncestorContainer)){
+    return tell('先在要对齐的段落中放置光标。',true);
+  }
+  command(alignmentCommands[value]);tell('');
 });
 q('#link').addEventListener('click',()=>{
   const md=editMode==='markdown', start=markdownBody.selectionStart,end=markdownBody.selectionEnd;

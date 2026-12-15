@@ -87,12 +87,15 @@ function safeMarkup(html,assets) {
   allowedAttributes:{
     '*':['id'], a:['href','style'], img:['src','alt','width','height','loading','decoding','style'],
     span:['class','style'], u:['style'], b:['style'], strong:['style'], i:['style'], em:['style'], s:['style'], del:['style'], summary:['style'], figure:['style'], figcaption:['style'], details:['style','open'],
-    code:['class'], ol:['start'], th:['align'], td:['align'],
+    p:['style'],div:['style'],h2:['style'],h3:['style'],h4:['style'],h5:['style'],h6:['style'],
+    blockquote:['style'],ul:['style'],ol:['start','style'],li:['style'],
+    code:['class'], th:['align'], td:['align'],
   },
   allowedClasses:{span:['sr-only'],code:[/^language-[\w-]+$/]},
   allowedSchemes:['https','http','mailto'], allowProtocolRelative:false,
   allowedStyles:{
     '*':{
+      'text-align':[/^(?:left|center|right|justify)$/],
       width:[percentWidth], 'max-width':[/^\d+(?:\.\d+)?rem$/,/^100%$/], margin:[/^(?:\d+(?:\.\d+)?rem|0)(?: (?:auto|0))?$/],
       'margin-top':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], color:[/^(?:var\(--(?:muted|accent)\)|#[0-9a-f]{6}|rgb\(\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*,\s*(?:25[0-5]|2[0-4]\d|1\d\d|[1-9]?\d)\s*\))$/i],
       'font-size':[/^(?:\d+(?:\.\d+)?|\.\d+)rem$/], 'line-height':[/^1\.5$/],

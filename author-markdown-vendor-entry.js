@@ -16,13 +16,14 @@ markdown.use({renderer:{
 const html = new Turndown({headingStyle:'atx',codeBlockStyle:'fenced',strongDelimiter:'**',emDelimiter:'*'});
 html.use([tables,strikethrough]);
 html.addRule('keepBlogMarkup',{
-  filter:node=>node.matches('figure, details, div, table[style], p[style], u, :is(b,strong,i,em,s,del,span)[style], span[class], [id], img[style], img[width]'),
+  filter:node=>node.matches('figure, details, div, :is(h2,h3,h4,h5,h6,blockquote,ul,ol,li)[style*="text-align"], table[style], p[style], u, :is(b,strong,i,em,s,del,span)[style], span[class], [id], img[style], img[width]'),
   replacement:(_,node)=>node.matches('span,u,b,strong,i,em,s,del,img')?node.outerHTML:'\n\n'+node.outerHTML+'\n\n',
 });
 
 const tags='p br div span strong b em i u s del ul ol li h2 h3 h4 h5 h6 blockquote pre code a img figure figcaption details summary hr table thead tbody tr th td sub sup'.split(' ');
 const attributes='id href src alt width height loading decoding style class open start align'.split(' ');
 const cssRules={
+  'text-align':/^(?:left|center|right|justify)$/,
   'width':/^(?:[1-9][0-9]|100)%$/,
   'max-width':/^(?:\d+(?:\.\d+)?rem|100%)$/,
   'margin':/^(?:\d+(?:\.\d+)?rem|0(?:px)?)(?: (?:auto|0(?:px)?))?$/,
@@ -68,4 +69,11 @@ function markup(source){
   }
   return result;
 }
-window.BlogMarkdown=Object.freeze({markup, toSource:value=>html.turndown(value)});
+function blocks(source){
+  let offset=0;
+  return markdown.lexer(source).map(({type,raw})=>{
+    const start=offset;offset+=raw.length;
+    return {type,raw,start,end:offset};
+  });
+}
+window.BlogMarkdown=Object.freeze({markup, blocks, toSource:value=>html.turndown(value)});
