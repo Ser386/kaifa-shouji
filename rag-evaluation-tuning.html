@@ -1,0 +1,369 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="评测 RAG 时，可以先检查检索到了什么，再检查模型用这些资料回答了什么。"><title>RAG评测与调优 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">1.忠实度</a></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">2.答案相关度</a></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">3.上下文召回率</a></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">1. 优化检索策略</a></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">2. 优化 Embedding 与 Query</a></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">4.上下文相关度</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">1.忠实度</a></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">2.答案相关度</a></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">3.上下文召回率</a></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">1. 优化检索策略</a></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">2. 优化 Embedding 与 Query</a></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">4.上下文相关度</a></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>RAG评测与调优</h1><p>评测 RAG 时，可以先检查检索到了什么，再检查模型用这些资料回答了什么。</p><div class="meta"><time datetime="2026-12-15">2026.12.15</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><table>
+<thead>
+<tr>
+<th>指标</th>
+<th>比较对象</th>
+<th>要回答的问题</th>
+<th>低分时先查哪里</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><strong>忠实度</strong> Faithfulness</td>
+<td>模型回答 ↔ 实际提供给模型的上下文</td>
+<td>回答里的事实有证据吗？</td>
+<td>生成提示词、证据引用、资料不足时的回答策略</td>
+</tr>
+<tr>
+<td><strong>答案相关性</strong> Answer Relevancy</td>
+<td>用户问题 ↔ 模型回答</td>
+<td>用户问的内容，回答覆盖了吗？</td>
+<td>问题理解、多子问题拆解、回答结构</td>
+</tr>
+<tr>
+<td><strong>上下文召回率</strong> Context Recall</td>
+<td>参考答案的必要事实 ↔ 检索上下文</td>
+<td>回答所需的证据找齐了吗？</td>
+<td>文档解析与切分、粗召回 TopK、混合检索</td>
+</tr>
+<tr>
+<td><strong>上下文相关性</strong> Context Relevance</td>
+<td>用户问题 ↔ 检索上下文</td>
+<td>找回来的片段有多少能帮忙回答？</td>
+<td>Rerank、元数据过滤、去重、最终入模 TopN</td>
+</tr>
+</tbody></table>
+<p>举例说明：</p>
+<p>假设你在评测一个公司制度问答系统。</p>
+<p>用户问题：「出差报销要在几天内提交？需要哪些材料？由谁审批？」</p>
+<p>参考答案包含三个必要事实：① 返程后 10 个工作日内提交；② 提交发票和行程单；③ 由直属主管审批。</p>
+<p>模型实际收到三个片段：</p>
+<table>
+<thead>
+<tr>
+<th>排名</th>
+<th>检索片段</th>
+<th>作用</th>
+</tr>
+</thead>
+<tbody><tr>
+<td>1</td>
+<td>报销时须提交发票和行程单</td>
+<td>支持材料要求</td>
+</tr>
+<tr>
+<td>2</td>
+<td>出差前应通过系统预订酒店</td>
+<td>与出差有关，但无法回答这道题</td>
+</tr>
+<tr>
+<td>3</td>
+<td>差旅报销由直属主管审批</td>
+<td>支持审批人</td>
+</tr>
+<tr>
+<td>模型回答：「返程后 15 个工作日内提交，附发票和行程单，由直属主管审批。」</td>
+<td></td>
+<td></td>
+</tr>
+</tbody></table>
+<ol>
+<li><p>忠实度：回答有证据吗？ 把回答拆成三个可核对的事实：15 个工作日、发票和行程单、直属主管审批。后两项有证据，第一项没有，因此忠实度 = 2 ÷ 3 ≈ 66.7%。分母是模型实际说出的事实数。</p>
+</li>
+<li><p>答案相关性：回答切题吗？ 这条回答确实回应了期限、材料、审批人三个子问题，所以按人工判断，相关性可以很高，即使期限填错了。Ragas 的一种自动评法是从回答反生成若干问题，再计算这些问题与原问题的平均语义相似度。数字写错仍可能拿到高相关性分。</p>
+</li>
+<li><p>上下文召回率：证据找齐了吗？ 从参考答案Grouth出发检查。三个必要事实里，检索结果覆盖了材料和审批人，漏掉了期限，因此上下文召回率 = 2 ÷ 3 ≈ 66.7%。它和本例忠实度的数值相同，但检查对象不同：召回率看参考答案需要什么，忠实度看模型实际说了什么。</p>
+</li>
+<li><p>上下文相关性：找回来的片段有用吗？ 按这个例子采用的片段级人工口径，3 个片段中有 2 个能直接帮助回答，相关片段占比 = 2 ÷ 3 ≈ 66.7%。片段占比是容易手算的口径。若还想知道有用片段是否排在前面，可以看 Ragas 的排序型 Context Precision。把第 2、3 名交换，相关片段占比维持 66.7%，排序型指标则会提高。</p>
+</li>
+</ol>
+<p>怎么调优？</p>
+<h2 id="section-1">1.忠实度</h2>
+<p><strong>忠实度低的核心原因：模型幻觉</strong></p>
+<p>改进方案：</p>
+<ol>
+<li><strong>Prompt 优化</strong> 明确约束：请严格根据检索到的结果进行回答，请勿乱编；检索内容里没有的信息，直接说明 “无法从资料中找到”。</li>
+<li><strong>temperature → 0（或很低）</strong> 降低随机性，让输出更确定、更贴合上下文，减少自由发挥。</li>
+<li><strong>换更好一点的模型</strong> 更强的模型对指令遵循、上下文理解和事实约束能力更好，幻觉概率更低。</li>
+<li><strong>切块不能切太碎</strong> 分块过碎会导致上下文信息不完整、语义断裂，模型缺少足够依据，更容易瞎编；要保证 chunk 语义完整、长度合适。</li>
+</ol>
+<h2 id="section-2">2.答案相关度</h2>
+<p>检索得到的结果与用户问题不相关</p>
+<p>改进方案：</p>
+<ol>
+<li><strong>换好一些的 embedding 模型</strong><ul>
+<li>优先选效果更好的模型（如闭源模型，通常语义表征能力更强）</li>
+<li>嵌入维度更高，能承载更丰富的语义信息</li>
+<li>注意：换模型后，向量库需要重新 embedding 建库，不能只换查询端。</li>
+</ul>
+</li>
+<li><strong>topK 检索 + 相似度阈值过滤</strong><ul>
+<li>检索时取 topK 个最相似结果</li>
+<li>推荐设置相似度阈值（比如设置 <code>&gt; 0.85</code>），低于阈值的片段直接丢弃，避免把不相关内容喂给大模型</li>
+<li>阈值要结合实际数据调，不是固定值：太高会漏召回，太低会混入噪声。</li>
+</ul>
+</li>
+</ol>
+<h2 id="section-3">3.上下文召回率</h2>
+<p>衡量检索到的上下文（Context）与人类提供的真实答案（Ground Truth）的一致程度</p>
+<p>上下文召回率低的原因： <strong>真实答案需要的事实，没有被检索到，或检索到的上下文覆盖不全</strong></p>
+<p>改进方案：</p>
+<h2 id="section-4">1. 优化检索策略</h2>
+<ul>
+<li><strong>调大召回 topK</strong>：粗检索先多召回一些，比如从 5 调到 10、20，避免相关文档被提前截断。</li>
+<li><strong>混合检索</strong>：向量检索 + BM25 关键词检索，兼顾语义相似和精确关键词匹配。</li>
+<li><strong>加入 Rerank 重排序</strong>：粗检索召回 20 个文档后，用 reranker 精排，把相关度高的文档排到前面，再取最终 topK。</li>
+</ul>
+<h2 id="section-5">2. 优化 Embedding 与 Query</h2>
+<ul>
+<li><strong>换更强的 embedding 模型</strong>：提升语义表征能力，让问题和文档更容易匹配。</li>
+<li><strong>Query 改写 / 扩展</strong>：<ul>
+<li>改写用户问题，补充同义词、专业术语；</li>
+<li>用 HyDE 先生成假设性答案，再拿假设答案去检索；</li>
+<li>复杂问题拆成多个子问题分别检索。</li>
+</ul>
+</li>
+<li><strong>调整相似度阈值</strong>：不要把阈值设得过高，否则相关文档可能被过滤掉；但也不能太低，避免噪声过多。</li>
+</ul>
+<h2 id="section-6">4.上下文相关度</h2>
+<p><strong>检索回来的内容有没有用</strong></p>
+<p>上下文相关度低时：</p>
+<p>改进方案：</p>
+<ol>
+<li><strong>知识库确实没有 → 补充知识</strong><ul>
+<li>如果检索不到相关内容，可能是知识库本身缺失、文档未入库、解析失败或内容过期。</li>
+<li>处理：补充文档、更新知识库、检查文档解析和向量化是否正常。</li>
+</ul>
+</li>
+<li><strong>检索策略有问题 → 增加 Rerank，或让一个 LLM 评估检索内容与 query 是否相关</strong><ul>
+<li><strong>Rerank 重排序</strong>：粗召回后用 reranker 精排，把更相关的 chunk 排到前面。</li>
+<li><strong>LLM 相关性打分 / 过滤</strong>：让大模型判断每个检索结果是否和用户问题相关，低分结果丢弃。</li>
+</ul>
+</li>
+</ol>
+<p>RAGAS 一个开源的 RAG 自动评测框架. 改了切分、TopK、Rerank 或提示词后，可以用同一批问题重新打分，看具体是哪一项改善了。 还可以修改相似度阈值。 可以先按照相似度排序，选出topK,然后对这topK个设置相似度阈值，丢弃低于阈值的内容。 也可以在向量数据库检索时直接设置score_threshold，先过滤掉相似度低于阈值的文档，然后再从文档中取出topK.比如langChain中的参数设置：</p>
+<pre><code class="language-python">docs = vector_store.similarity_search_with_score(
+    query=question,
+    k=top_k,
+    score_threshold=0.85
+)
+</code></pre>
+<p>下面是RAGAS的代码示例： 主要流程也是搭建一个RAG检索流程，然后需要记录检索中间上下文和回答结果。 然后根据这个结果来计算各个指标的分数。</p>
+<p>这里面有一个top_p，含义是核采样。</p>
+<p>模型生成下一个 token 时，会给所有候选 token 算概率，然后按概率从高到低排序。<code>top_p</code> 表示：</p>
+<blockquote>
+<p>只保留累计概率达到 <code>p</code> 的那一部分候选 token，然后从这些 token 里采样。</p>
+</blockquote>
+<p>例如 <code>top_p=0.9</code>，就是保留累计概率加起来达到 90% 的候选词，剩下概率很低的词直接排除。  </p>
+<pre><code class="language-python">import os 
+import re 
+from openai import OpenAI 
+from typing import Dict,List,Any,Optional
+from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
+from langchain_community.vectorstores import FAISS
+from langchain_openai import ChatOpenAI
+from config import settings
+from knowledge_index import load_document,split_documents,QwenEmbeddings
+import jieba 
+from langchain_community.retrievers import BM25Retriever
+from langchain_core.prompts import ChatPromptTemplate
+from langchain_core.output_parsers import StrOutputParser
+#定义中文分词器
+def chinese_tokenizer(text):
+    return list(jieba.cut(text))
+
+#定义bm25稀疏检索器的构建
+def get_bm25_retriever(file_dir:str,k:int=settings.BM25_TOP_K):
+    whole_document_list=[] #存储索引新闻文档分块的结果
+    for file in os.listdir(file_dir): #将所有该目录下的文件命以list的形式显示路径
+        file_path=os.path.join(file_dir,file) #每个news完整目录文件
+        document_list=load_document(file_path) #将一个文档分块
+        whole_document_list.extend(document_list)
+    
+    chunks=split_documents(whole_document_list)
+     # source-&gt;news1、news2
+    print(f"splitted_docs:{len(chunks)}")
+    for chunk in chunks:
+        temp_source=chunk.metadata.get("source","")
+        temp_source=temp_source.replace("\\","/")
+        real_source=temp_source.split("/")[-1] #news4.pdf
+        real_source=real_source.split(".")[0]
+        chunk.metadata['source']=real_source
+    print(f"处理metadata后的chunks:{chunks}") 
+    try:
+        retriever=BM25Retriever.from_documents(chunks,k=k,preprocess_func=chinese_tokenizer)
+        return retriever
+    except Exception as e:
+        print(f"遇到错误:{e}")
+        return None
+
+bm25_retriever=get_bm25_retriever(file_dir="D:\\ai_llm_learning\\lecture21-rag_system\\data\\uploads")
+print(bm25_retriever)
+
+# 定义rrf融合方法
+def rrf_fuse(vector_docs,bm25_docs,k=settings.RRF_K,final_k=settings.final_k):
+    """
+    倒数排名融合:
+    score(d)= sum(1/(k+rank_i(d))) 
+    """
+    scores={}
+    doc_map={}
+    for rank,doc in enumerate(vector_docs,start=1):
+        key=doc.page_content
+        scores[key]=scores.get(key,0.0)+1/(k+rank)
+        doc_map[key]=doc
+    for rank,doc in enumerate(bm25_docs,start=1):
+        key=doc.page_content
+        scores[key]=scores.get(key,0.0)+1/(k+rank)
+        doc_map[key]=doc
+    sorted_keys=sorted(scores.keys(),key=lambda x:scores[x],reverse=True)
+    fused=[doc_map[key] for key in sorted_keys[:final_k]]
+    return fused
+
+import re 
+# 混合检索
+def retrieve_relavant_docs(question,top_k=None,bm25_retriever=bm25_retriever):
+    if top_k is None:
+        top_k=settings.SEARCH_TOP_K
+    # 通过正则提取用户说话时候提到的文章名称,
+    news_name_list=re.findall(r'news\d+',question)
+    print(f"用户本轮中提到的文章名:{news_name_list}") #[news1,news2]
+
+    # 向量检索
+    embedding=QwenEmbeddings(dim=settings.EMBEDDING_DIM)
+    vector_store=FAISS.load_local(folder_path=settings.FAISS_INDEX_DIR,
+                                  embeddings=embedding,
+                                  allow_dangerous_deserialization=True)
+    if news_name_list:
+        vector_docs=vector_store.similarity_search(
+            query=question,
+            k=settings.SEARCH_TOP_K,
+            filter={"source":news_name_list})
+    else:
+        vector_docs=vector_store.similarity_search(
+            query=question,
+            k=settings.SEARCH_TOP_K
+        )
+    print(f"[向量检索]检索到:len(vector_docs)个,vector_docs：{vector_docs}")
+    #bm25检索
+    bm25_docs=bm25_retriever.invoke(question)
+    if news_name_list:
+        bm25_docs=[doc for doc in bm25_docs if doc.metadata.get("source","") in news_name_list]
+    print(f"bm25检索结果:{bm25_docs}")
+    relevant_docs=rrf_fuse(vector_docs,bm25_docs)
+    print(f"混合检索融合结果:{relevant_docs}")
+    return relevant_docs
+
+
+# RAG 提示词模板 - 指导 LLM 基于检索到的上下文回答问题
+RAG_PROMPT_TEMPLATE = """你是一个知识库问答助手。请根据下面提供的参考信息来回答用户的问题。要求：
+1. 只基于参考信息回答，不要编造内容
+2. 如果参考信息中没有相关内容，请如实说"根据已有资料，我无法回答这个问题"
+3. 如果参考信息与用户问题无关，请勿将之用于回复
+参考信息：{context}
+用户问题：{question}
+回答："""
+def build_rag_chain(question: str) -&gt; Dict[str, Any]:
+    relevant_docs = retrieve_relavant_docs(question)
+    if not relevant_docs:
+        return {"question": question,"answer": "抱歉，当前知识库中没有找到相关信息。","sources": [],"num_chunks_retrieved": 0}
+    context_text = "\n\n---\n\n".join(
+        [doc.page_content for doc in relevant_docs])
+    context_list=[doc.page_content for doc in relevant_docs] #保存相关文档
+    prompt = ChatPromptTemplate.from_template(RAG_PROMPT_TEMPLATE)
+    print("prompt:",prompt)
+    llm=ChatOpenAI(
+        model=settings.LLM_MODEL,
+        api_key=settings.BAILIAN_API_KEY,
+        base_url=settings.BAILIAN_BASE_URL,
+        temperature=0.1)  # 低温度 = 回答更确定、更少"发挥"
+    # 定义狼chain rag检索链，将prompt给到LLM处理输出结果，将结果格式化输出为string,StrOutputParser(格式化解析器)
+    rag_chain = prompt | llm | StrOutputParser()
+    print("rag_chain:",rag_chain)
+    try:
+        answer = rag_chain.invoke({
+            "context": context_text,
+            "question": question})
+    except Exception as e:
+        print(f"[RAG 生成] LLM 调用失败: {e}")
+        answer = "生成回答时出现错误，请稍后重试。"
+    sources = []
+    print(f"[RAG 生成] 回答完成，长度 {len(answer)} 字符,生成结果：{answer}")
+    return {"question": question,"answer": answer,"sources": sources,"num_chunks_retrieved": len(relevant_docs),"context_list":context_list}
+
+
+# ragas评测代码
+from datasets import Dataset
+# pip install datasets,ragas,langchain_google_vertexai,dashscope
+from ragas import evaluate
+from ragas.llms import LangchainLLMWrapper
+from langchain_community.embeddings import DashScopeEmbeddings #LangChain 等框架对 DashScope Embedding API 的封装，调用后可以得到文本向量，用于 RAG 中的向量检索
+# Tongyi（通义千问）的导入
+from langchain_community.llms import Tongyi
+from ragas.metrics import (
+    faithfulness,
+    answer_relevancy,
+    context_recall,
+    context_precision,
+)
+with open("D:\\ai_llm_learning\\lecture21-rag_system\\ground_truth_data.txt",encoding="utf-8") as f:
+    data=f.readlines()
+    print(data)
+    question_list=[]
+    ground_truth_answer_list=[]
+    for elem in data:
+        question=elem.split(" ")[0].replace("Q:","")
+        answer=elem.split(" ")[1].replace("A:","")
+        question_list.append(question)
+        ground_truth_answer_list.append(answer)
+print("question_list:",question_list)
+print("ground_truth_answer_list:",ground_truth_answer_list)
+# 循环调用question_list中的每个问题走知识库检索然后将检索结果生成答案
+relative_context_list=[]
+answer_list=[]
+for question in question_list:
+    return_result = build_rag_chain(question)
+    answer=return_result.get("answer","")
+    context_list=return_result.get("context_list",[]) #[str1,str2]的结构
+    relative_context_list.append(context_list)
+    print(f"build_rag_chain result: {return_result.get('answer', '')[:200]}...")
+    answer_list.append(return_result.get("answer","")) #增加answer_list的修改
+# ragas评估
+data = {
+    "question": question_list, #真实问题
+    "answer": answer_list, #模型RAG后的答案
+    "contexts": relative_context_list, #模型RAG中各问题的search_context
+    "reference": ground_truth_answer_list #人类标注的正确答案
+}
+dataset = Dataset.from_dict(data) #ragas规定的数据结构
+embeddings=DashScopeEmbeddings(
+    model="text-embedding-v3",
+    dashscope_api_key=settings.BAILIAN_API_KEY)
+# 生成模型
+llm = Tongyi(
+    model_name=settings.LLM_MODEL,
+    temperature=0.01,
+    dashscope_api_key=settings.BAILIAN_API_KEY,
+    top_p=0.9, # 生成token时，保留token累积概率
+    max_retries=5)
+result = evaluate(
+    dataset = dataset, 
+    metrics=[
+        context_precision,
+        context_recall,
+        faithfulness,
+        answer_relevancy,
+    ],
+    llm=llm,
+    embeddings=embeddings
+)
+print("评估结果result:",result)
+df = result.to_pandas()
+print("df:",df)
+
+# 评估结果result: {'context_precision': 0.7500, #上下文精确率：检索到的上下文中，有多少是真正相关的。检索到的内容中约75%是相关的，25%是不相关或噪音
+#              'context_recall': 1.0000,  #上下文召回率：所有相关的内容中，有多少被成功检索到。
+#              'faithfulness': 0.9167,  #忠实度：生成的回答是否基于检索到的上下文，有没有"幻觉"
+#              'answer_relevancy': 0.8683} #答案相关性：生成的回答是否直接回应了用户的问题。
+</code></pre>
+</div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
