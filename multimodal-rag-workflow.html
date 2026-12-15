@@ -18,7 +18,7 @@
 <figure style="width:100%;max-width:41rem;margin:1.45rem auto;margin-top:1.45rem"><img src="./rag-original-embedding.png" width="1098" height="630" loading="lazy" decoding="async" style="width:100%;display:block;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="二维语义空间示意：问题点靠近 HashMap、ConcurrentHashMap 和并发访问，远离 MySQL 索引、B+ 树和 SQL 优化。" /><figcaption style="margin-top:0.45rem;color:var(--muted);font-size:0.9rem;line-height:1.5">图 3｜原版语义地图是高维空间的二维示意，用距离说明哪些内容可能语义相近；坐标不是实际模型输出。 <a href="./rag-original-embedding.png" style="color:var(--accent);text-decoration:underline;text-decoration-line:underline">查看原图<span class="sr-only">：二维语义空间示意：问题点靠近 HashMap、ConcurrentHashMap 和并发访问，远离 MySQL 索引、B+ 树和 SQL 优化。</span></a></figcaption></figure><h3 id="section-2-3">3. 存储：向量用来找，原文和出处用来回答</h3>
 <p>向量库里至少要能找回 Chunk 的<strong>向量、原文、文档 ID 和出处</strong>。例如，视频片段可以同时保存文件名、起止时间和转写文本，PDF 保留页码。向量让系统找到它，原文提供证据，出处让读者核对。</p>
 <p>常用向量数据库包括 Milvus、Pinecone、Chroma（免费）、Qdrant、Weaviate、PGVector 等，其中 Milvus 适合企业级大规模场景，Chroma 适合快速原型，PGVector 适合复用 PostgreSQL。</p>
-<p><a href="https://ser386.github.io/kaifa-shouji/chroma.html"><strong>Chroma数据库的使用示例</strong></a></p>
+<p><a href="https://ser386.github.io/kaifa-shouji/chroma.html"><strong style="color:rgb(184, 46, 66)">Chroma数据库的使用示例</strong></a></p>
 <figure style="width:100%;max-width:44rem;margin:1.45rem auto;margin-top:1.45rem"><img src="./rag-original-vector-store.png" width="1122" height="390" loading="lazy" decoding="async" style="width:100%;display:block;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="各 Chunk 的原始文本送入 Embedding 模型，向量数据库里保留向量、原文、元数据，并用向量索引辅助检索。" /><figcaption style="margin-top:0.45rem;color:var(--muted);font-size:0.9rem;line-height:1.5">图 4｜原版向量入库图。向量负责查找，原文和元数据用来回答和核对出处，索引负责加速。 <a href="./rag-original-vector-store.png" style="color:var(--accent);text-decoration:underline;text-decoration-line:underline">查看原图<span class="sr-only">：各 Chunk 的原始文本送入 Embedding 模型，向量数据库里保留向量、原文、元数据，并用向量索引辅助检索。</span></a></figcaption></figure><details style="margin-top:1rem" open><summary style="color:var(--accent);cursor:pointer;font-weight:700">展开看一条入库记录（示例）</summary><pre><code class="language-json">{
   "chunk_id": "java-video-012",
   "text": "并发扩容在特定线程交错下可能导致链表成环。",
@@ -46,7 +46,7 @@
 <li>BM25 分数可能是 <code>12.5</code>。</li>
 </ul>
 <p>两者单位不同，不能简单相加. 它不比较向量检索分数和BM25分数，而且按照这两类中的排名进行融合。 比如下面计算示例：</p>
-<figure style="width:53%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-6a8f2024f02f9823c88e959c4e47bcb7b99d50795cdbfbb2438caadca959aa25.png" alt="粘贴的图片" loading="lazy" decoding="async" width="918" height="1002" style="width:100%;display:block;height:auto" /></figure><p>代码示例：<a href="https://ser386.github.io/kaifa-shouji/hybrid-retrieval.html"><strong>混合索引+langchain</strong></a></p>
+<figure style="width:53%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-6a8f2024f02f9823c88e959c4e47bcb7b99d50795cdbfbb2438caadca959aa25.png" alt="粘贴的图片" loading="lazy" decoding="async" width="918" height="1002" style="width:100%;display:block;height:auto" /></figure><p>代码示例：<a href="https://ser386.github.io/kaifa-shouji/hybrid-retrieval.html"><strong style="color:rgb(184, 46, 66)">混合索引+langchain</strong></a></p>
 <h2 id="section-4">四、精筛：相似的片段，不一定能回答问题</h2>
 <h3 id="section-4-1">1. 先过滤和去重</h3>
 <ul>
@@ -77,8 +77,6 @@
 <h2 id="debugging">六、回答不好，先查哪一步？</h2><ul>
 <li>候选里根本没有正确证据：先检查 OCR、转写或切分有没有漏掉证据，再试混合检索或适度提高 K。检查已知正确的片段有没有进入 Top-K，比只观察最终回答更直接。</li>
 <li>候选里有证据，但没进 Prompt：检查精排是否把只讲同一主题的片段排太高，以及去重、版本筛选和 Token 预算有没有误删。</li>
-<li>Prompt 已有正确证据，回答还是错：检查模型有没有用错出处、把旧版本条件写没了，或者在证据不够时仍然猜测。</li>
-</ul>
-<div><br /></div><div><a href="https://ser386.github.io/kaifa-shouji/rag-evaluation-tuning.html"><b style="color:rgb(184, 46, 66)">RAG评测与调优</b></a></div><p>把多模态统一成文本，很适合讲义、企业文档和课程问答；如果问题取决于图片中的细小位置、视频动作或复杂时间关系，只靠转写和描述可能会漏信息。这时应保留原图、关键帧或视频片段，让生成阶段能直接看原始证据。</p>
+<li>Prompt 已有正确证据，回答还是错：检查模型有没有用错出处、把旧版本条件写没了，或者在证据不够时仍然猜测。</li></ul><div><a href="https://ser386.github.io/kaifa-shouji/rag-evaluation-tuning.html"><b style="color:rgb(184, 46, 66)">RAG评测与调优</b></a></div><p>把多模态统一成文本，很适合讲义、企业文档和课程问答；如果问题取决于图片中的细小位置、视频动作或复杂时间关系，只靠转写和描述可能会漏信息。这时应保留原图、关键帧或视频片段，让生成阶段能直接看原始证据。</p>
 <p>最后记住四句话：粗<b>召回找全，Rerank 找准，上下文选择保留互补证据，生成时用原文和出处来回答</b>。</p>
 </div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
