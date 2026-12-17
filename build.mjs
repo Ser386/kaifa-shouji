@@ -1,4 +1,4 @@
-import { writeFile } from 'node:fs/promises';
+import { readFile, writeFile } from 'node:fs/promises';
 import { posts } from './posts.mjs';
 import { columns, columnsById, trail } from './columns.mjs';
 
@@ -88,11 +88,14 @@ for (const c of columns) {
   const children = columns.filter(child => child.parent === c.id);
   const matches = listFor(c);
   const sub = children.length ? `<section class="section" aria-labelledby="topicsTitle">${heading('topicsTitle','子栏目','SUBTOPICS')}${tiles(children,true)}</section>` : '';
+  const catalog = c.codeCatalog ? JSON.parse(await readFile(new URL(c.codeCatalog, import.meta.url), 'utf8')) : null;
+  const resources = catalog ? `<section class="section" aria-labelledby="examplesTitle">${heading('examplesTitle',esc(catalog.title),'CODE EXAMPLES')}<div class="prose"><p>${esc(catalog.intro)} <a href="${esc(catalog.article)}">返回原文</a></p>${catalog.groups.map(group => `<h3>${esc(group.name)}</h3><ul>${group.files.map(file => `<li><a href="${esc(file.href)}">${esc(file.title)}（.py）</a></li>`).join('')}</ul>`).join('')}</div></section>` : '';
   const entries = matches.length ? `<p class="count">${matches.length} 篇文章</p><div class="post-grid">${matches.map(item).join('')}</div>` : '<p class="empty">这个栏目暂时还没有文章。</p>';
-  const content = `<section class="section column-page" aria-labelledby="columnTitle">${breadcrumb(trail(c.id),true)}<div class="column-banner">${sticker(c)}<div><p class="eyebrow">DEV FIELD NOTES / 专栏</p><h1 id="columnTitle">${esc(c.name)}</h1><p>${esc(c.caption)}</p></div></div></section>${sub}<section class="section" aria-labelledby="entriesTitle">${heading('entriesTitle','专栏文章','ARTICLES')}${entries}</section>`;
+  const content = `<section class="section column-page" aria-labelledby="columnTitle">${breadcrumb(trail(c.id),true)}<div class="column-banner">${sticker(c)}<div><p class="eyebrow">DEV FIELD NOTES / 专栏</p><h1 id="columnTitle">${esc(c.name)}</h1><p>${esc(c.caption)}</p></div></div></section>${sub}${resources}<section class="section" aria-labelledby="entriesTitle">${heading('entriesTitle','专栏文章','ARTICLES')}${entries}</section>`;
   await writeFile(columnPath(c),layout(c.name+' | 开发手记',c.caption,content,'column',trail(c.id),[
     {id:'columnTitle',label:c.name},
     ...(children.length ? [{id:'topicsTitle',label:'子栏目'}] : []),
+    ...(catalog ? [{id:'examplesTitle',label:'代码示例'}] : []),
     {id:'entriesTitle',label:'专栏文章'}
   ]));
 }
