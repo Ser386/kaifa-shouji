@@ -5,20 +5,20 @@
 <h3 id="section-1-1"><strong>langChain中创建聊天模型的三种方式：</strong></h3>
 <p><strong>①直接传模型字符串给create_agent</strong>  </p>
 <p>格式是：provider:model_name</p>
-<p><a href="./code-examples/langchain/agent_model_string.py">查看代码：用字符串指定 Agent 模型（.py）</a></p>
+<p><a href="./code-examples/langchain/agent_model_string.html">查看代码：用字符串指定 Agent 模型（.py）</a></p>
 <p><strong>②使用 init_chat_model统一工厂函数</strong></p>
 <p>  <code>init_chat_model</code> 是 LangChain 提供的统一初始化入口，支持 OpenAI、Anthropic、Azure、Google Gemini、AWS Bedrock、HuggingFace、OpenRouter 等提供商.</p>
-<p><a href="./code-examples/langchain/init_chat_model.py">查看代码：用 init_chat_model 初始化模型（.py）</a></p>
+<p><a href="./code-examples/langchain/init_chat_model.html">查看代码：用 init_chat_model 初始化模型（.py）</a></p>
 <p><strong>③直接实例化厂商模型</strong> </p>
 <p>不同的厂商使用不同的方法 比如openAI: ChatOpenAI, Google Gemini: ChatGoogleGenerativeAI</p>
-<p><a href="./code-examples/langchain/provider_model_classes.py">查看代码：直接使用模型供应商类（.py）</a></p>
+<p><a href="./code-examples/langchain/provider_model_classes.html">查看代码：直接使用模型供应商类（.py）</a></p>
 <h3 id="section-1-2"><strong>模型调用的三种方法：</strong></h3>
 <p>① 向 invoke() 传入一条消息</p>
-<p><a href="./code-examples/langchain/invoke_text.py">查看代码：调用模型：单条文本（.py）</a></p>
+<p><a href="./code-examples/langchain/invoke_text.html">查看代码：调用模型：单条文本（.py）</a></p>
 <p>② 向 invoke() 传入消息列表</p>
-<p><a href="./code-examples/langchain/invoke_message_dicts.py">查看代码：调用模型：消息字典列表（.py）</a></p>
+<p><a href="./code-examples/langchain/invoke_message_dicts.html">查看代码：调用模型：消息字典列表（.py）</a></p>
 <p>也可以使用langchain提供的方法来构建消息列表</p>
-<p><a href="./code-examples/langchain/invoke_message_objects.py">查看代码：调用模型：消息对象列表（.py）</a></p>
+<p><a href="./code-examples/langchain/invoke_message_objects.html">查看代码：调用模型：消息对象列表（.py）</a></p>
 <h3 id="section-1-3">流式输出</h3>
 <p>调用stream,调用 stream() 会返回一个迭代器，在输出块生成时逐个产出.</p>
 <p>在调用时，模型可以使用model.stream，agent也可以使用agent.stream。</p>
@@ -48,11 +48,11 @@
 <td>实现逐字显示，观察工具参数生成</td>
 </tr>
 </tbody></table>
-<p><a href="./code-examples/langchain/streaming_modes.py">查看代码：流式输出：values、updates、messages（.py）</a></p>
+<p><a href="./code-examples/langchain/streaming_modes.html">查看代码：流式输出：values、updates、messages（.py）</a></p>
 <h3 id="section-1-4">结构化输出</h3>
 <p>可以使用json schema 、 pydantic实现</p>
 <p><strong>对象，字典，字符串：</strong></p>
-<p><a href="./code-examples/langchain/message_serialization.py">查看代码：消息对象、字典与 JSON 转换（.py）</a></p>
+<p><a href="./code-examples/langchain/message_serialization.html">查看代码：消息对象、字典与 JSON 转换（.py）</a></p>
 <h3 id="section-1-5">批处理</h3>
 <p>使用 <code>batch()</code> 或 <code>batch_as_completed()</code></p>
 <p>batch() 只会返回整个批次的最终输出， batch_as_completed() 流式接收结果</p>
@@ -60,17 +60,17 @@
 <p>工具也可以分为静态工具和动态工具。</p>
 <h3 id="section-2-1">1.静态工具</h3>
 <p>使用@tool 根据函数名、文档字符串和参数类型生成工具定义。</p>
-<p><a href="./code-examples/langchain/static_tools.py">查看代码：静态工具（.py）</a></p>
+<p><a href="./code-examples/langchain/static_tools.html">查看代码：静态工具（.py）</a></p>
 <h3 id="section-2-2">2. 动态工具</h3>
 <p>有两种实现方式：</p>
 <p>①基于中间件的方式</p>
 <p>用中间件拦截模型请求然后再发给大模型</p>
 <p>用 @wrap_model_call 在每次模型调用前读取 request.runtime.context，再用 request.override(tools=...) 传入筛选后的列表。一次 agent.invoke() 里可能经历多次模型调用，所以工具列表也可以随会话阶段变化。</p>
-<p><a href="./code-examples/langchain/dynamic_tools.py">查看代码：动态选择工具（.py）</a></p>
+<p><a href="./code-examples/langchain/dynamic_tools.html">查看代码：动态选择工具（.py）</a></p>
 <p>②mcp</p>
 <p>MCP 服务提供工具，LangChain Agent 决定把哪些工具交给模型。 所以，MCP 工具既可以在启动时固定注册，也可以在运行时按需加载。</p>
 <h3 id="section-2-3">错误处理</h3>
-<div>工具在调用时如果出了问题需要进行错误处理。</div><div><br /></div><div>①工具内部捕获</div><p><a href="./code-examples/langchain/tool_try_except.py">查看代码：工具内部异常处理（.py）</a></p>
+<div>工具在调用时如果出了问题需要进行错误处理。</div><div><br /></div><div>①工具内部捕获</div><p><a href="./code-examples/langchain/tool_try_except.html">查看代码：工具内部异常处理（.py）</a></p>
 <ul>
 <li>工具函数最好返回字符串或结构化错误信息；</li>
 <li>不要直接 <code>raise</code> 给模型，除非框架会自动处理；</li>
@@ -83,7 +83,7 @@
 <li>告诉用户失败原因；</li>
 <li>停止继续调用。</li>
 </ul>
-<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><p><a href="./code-examples/langchain/tool_error_middleware.py">查看代码：中间件统一处理工具异常（.py）</a></p>
+<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><p><a href="./code-examples/langchain/tool_error_middleware.html">查看代码：中间件统一处理工具异常（.py）</a></p>
 <div>工具调用异常处理一般分为四层：第一，工具内部使用 `try/except` 捕获参数错误、超时、权限错误和未知异常；第二，对超时、网络抖动等可恢复错误做有限次数重试和退避；第三，使用 `@wrap_tool_call` 中间件统一拦截、记录日志并把异常转换成模型可读的工具结果；第四，根据错误类型决定让模型修正参数、换工具、重试还是告知用户。同时要避免把堆栈、密钥和内部地址直接暴露给用户。</div><h3 id="section-2-4">runtime</h3>
 <p>runtime 是框架在执行时传给工具、中间件或节点的对象</p>
 <p><strong>context:</strong> 创建时声明 context_schema，调用时传 context=...，执行时读 runtime.context</p>
@@ -93,44 +93,44 @@
 <li><strong>调用 Agent 时传 <code>context=...</code></strong></li>
 <li><strong>工具 / 中间件执行时读取 <code>runtime.context</code></strong></li>
 </ol>
-<p><a href="./code-examples/langchain/runtime_context.py">查看代码：读取 Runtime Context（.py）</a></p>
+<p><a href="./code-examples/langchain/runtime_context.html">查看代码：读取 Runtime Context（.py）</a></p>
 <p><strong>state:</strong> 在工具里可读 runtime.state，在中间件里可读 request.state</p>
 <p><strong>在工具内部拿到当前 Agent 图的状态快照，也就是这次对话 / 流程目前已经积累的数据。</strong></p>
 <p>适合存放：执行中会变化的数据，如消息历史、工具结果、任务阶段</p>
-<p><a href="./code-examples/langchain/runtime_state.py">查看代码：读取 Runtime State（.py）</a></p>
+<p><a href="./code-examples/langchain/runtime_state.html">查看代码：读取 Runtime State（.py）</a></p>
 <p><strong>config:</strong> 调用时传 config=...，工具里可读 runtime.config</p>
 <p>适合存放：执行配置，如 thread_id、标签和回调</p>
-<p><a href="./code-examples/langchain/runtime_config.py">查看代码：读取 Runtime Config（.py）</a></p>
+<p><a href="./code-examples/langchain/runtime_config.html">查看代码：读取 Runtime Config（.py）</a></p>
 <p><strong>store:</strong> 创建 Agent 时传 store=...，运行时读写 runtime.store</p>
 <p>适合存放：跨会话共享的数据，如用户偏好或长期记忆</p>
-<p><a href="./code-examples/langchain/runtime_store.py">查看代码：工具写入 Store（.py）</a></p>
+<p><a href="./code-examples/langchain/runtime_store.html">查看代码：工具写入 Store（.py）</a></p>
 <h2 id="section-3">三 记忆</h2>
 <h3 id="section-3-1">短期记忆</h3>
 <p>短期记忆就是在同一个会话线程thread_id中，记住之前的消息。</p>
 <p>怎么开启短期记忆？</p>
 <p>第一步：在创建agent时配置checkpointer</p>
-<p><a href="./code-examples/langchain/in_memory_checkpointer.py">查看代码：配置 InMemorySaver（.py）</a></p>
+<p><a href="./code-examples/langchain/in_memory_checkpointer.html">查看代码：配置 InMemorySaver（.py）</a></p>
 <p>第二步：调用时传同一个线程id</p>
-<p><a href="./code-examples/langchain/thread_id.py">查看代码：用 thread_id 恢复会话（.py）</a></p>
+<p><a href="./code-examples/langchain/thread_id.html">查看代码：用 thread_id 恢复会话（.py）</a></p>
 <p>配置 checkpointer=InMemorySaver() 后，只要两次 invoke() 使用同一个 thread_id 和同一个 InMemorySaver 实例，第二次调用就会恢复之前的对话消息。</p>
 <p>第二轮会恢复第一轮的用户消息和模型回复，再把新问题追加到 messages</p>
 <h4>怎么通过工具读取短期记忆？</h4>
 <p>通过 <code>runtime.state</code> 读取当前状态</p>
 <p>同时需要配置checkpointer=InMemorySaver()，因为如果不配置的话，只会读取当前invoke()的一次对话快照。配置后会读取同一个线程id下，所有的历史对话+当前这一次对话快照信息。</p>
-<p><a href="./code-examples/langchain/read_message_state.py">查看代码：在工具中读取短期记忆（.py）</a></p>
+<p><a href="./code-examples/langchain/read_message_state.html">查看代码：在工具中读取短期记忆（.py）</a></p>
 <p>短期记忆可能会窗口溢出，窗口溢出需要采取几种策略：裁剪消息，删除消息，摘要信息。</p>
 <p>llm有以token数计算的最大上下文窗口。</p>
 <p>可以使用 @before_model 中间件装饰器在<strong>模型调用前</strong>裁剪消息历史</p>
-<p><a href="./code-examples/langchain/trim_messages.py">查看代码：裁剪历史消息（.py）</a></p>
+<p><a href="./code-examples/langchain/trim_messages.html">查看代码：裁剪历史消息（.py）</a></p>
 <p>删除消息：使用 RemoveMessage 从图状态中删除消息</p>
 <p>删除指定消息：</p>
-<p><a href="./code-examples/langchain/delete_messages.py">查看代码：删除历史消息（.py）</a></p>
+<p><a href="./code-examples/langchain/delete_messages.html">查看代码：删除历史消息（.py）</a></p>
 <p>摘要：
 直接裁剪或删除消息会丢失被移除内容中的信息。更完整的做法是先用聊天模型摘要较早的消息，再用摘要替换原始历史。</p>
 <p>可以使用内置的 SummarizationMiddleware 自动摘要消息历史</p>
-<p><a href="./code-examples/langchain/summarization_middleware.py">查看代码：自动摘要历史消息（.py）</a></p>
+<p><a href="./code-examples/langchain/summarization_middleware.html">查看代码：自动摘要历史消息（.py）</a></p>
 <h3 id="section-3-2">长期记忆</h3>
 <p>长期记忆就是同一个用户不同的thread_id也可以读取，一个thread_id就是一次对话。</p>
 <p>工具可以使用store来读取长期记忆。</p>
-<p><a href="./code-examples/langchain/long_term_store.py">查看代码：长期记忆：跨会话保存与读取（.py）</a></p>
+<p><a href="./code-examples/langchain/long_term_store.html">查看代码：长期记忆：跨会话保存与读取（.py）</a></p>
 </div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>

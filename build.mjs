@@ -84,12 +84,19 @@ await writeFile('index.html',layout('开发手记 | 中文技术博客','五个�
   {id:'articles',label:'全部文章'}
 ]));
 
+function examplePagePath(href) {
+  if (!/^\.\/code-examples\/[a-z0-9-]+\/[a-z0-9_-]+\.py$/.test(href)) {
+    throw new Error('未知代码示例路径：' + href);
+  }
+  return href.replace(/\.py$/, '.html');
+}
+
 for (const c of columns) {
   const children = columns.filter(child => child.parent === c.id);
   const matches = listFor(c);
   const sub = children.length ? `<section class="section" aria-labelledby="topicsTitle">${heading('topicsTitle','子栏目','SUBTOPICS')}${tiles(children,true)}</section>` : '';
   const catalog = c.codeCatalog ? JSON.parse(await readFile(new URL(c.codeCatalog, import.meta.url), 'utf8')) : null;
-  const resources = catalog ? `<section class="section" aria-labelledby="examplesTitle">${heading('examplesTitle',esc(catalog.title),'CODE EXAMPLES')}<div class="prose"><p>${esc(catalog.intro)} <a href="${esc(catalog.article)}">返回原文</a></p>${catalog.groups.map(group => `<h3>${esc(group.name)}</h3><ul>${group.files.map(file => `<li><a href="${esc(file.href)}">${esc(file.title)}（.py）</a></li>`).join('')}</ul>`).join('')}</div></section>` : '';
+  const resources = catalog ? `<section class="section" aria-labelledby="examplesTitle">${heading('examplesTitle',esc(catalog.title),'CODE EXAMPLES')}<div class="prose"><p>${esc(catalog.intro)} <a href="${esc(catalog.article)}">返回原文</a></p>${catalog.groups.map(group => `<h3>${esc(group.name)}</h3><ul>${group.files.map(file => `<li><a href="${esc(examplePagePath(file.href))}">${esc(file.title)}（.py）</a></li>`).join('')}</ul>`).join('')}</div></section>` : '';
   const entries = matches.length ? `<p class="count">${matches.length} 篇文章</p><div class="post-grid">${matches.map(item).join('')}</div>` : '<p class="empty">这个栏目暂时还没有文章。</p>';
   const content = `<section class="section column-page" aria-labelledby="columnTitle">${breadcrumb(trail(c.id),true)}<div class="column-banner">${sticker(c)}<div><p class="eyebrow">DEV FIELD NOTES / 专栏</p><h1 id="columnTitle">${esc(c.name)}</h1><p>${esc(c.caption)}</p></div></div></section>${sub}${resources}<section class="section" aria-labelledby="entriesTitle">${heading('entriesTitle','专栏文章','ARTICLES')}${entries}</section>`;
   await writeFile(columnPath(c),layout(c.name+' | 开发手记',c.caption,content,'column',trail(c.id),[
@@ -98,6 +105,18 @@ for (const c of columns) {
     ...(catalog ? [{id:'examplesTitle',label:'代码示例'}] : []),
     {id:'entriesTitle',label:'专栏文章'}
   ]));
+  if (catalog) {
+    for (const { files } of catalog.groups) {
+      for (const example of files) {
+        const page = examplePagePath(example.href);
+        const source = await readFile(new URL(example.href, import.meta.url), 'utf8');
+        const content = `<article class="reading"><header class="article-top">${breadcrumb(trail(c.id))}<div class="intro"><p class="eyebrow">CODE EXAMPLE / PYTHON</p><h1 id="exampleTitle">${esc(example.title)}</h1><p><code>${esc(example.href.split('/').at(-1))}</code></p></div></header><div class="prose"><pre><code class="language-python">${esc(source)}</code></pre></div><div class="end"><a class="readlink" href="${columnPath(c)}#examplesTitle">返回代码示例</a><a class="readlink" href="${esc(catalog.article)}">返回原文</a></div></article>`;
+        const pageHtml = layout(example.title + ' | 代码示例 · 开发手记', catalog.title, content, 'article', trail(c.id), [{id:'exampleTitle',label:example.title}], true)
+          .replace(/(href|src)="\.\//g, '$1="../../');
+        await writeFile(page, pageHtml);
+      }
+    }
+  }
 }
 for (const p of posts) {
   const chain = postTrails.get(p);
