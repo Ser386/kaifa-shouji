@@ -5,7 +5,7 @@ export const columns = [
     glyph:'<ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/>' },
   { id:'agent', name:'Agent 开发', caption:'RAG、工具调用与工作流', tone:'lime',
     glyph:'<rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/>' },
-  { id:'agent-examples', parent:'agent', name:'代码示例', caption:'Agent 开发中的代码示例与实战练习', tone:'lime',
+  { id:'agent-examples', parent:'agent', hiddenFromSidebar:true, name:'代码示例', caption:'Agent 开发中的代码示例与实战练习', tone:'lime',
     glyph:'<path d="m9 7-5 5 5 5m6-10 5 5-5 5m-2-11-2 12"/>' },
   { id:'testing', name:'测试开发', caption:'测试设计与自动化', tone:'peach',
     glyph:'<rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/>' },

@@ -23,7 +23,7 @@ const panel = (title, list, kind) => `<aside class="side-rail side-rail--${kind}
 function menu(current, chain) {
   const leaf = chain.at(-1);
   const category = (c, depth=0) => {
-    const child = columns.filter(x => x.parent === c.id);
+    const child = columns.filter(x => x.parent === c.id && !x.hiddenFromSidebar);
     const exact = c === leaf;
     const parent = chain.includes(c) && !exact;
     return `<li><a class="rail-link${parent ? ' is-ancestor' : ''}" href="${columnPath(c)}"${exact ? ` aria-current="${current === 'column' ? 'page' : 'location'}"` : ''}>${depth ? '' : icon('rail-icon', c.glyph)}<span>${esc(c.name)}</span></a>${child.length ? `<ul class="rail-nested">${child.map(x => category(x, depth+1)).join('')}</ul>` : ''}</li>`;
