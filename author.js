@@ -3,6 +3,7 @@ const editor=q('#body'), form=q('#post'), status=q('#status'), preview=q('#previ
 const fields=form.elements, toolbar=q('#toolbar'), baseline='kaifa-shouji-draft-v1:';
 const blog='https://ser386.github.io/kaifa-shouji/';
 let data,current,dirty=false,bodyTouched=false,busy=false,selection;
+let restoredDraftRevision;
 const tell=(message='',error=false)=>{status.textContent=message;status.classList.toggle('error',error);};
 const isPreview=()=>!preview.hidden;
 const updateButtons=()=>{const pending=busy||readingImages;q('#publish').disabled=pending;q('#new').disabled=pending;q('#draft').disabled=pending;q('#upload-image').disabled=pending;q('#delete-post').disabled=pending;};
@@ -18,7 +19,7 @@ function changed(mode){
   sourceMode=mode;bodyTouched=true;dirty=true;
 }
 function input(forDraft=false){
-  const record={...val(),revision:current.revision};
+  const record={...val(),revision:forDraft&&restoredDraftRevision!==undefined?restoredDraftRevision:current.revision};
   if(sourceMode==='markdown'){
     record.markdown=markdownBody.value;
     if(forDraft){
@@ -586,9 +587,18 @@ function showPreview(value){
   richButton.setAttribute('aria-pressed',String(!value&&!markdown));
   q('#preview').setAttribute('aria-pressed',String(value));q('#preview').textContent=value?'返回编辑':'预览正文';
 }
-function openPost(p,force=false){
+function draftIsStale(saved,post){return (saved.revision||null)!==(post?.revision||null);}
+function restoreLocalDraft(saved){
+  const stale=draftIsStale(saved,current);
+  restoredDraftRevision=stale?(saved.revision||null):undefined;
+  render(current.revision?{...saved,slug:current.slug}:saved);
+  bodyTouched=true;dirty=false;selection=null;
+  tell(stale?'已恢复旧版本的本机草稿。线上内容未修改；发布前请核对新版差异。':'已恢复本机草稿，尚未发布。');
+}
+function openPost(p,force=false,checkDraft=true){
   if(!force&&(busy||readingImages||switchingMode||(dirty&&!confirm('有未保存的修改。离开当前文章？'))))return;
   current=p||blank();
+  restoredDraftRevision=undefined;
   const old=Boolean(current.revision);
   q('#delete-post').hidden=!old;
   fields.slug.readOnly=old;
@@ -598,15 +608,12 @@ function openPost(p,force=false){
   if(old)permalink.href=blog+encodeURIComponent(current.slug)+'.html';
   render(current);bodyTouched=false;dirty=false;selection=null;showPreview(false);tell();
   const opened=current;
-  void readDraft(key(opened)).then(saved=>{
+  if(checkDraft)void readDraft(key(opened)).then(saved=>{
     if(!saved||current!==opened||dirty||bodyTouched)return;
-    if((saved.revision||null)===(opened.revision||null)){
-      if(confirm('发现一份本机草稿，继续编辑吗？')){
-        render(saved);bodyTouched=true;dirty=false;tell('已恢复本机草稿。');
-      }
-    }else{
-      tell('本机有一份基于旧版本的草稿，未覆盖线上内容。');
-    }
+    const stale=draftIsStale(saved,opened);
+    if(confirm(stale?'发现《'+(saved.title||opened.title||'未命名文章')+'》的旧版本草稿。恢复到编辑器吗？线上内容不会被修改。':'发现一份本机草稿，继续编辑吗？')){
+      restoreLocalDraft(saved);
+    }else tell('本机草稿已保留，未恢复。');
   });
   form.hidden=false;loadList();
 }
@@ -708,7 +715,7 @@ q('#draft').addEventListener('click',async ()=>{
   if(readingImages||busy)return;
   const opened=current, record=input(true);
   try{
-    await saveDraft(key(opened),record);
+    await saveDraft(key(opened),{...record,savedAt:Date.now()});
     if(current===opened){
       if(JSON.stringify(input(true))===JSON.stringify(record))dirty=false;
       tell('草稿已保存到此浏览器，未发布。');
@@ -742,7 +749,7 @@ async function sendEditorAction(path,record){
 }
 form.addEventListener('submit',async e=>{
   e.preventDefault();if(busy||readingImages||switchingMode||!form.reportValidity())return;
-  if(!confirm('发布后，任何访问博客的人都能看到这篇文章。现在发布？'))return;
+  if(!confirm(restoredDraftRevision!==undefined?'当前恢复的是旧版本草稿。发布将替换这篇文章的现有线上内容，请确认已核对新版差异。继续发布吗？':'发布后，任何访问博客的人都能看到这篇文章。现在发布？'))return;
   const record=input(), draftKey=key(current);
   setPending(true);tell('正在生成页面并提交到 GitHub…');
   try{
@@ -805,5 +812,33 @@ function jumpPage(toEnd){
 }
 q('#jump-top').addEventListener('click',()=>jumpPage(false));
 q('#jump-bottom').addEventListener('click',()=>jumpPage(true));
-sync().then(()=>{q('#new').disabled=false;openPost(data.posts[0],true);})
+async function offerStartupDrafts(){
+  // Read only. Do not clear, overwrite or rebase any local draft during startup.
+  const entries=await Promise.all([...data.posts,undefined].map(async post=>({post,saved:await readDraft(key(post))})));
+  const drafts=entries.filter(({saved})=>saved&&(typeof saved.markdown==='string'||typeof saved.body==='string'))
+    .sort((a,b)=>(Number(b.saved.savedAt)||0)-(Number(a.saved.savedAt)||0));
+  openPost(data.posts[0],true,false);
+  if(!drafts.length)return;
+  const dialog=document.createElement('dialog');
+  dialog.id='restore-draft-dialog';
+  dialog.setAttribute('aria-labelledby','restore-draft-title');
+  dialog.innerHTML='<h2 id="restore-draft-title">发现本机草稿</h2><p id="restore-draft-count"></p><label>选择要恢复的文章<select id="restore-draft-choice"></select></label><p id="restore-draft-note" role="status"></p><div class="dialog-actions"><button id="restore-draft-skip" type="button">暂不恢复</button><button id="restore-draft-apply" type="button" class="primary">恢复草稿</button></div>';
+  document.body.append(dialog);
+  const list=dialog.querySelector('#restore-draft-choice'),note=dialog.querySelector('#restore-draft-note');
+  dialog.querySelector('#restore-draft-count').textContent='检测到 '+drafts.length+' 份保存在这个浏览器里的草稿，是否继续编辑？';
+  drafts.forEach(({post,saved},i)=>list.append(new Option((saved.title||post?.title||'未命名新文章')+(draftIsStale(saved,post)?'（旧版本）':'') ,String(i))));
+  const setNote=()=>{
+    const {post,saved}=drafts[Number(list.value)];
+    note.textContent=draftIsStale(saved,post)?'该草稿基于较早的线上版本。恢复只加载编辑内容，不会修改公开博客；发布前请核对差异。':'恢复只加载编辑内容，不会修改公开博客。';
+  };
+  list.addEventListener('change',setNote);setNote();
+  dialog.querySelector('#restore-draft-skip').addEventListener('click',()=>dialog.close());
+  dialog.querySelector('#restore-draft-apply').addEventListener('click',()=>{
+    const {post,saved}=drafts[Number(list.value)];
+    openPost(post,true,false);restoreLocalDraft(saved);dialog.close();
+  });
+  dialog.addEventListener('close',()=>dialog.remove(),{once:true});
+  dialog.showModal();
+}
+sync().then(async()=>{await offerStartupDrafts();q('#new').disabled=false;})
 .catch(error=>{q('#mode').textContent='暂时无法打开编辑器';tell(error.message+' 请刷新重试。',true);});
