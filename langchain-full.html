@@ -1,25 +1,89 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口"><title>LangChain开发流程 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><style>.reading > .prose > p:not(.standalone-link) { text-indent: 2em; }</style></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一、模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">1.1 创建聊天模型的三种方式</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">1.2 模型调用的三种方法</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">1.3 流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">1.4 结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">1.5 批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二、工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">2.1 静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2.2 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">2.3 错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">2.4 Runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三、记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">3.1 短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">3.2 长期记忆</a></li></ul></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一、模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">1.1 创建聊天模型的三种方式</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">1.2 模型调用的三种方法</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">1.3 流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">1.4 结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">1.5 批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二、工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">2.1 静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2.2 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">2.3 错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">2.4 Runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三、记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">3.1 短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">3.2 长期记忆</a></li></ul></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>LangChain开发流程</h1><p>LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口</p><div class="meta"><time datetime="2026-12-15">2026.12.15</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><p>LangChain 提供模型、消息、工具、检索器、<code>create_agent</code>、中间件等标准化接口。 langGraph 负责状态管理、持久化、流式输出、人机交互（HITL）、中断恢复、循环与分支。</p>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口"><title>LangChain开发流程 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script><style>.reading > .prose > p:not(.standalone-link) { text-indent: 2em; }</style></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">langChain中创建聊天模型的三种方式：</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">模型调用的三种方法：</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1.静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三 记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">长期记忆</a></li></ul></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">四 护栏Guardrails</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-4-1" data-heading="section-4-1">怎么写一个护栏？</a></li></ul></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">langChain中创建聊天模型的三种方式：</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">模型调用的三种方法：</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1.静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三 记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">长期记忆</a></li></ul></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">四 护栏Guardrails</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-4-1" data-heading="section-4-1">怎么写一个护栏？</a></li></ul></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>LangChain开发流程</h1><p>LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口</p><div class="meta"><time datetime="2026-12-15">2026.12.15</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><p>LangChain 提供模型、消息、工具、检索器、<code>create_agent</code>、中间件等标准化接口。 langGraph 负责状态管理、持久化、流式输出、人机交互（HITL）、中断恢复、循环与分支。</p>
 <p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/langchain-demo.html">一个简单的langChain代码示例</a></p>
-<figure style="width:68%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-6e6bfac72a8c96c901e60f3f39e588c2b46e6fc49a3f7324cd78d6b691be9b7a.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1689" height="789" style="width:100%;display:block;height:auto" /><br /></figure><h2 id="section-1">一、模型</h2>
+<figure style="width:68%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-6e6bfac72a8c96c901e60f3f39e588c2b46e6fc49a3f7324cd78d6b691be9b7a.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1689" height="789" style="width:100%;display:block;height:auto" /><br /></figure><h2 id="section-1">一 模型</h2>
 <p>模型可以分为<a href="https://ser386.github.io/kaifa-shouji/static-dynamic-model.html">静态模型和动态模型</a>，也就是说，静态模型是在这个Agent中始终使用一个模型。动态模型会根据不同的情况来动态选择当前要调用哪个模型，比如如果输入的是文字则选择处理文字优秀的模型，如果输入的是图片，则选择可以处理图片的模型，如果输入的字数较多，逻辑较复杂，则选择能力较强的模型，如果输入的问题比较简短和简单，则选择能力一般的模型，控制费用。</p>
-<h3 id="section-1-1">1.1 创建聊天模型的三种方式</h3>
-<h4>方法 1：直接传模型字符串给 create_agent</h4>
+<h3 id="section-1-1"><strong>langChain中创建聊天模型的三种方式：</strong></h3>
+<p><strong>①直接传模型字符串给create_agent</strong>  </p>
 <p>格式是：provider:model_name</p>
-<p class="standalone-link"><a href="./code-examples/langchain/agent_model_string.html">查看代码：用字符串指定 Agent 模型</a></p>
-<h4>方法 2：使用 init_chat_model 统一工厂函数</h4>
-<p><code>init_chat_model</code> 是 LangChain 提供的统一初始化入口，支持 OpenAI、Anthropic、Azure、Google Gemini、AWS Bedrock、HuggingFace、OpenRouter 等提供商.</p>
-<p class="standalone-link"><a href="./code-examples/langchain/init_chat_model.html">查看代码：用 init_chat_model 初始化模型</a></p>
-<h4>方法 3：直接实例化厂商模型</h4>
+<pre><code class="language-python">from langchain.agents import create_agent
+
+agent = create_agent(
+    model="google_genai:gemini-3.6-flash", # provider:model_name
+    tools=[],
+)
+</code></pre>
+<p><strong>②使用 init_chat_model统一工厂函数</strong></p>
+<p>  <code>init_chat_model</code> 是 LangChain 提供的统一初始化入口，支持 OpenAI、Anthropic、Azure、Google Gemini、AWS Bedrock、HuggingFace、OpenRouter 等提供商.</p>
+<pre><code class="language-python">from langchain.chat_models import init_chat_model
+
+model = init_chat_model(
+    model="google_genai:gemini-3.6-flash",
+    temperature=0.2,
+    max_tokens=2048,
+)
+
+agent = create_agent(
+    model=model,
+    tools=[],
+)
+</code></pre>
+<p><strong>③直接实例化厂商模型</strong> </p>
 <p>不同的厂商使用不同的方法 比如openAI: ChatOpenAI, Google Gemini: ChatGoogleGenerativeAI</p>
-<p class="standalone-link"><a href="./code-examples/langchain/provider_model_classes.html">查看代码：直接使用模型供应商类</a></p>
-<h3 id="section-1-2">1.2 模型调用的三种方法</h3>
-<h4>方式 1：向 invoke() 传入一条消息</h4>
-<p class="standalone-link"><a href="./code-examples/langchain/invoke_text.html">查看代码：调用模型：单条文本</a></p>
-<h4>方式 2：向 invoke() 传入消息列表</h4>
-<p class="standalone-link"><a href="./code-examples/langchain/invoke_message_dicts.html">查看代码：调用模型：消息字典列表</a></p>
+<pre><code class="language-python">from langchain_openai import ChatOpenAI
+
+model = ChatOpenAI(
+    model="gpt-4o",
+    temperature=0.2,
+    max_tokens=2048,
+    api_key="sk-xxx",
+    base_url="https://api.example.com/v1",
+    timeout=30,
+)
+
+from langchain_google_genai import ChatGoogleGenerativeAI
+
+model2 = ChatGoogleGenerativeAI(
+    model="gemini-3.6-flash",
+    temperature=0.2,
+    max_output_tokens=2048,
+)
+
+
+agent = create_agent(
+    model=model,
+    tools=[],
+)
+</code></pre>
+<h3 id="section-1-2"><strong>模型调用的三种方法：</strong></h3>
+<p>① 向 invoke() 传入一条消息</p>
+<pre><code class="language-python">response = model.invoke("为什么鹦鹉的羽毛色彩鲜艳？")
+print(response)
+</code></pre>
+<p>② 向 invoke() 传入消息列表</p>
+<pre><code class="language-python">conversation = [
+    {"role": "system", "content": "你是一位将英语翻译为法语的助手。"},
+    {"role": "user", "content": "翻译：I love programming."},
+    {"role": "assistant", "content": "J'adore la programmation."},
+    {"role": "user", "content": "翻译：I love building applications."}
+]
+
+response = model.invoke(conversation)
+print(response)  # AIMessage("J'adore créer des applications.")
+</code></pre>
 <p>也可以使用langchain提供的方法来构建消息列表</p>
-<p class="standalone-link"><a href="./code-examples/langchain/invoke_message_objects.html">查看代码：调用模型：消息对象列表</a></p>
-<h3 id="section-1-3">1.3 流式输出</h3>
+<pre><code class="language-python">from langchain.messages import HumanMessage, AIMessage, SystemMessage
+
+conversation = [
+    SystemMessage("你是一位将英语翻译为法语的助手。"),
+    HumanMessage("翻译：I love programming."),
+    AIMessage("J'adore la programmation."),
+    HumanMessage("翻译：I love building applications.")
+]
+
+response = model.invoke(conversation)
+print(response)  # AIMessage("J'adore créer des applications.")
+</code></pre>
+<h3 id="section-1-3">流式输出</h3>
 <p>调用stream,调用 stream() 会返回一个迭代器，在输出块生成时逐个产出.</p>
 <p>在调用时，模型可以使用model.stream，agent也可以使用agent.stream。</p>
 <p>流式输出有多种方式，下面介绍三种方式：</p>
@@ -48,32 +112,168 @@
 <td>实现逐字显示，观察工具参数生成</td>
 </tr>
 </tbody></table>
-<p class="standalone-link"><a href="./code-examples/langchain/streaming_modes.html">查看代码：流式输出：values、updates、messages</a></p>
-<h3 id="section-1-4">1.4 结构化输出</h3>
+<pre><code class="language-python">import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain_core.tools import tool
+from langchain_openai import ChatOpenAI
+
+
+@tool
+def multiply(a: int, b: int) -&gt; int:
+    """计算两个整数的乘积。"""
+    return a * b
+
+
+load_dotenv(Path(__file__).with_name(".env"))
+
+agent = create_agent(
+    model=ChatOpenAI(
+        model="deepseek-flash",
+        base_url=os.environ["DEEPSEEK_URL"],
+        api_key=os.environ["DEEPSEEK_API_KEY"],
+    ),
+    tools=[multiply],
+    system_prompt="计算乘法时必须调用 multiply 工具。",
+)
+
+prompt = "计算 23 × 19"
+
+# 1. values：每一步的完整状态
+for state in agent.stream(
+    {"messages": [{"role": "user", "content": prompt}]},
+    stream_mode="values",
+    version="v1",
+):
+    print(state["messages"][-1])
+
+# 2. updates：每个节点更新了什么
+for event in agent.stream(
+    {"messages": [{"role": "user", "content": prompt}]},
+    stream_mode="updates",
+    version="v1",
+):
+    print(event)
+
+# 3. messages：消息片段和元数据
+for chunk, metadata in agent.stream(
+    {"messages": [{"role": "user", "content": prompt}]},
+    stream_mode="messages",
+    version="v1",
+):
+    print(chunk, metadata)
+</code></pre>
+<h3 id="section-1-4">结构化输出</h3>
 <p>可以使用json schema 、 pydantic实现</p>
 <p><strong>对象，字典，字符串：</strong></p>
-<p class="standalone-link"><a href="./code-examples/langchain/message_serialization.html">查看代码：消息对象、字典与 JSON 转换</a></p>
-<h3 id="section-1-5">1.5 批处理</h3>
+<pre><code class="language-python">from langchain.messages import SystemMessage
+
+msg = SystemMessage(content="你是一个助手")  # msg是一个对象
+msg.content # 使用.访问属性
+
+# msg1是一个字典
+msg1 = {
+    "role": "system",
+    "content": "你是一个助手",
+}
+msg["role"] # 使用方括号+key访问
+
+
+# 对象--&gt;字典
+# 方法一：对象转换为字典实际上就是属性的读取
+data = {
+    "role": msg.role,
+    "content": msg.content,
+}
+# 方法二：使用pydantic的model_dump()
+data = msg.model_dump()
+# 方法三：
+from langchain_core.load import dumpd
+data = dumpd(msg)
+
+# 字典--&gt;对象
+from langchain_core.load import dumpd, load
+new_msg = load(data)
+
+# 对象--&gt;json
+#方法一：使用pydantic的model_dump_json
+json_text = msg.model_dump_json()
+
+# 字典--&gt;json
+#方法一： python中在字典和json比较像，可以使用json.dumps()把字典转化为json字符串
+import json
+json_text = json.dumps({"messages": msg1}, ensure_ascii=False)
+</code></pre>
+<h3 id="section-1-5">批处理</h3>
 <p>使用 <code>batch()</code> 或 <code>batch_as_completed()</code></p>
 <p>batch() 只会返回整个批次的最终输出， batch_as_completed() 流式接收结果</p>
-<h2 id="section-2">二、工具</h2>
+<h2 id="section-2"><strong>二 工具</strong></h2>
 <p>工具也可以分为静态工具和动态工具。</p>
-<h3 id="section-2-1">2.1 静态工具</h3>
+<h3 id="section-2-1">1.静态工具</h3>
 <p>使用@tool 根据函数名、文档字符串和参数类型生成工具定义。</p>
-<p class="standalone-link"><a href="./code-examples/langchain/static_tools.html">查看代码：静态工具</a></p>
-<h3 id="section-2-2">2.2 动态工具</h3>
+<pre><code class="language-python">from langchain.agents import create_agent
+from langchain.tools import tool
+
+@tool
+def get_weather(city: str) -&gt; str:
+    """查询指定城市的模拟天气。"""
+    return f"{city}：晴，25℃（模拟数据）。"
+
+agent = create_agent(model=model, tools=[get_weather])
+</code></pre>
+<h3 id="section-2-2">2. 动态工具</h3>
 <p>有两种实现方式：</p>
-<h4>方式 1：通过中间件选择工具</h4>
+<p>①基于中间件的方式</p>
 <p>用中间件拦截模型请求然后再发给大模型</p>
 <p>用 @wrap_model_call 在每次模型调用前读取 request.runtime.context，再用 request.override(tools=...) 传入筛选后的列表。一次 agent.invoke() 里可能经历多次模型调用，所以工具列表也可以随会话阶段变化。</p>
-<p class="standalone-link"><a href="./code-examples/langchain/dynamic_tools.html">查看代码：动态选择工具</a></p>
-<h4>方式 2：通过 MCP 加载工具</h4>
-<p>MCP 服务提供工具，LangChain Agent 决定把哪些工具交给模型。 所以，MCP 工具既可以在启动时固定注册，也可以在运行时按需加载。</p>
-<h3 id="section-2-3">2.3 错误处理</h3>
-<p>工具在调用时如果出了问题需要进行错误处理。</p>
+<pre><code class="language-python">from dataclasses import dataclass
+from langchain.agents.middleware import wrap_model_call
 
-<h4>方式 1：在工具内部捕获异常</h4>
-<p class="standalone-link"><a href="./code-examples/langchain/tool_try_except.html">查看代码：工具内部异常处理</a></p>
+@dataclass(frozen=True)
+class WeatherContext:
+    can_view_alerts: bool = False
+
+@wrap_model_call
+def select_tools(request, handler):
+    context = request.runtime.context
+    allowed = context is not None and context.can_view_alerts
+
+    visible_tools = [
+        item for item in request.tools
+        if item.name != "get_weather_alerts" or allowed
+    ]
+    return handler(request.override(tools=visible_tools))
+
+agent = create_agent(
+    model=model,
+    tools=[get_weather, get_weather_alerts],
+    middleware=[select_tools], #添加中间件
+    context_schema=WeatherContext,
+)
+
+result = agent.invoke(
+    {"messages": [{"role": "user", "content": "北京有天气预警吗？"}]},
+    context=WeatherContext(can_view_alerts=False),
+)
+</code></pre>
+<p>②mcp</p>
+<p>MCP 服务提供工具，LangChain Agent 决定把哪些工具交给模型。 所以，MCP 工具既可以在启动时固定注册，也可以在运行时按需加载。</p>
+<h3 id="section-2-3">错误处理</h3>
+<div>工具在调用时如果出了问题需要进行错误处理。</div><div><br /></div><div>①工具内部捕获</div><pre><code class="language-python">from langchain_core.tools import tool
+
+@tool
+def get_weather(city: str) -&gt; str:
+    """查询指定城市的天气。"""
+    try:
+        # 模拟调用外部天气 API
+        return f"{city} 今天晴，气温 20~28℃。"
+    except TimeoutError:
+        return f"查询 {city} 天气超时，请稍后重试。"
+    except Exception as e:
+        return f"查询 {city} 天气失败：{e}"
+</code></pre>
 <ul>
 <li>工具函数最好返回字符串或结构化错误信息；</li>
 <li>不要直接 <code>raise</code> 给模型，除非框架会自动处理；</li>
@@ -86,63 +286,555 @@
 <li>告诉用户失败原因；</li>
 <li>停止继续调用。</li>
 </ul>
-<p><strong>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</strong></p>
+<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><pre><code class="language-python">from langgraph.types import ToolRequest, ToolResponse
+from langgraph.wrappers import wrap_tool_call
 
-<h4>方式 2：使用中间件统一处理异常</h4>
 
-<p class="standalone-link"><a href="./code-examples/langchain/tool_error_middleware.html">查看代码：中间件统一处理工具异常</a></p>
-<p>工具调用异常处理一般分为四层：第一，工具内部使用 <code>try/except</code> 捕获参数错误、超时、权限错误和未知异常；第二，对超时、网络抖动等可恢复错误做有限次数重试和退避；第三，使用 <code>@wrap_tool_call</code> 中间件统一拦截、记录日志并把异常转换成模型可读的工具结果；第四，根据错误类型决定让模型修正参数、换工具、重试还是告知用户。同时要避免把堆栈、密钥和内部地址直接暴露给用户。</p>
-<h3 id="section-2-4">2.4 Runtime</h3>
+@wrap_tool_call
+def handle_tool_error(request: ToolRequest, handler) -&gt; ToolResponse:
+    """统一处理工具调用异常。"""
+    try:
+        return handler(request)
+    except TimeoutError as e:
+        # 可以返回错误消息，让模型继续决策
+        return ToolResponse(
+            content=f"工具调用超时：{e}，请稍后重试或更换工具。"
+        )
+    except PermissionError as e:
+        return ToolResponse(
+            content=f"工具调用失败：权限不足，{e}"
+        )
+    except Exception as e:
+        return ToolResponse(
+            content=f"工具调用发生未知错误：{e}"
+        )
+</code></pre>
+<div>工具调用异常处理一般分为四层：第一，工具内部使用 `try/except` 捕获参数错误、超时、权限错误和未知异常；第二，对超时、网络抖动等可恢复错误做有限次数重试和退避；第三，使用 `@wrap_tool_call` 中间件统一拦截、记录日志并把异常转换成模型可读的工具结果；第四，根据错误类型决定让模型修正参数、换工具、重试还是告知用户。同时要避免把堆栈、密钥和内部地址直接暴露给用户。</div><h3 id="section-2-4">runtime</h3>
 <p>runtime 是框架在执行时传给工具、中间件或节点的对象</p>
-<h4>Context</h4>
-<p>创建时声明 context_schema，调用时传 context=...，执行时读 runtime.context</p>
+<p><strong>context:</strong> 创建时声明 context_schema，调用时传 context=...，执行时读 runtime.context</p>
 <p>适合存放：本次运行的用户 ID、租户、温度单位、数据库客户端</p>
 <ol>
 <li><strong>创建 Agent 时声明 <code>context_schema</code></strong></li>
 <li><strong>调用 Agent 时传 <code>context=...</code></strong></li>
 <li><strong>工具 / 中间件执行时读取 <code>runtime.context</code></strong></li>
 </ol>
-<p class="standalone-link"><a href="./code-examples/langchain/runtime_context.html">查看代码：读取 Runtime Context</a></p>
-<h4>State</h4>
-<p>在工具里可读 runtime.state，在中间件里可读 request.state</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+from langchain.agents import create_agent
+from langchain_core.tools import tool
+from langgraph.checkpoint.memory import InMemorySaver
+from langgraph.runtime import Runtime
+
+
+# 1. 定义上下文结构
+@dataclass
+class Context:
+    user_id: str
+    role: str = "user"
+
+
+# 2. 工具中读取 runtime.context
+@tool
+def get_user_info(runtime: Runtime[Context]) -&gt; str:
+    """获取当前用户信息。"""
+    ctx = runtime.context
+
+    return f"当前用户 ID：{ctx.user_id}，角色：{ctx.role}"
+
+
+# 3. 创建 Agent 时声明 context_schema
+agent = create_agent(
+    model="google_genai:gemini-3.6-flash",
+    tools=[get_user_info],
+    context_schema=Context,
+    checkpointer=InMemorySaver(),
+)
+
+
+# 4. 调用时传入 context
+result = agent.invoke(
+    {
+        "messages": [
+            {
+                "role": "user",
+                "content": "帮我查一下当前用户信息",
+            }
+        ]
+    },
+    config={
+        "configurable": {
+            "thread_id": "thread-001",
+        }
+    },
+    context=Context(
+        user_id="user-123",
+        role="admin",
+    ),
+)
+
+print(result["messages"][-1].content)
+</code></pre>
+<p><strong>state:</strong> 在工具里可读 runtime.state，在中间件里可读 request.state</p>
 <p><strong>在工具内部拿到当前 Agent 图的状态快照，也就是这次对话 / 流程目前已经积累的数据。</strong></p>
 <p>适合存放：执行中会变化的数据，如消息历史、工具结果、任务阶段</p>
-<p class="standalone-link"><a href="./code-examples/langchain/runtime_state.html">查看代码：读取 Runtime State</a></p>
-<h4>Config</h4>
-<p>调用时传 config=...，工具里可读 runtime.config</p>
+<pre><code class="language-python">from langchain.tools import tool, ToolRuntime
+from langchain.messages import HumanMessage
+
+
+@tool
+def get_last_user_message(runtime: ToolRuntime) -&gt; str:
+    """获取最近一条用户消息。"""
+    messages = runtime.state["messages"]
+
+    for message in reversed(messages):
+        if isinstance(message, HumanMessage):
+            return message.content
+
+    return "没有找到用户消息"
+</code></pre>
+<p><strong>config:</strong> 调用时传 config=...，工具里可读 runtime.config</p>
 <p>适合存放：执行配置，如 thread_id、标签和回调</p>
-<p class="standalone-link"><a href="./code-examples/langchain/runtime_config.html">查看代码：读取 Runtime Config</a></p>
-<h4>Store</h4>
-<p>创建 Agent 时传 store=...，运行时读写 runtime.store</p>
+<pre><code class="language-python">from langchain.tools import tool, ToolRuntime
+
+
+@tool
+def show_runtime_config(runtime: ToolRuntime) -&gt; str:
+    """查看当前工具执行的运行配置。"""
+    config = runtime.config
+
+    # 常见字段
+    tags = config.get("tags", [])
+    metadata = config.get("metadata", {})
+    configurable = config.get("configurable", {})
+
+    return (
+        f"tags: {tags}\n"
+        f"metadata: {metadata}\n"
+        f"configurable: {configurable}"
+    )
+</code></pre>
+<p><strong>store:</strong> 创建 Agent 时传 store=...，运行时读写 runtime.store</p>
 <p>适合存放：跨会话共享的数据，如用户偏好或长期记忆</p>
-<p class="standalone-link"><a href="./code-examples/langchain/runtime_store.html">查看代码：工具写入 Store</a></p>
-<h2 id="section-3">三、记忆</h2>
-<h3 id="section-3-1">3.1 短期记忆</h3>
+<pre><code class="language-python">from langchain.tools import tool, ToolRuntime
+
+
+@tool
+def save_user_preference(
+    preference_name: str,
+    preference_value: str,
+    runtime: ToolRuntime,
+) -&gt; str:
+    """保存用户偏好到长期存储。"""
+    if runtime.store is None:
+        return "未配置 Store，无法保存"
+
+    # namespace 是命名空间，key 是键
+    runtime.store.put(
+        ("user_preferences",),
+        preference_name,
+        {"value": preference_value},
+    )
+
+    return f"已保存偏好：{preference_name} = {preference_value}"
+</code></pre>
+<h2 id="section-3">三 记忆</h2>
+<h3 id="section-3-1">短期记忆</h3>
 <p>短期记忆就是在同一个会话线程thread_id中，记住之前的消息。</p>
 <p>怎么开启短期记忆？</p>
-<h4>第一步：创建 Agent 时配置 checkpointer</h4>
-<p class="standalone-link"><a href="./code-examples/langchain/in_memory_checkpointer.html">查看代码：配置 InMemorySaver</a></p>
-<h4>第二步：调用时传入同一个线程 ID</h4>
-<p class="standalone-link"><a href="./code-examples/langchain/thread_id.html">查看代码：用 thread_id 恢复会话</a></p>
+<p>第一步：在创建agent时配置checkpointer</p>
+<pre><code class="language-python">from langchain.agents import create_agent
+from langgraph.checkpoint.memory import InMemorySaver
+
+agent = create_agent(
+    model=model,
+    tools=[...],
+    checkpointer=InMemorySaver(),
+)
+</code></pre>
+<p>第二步：调用时传同一个线程id</p>
+<pre><code class="language-python">config = {
+    "configurable": {
+        "thread_id": "thread-001"
+    }
+}
+
+agent.invoke(
+    {"messages": [{"role": "user", "content": "我叫张三"}]},
+    config=config,
+)
+
+agent.invoke(
+    {"messages": [{"role": "user", "content": "我叫什么名字？"}]},
+    config=config,
+)
+</code></pre>
 <p>配置 checkpointer=InMemorySaver() 后，只要两次 invoke() 使用同一个 thread_id 和同一个 InMemorySaver 实例，第二次调用就会恢复之前的对话消息。</p>
 <p>第二轮会恢复第一轮的用户消息和模型回复，再把新问题追加到 messages</p>
 <h4>怎么通过工具读取短期记忆？</h4>
 <p>通过 <code>runtime.state</code> 读取当前状态</p>
 <p>同时需要配置checkpointer=InMemorySaver()，因为如果不配置的话，只会读取当前invoke()的一次对话快照。配置后会读取同一个线程id下，所有的历史对话+当前这一次对话快照信息。</p>
-<p class="standalone-link"><a href="./code-examples/langchain/read_message_state.html">查看代码：在工具中读取短期记忆</a></p>
+<pre><code class="language-python">from langchain.tools import tool, ToolRuntime
+
+
+@tool
+def count_messages(runtime: ToolRuntime) -&gt; str:
+    messages = runtime.state["messages"]
+    return f"当前共有 {len(messages)} 条消息"
+</code></pre>
 <p>短期记忆可能会窗口溢出，窗口溢出需要采取几种策略：裁剪消息，删除消息，摘要信息。</p>
 <p>llm有以token数计算的最大上下文窗口。</p>
 <p>可以使用 @before_model 中间件装饰器在<strong>模型调用前</strong>裁剪消息历史</p>
-<p class="standalone-link"><a href="./code-examples/langchain/trim_messages.html">查看代码：裁剪历史消息</a></p>
+<pre><code class="language-python">@before_model
+def trim_messages(state: AgentState, runtime: Runtime) -&gt; dict[str, Any] | None:
+    """Keep only the last few messages to fit context window."""
+    messages = state["messages"]
+
+    if len(messages) &lt;= 3:
+        return None  # No changes needed
+
+    first_msg = messages[0]
+    recent_messages = messages[-3:] if len(messages) % 2 == 0 else messages[-4:]
+    new_messages = [first_msg] + recent_messages
+
+    return {
+        "messages": [
+            RemoveMessage(id=REMOVE_ALL_MESSAGES),
+            *new_messages
+        ]
+    }
+</code></pre>
 <p>删除消息：使用 RemoveMessage 从图状态中删除消息</p>
 <p>删除指定消息：</p>
-<p class="standalone-link"><a href="./code-examples/langchain/delete_messages.html">查看代码：删除历史消息</a></p>
+<pre><code class="language-python">from langchain.messages import RemoveMessage  # [!code highlight]
+
+def delete_messages(state):
+    messages = state["messages"]
+    if len(messages) &gt; 2:
+        # remove the earliest two messages
+        return {"messages": [RemoveMessage(id=m.id) for m in messages[:2]]}  # [!code highlight]
+</code></pre>
 <p>摘要：
 直接裁剪或删除消息会丢失被移除内容中的信息。更完整的做法是先用聊天模型摘要较早的消息，再用摘要替换原始历史。</p>
 <p>可以使用内置的 SummarizationMiddleware 自动摘要消息历史</p>
-<p class="standalone-link"><a href="./code-examples/langchain/summarization_middleware.html">查看代码：自动摘要历史消息</a></p>
-<h3 id="section-3-2">3.2 长期记忆</h3>
+<pre><code class="language-python">from langchain.agents import create_agent
+from langchain.agents.middleware import SummarizationMiddleware
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.runnables import RunnableConfig
+
+
+checkpointer = InMemorySaver()
+
+agent = create_agent(
+    model="gpt-5.5",
+    tools=[...],
+    middleware=[
+        SummarizationMiddleware(
+            model="gpt-5.4-mini",
+            trigger=("tokens", 4000),
+            keep=("messages", 20)
+        )
+    ],
+    checkpointer=checkpointer,
+)
+
+config: RunnableConfig = {"configurable": {"thread_id": "1"}}
+agent.invoke({"messages": "hi, my name is bob"}, config)
+agent.invoke({"messages": "write a short poem about cats"}, config)
+agent.invoke({"messages": "now do the same but for dogs"}, config)
+final_response = agent.invoke({"messages": "what's my name?"}, config)
+
+final_response["messages"][-1].pretty_print()
+"""
+================================== Ai Message ==================================
+
+Your name is Bob!
+"""
+</code></pre>
+<h3 id="section-3-2">长期记忆</h3>
 <p>长期记忆就是同一个用户不同的thread_id也可以读取，一个thread_id就是一次对话。</p>
 <p>工具可以使用store来读取长期记忆。</p>
-<p class="standalone-link"><a href="./code-examples/langchain/long_term_store.html">查看代码：长期记忆：跨会话保存与读取</a></p>
+<pre><code class="language-python">from langchain.agents import create_agent
+from langchain.tools import tool, ToolRuntime
+from langchain_openai import ChatOpenAI
+from langgraph.store.memory import InMemoryStore
+
+
+@tool
+def save_user_info(
+    user_id: str,
+    name: str,
+    age: int,
+    email: str,
+    runtime: ToolRuntime,
+) -&gt; str:
+    """保存用户信息到长期记忆。"""
+    runtime.store.put(
+        ("users",),
+        user_id,
+        {
+            "name": name,
+            "age": age,
+            "email": email,
+        },
+    )
+    return f"已保存用户 {user_id} 的信息"
+
+
+@tool
+def get_user_info(user_id: str, runtime: ToolRuntime) -&gt; str:
+    """从长期记忆中读取用户信息。"""
+    item = runtime.store.get(("users",), user_id)
+
+    if item is None:
+        return "未找到该用户"
+
+    return str(item.value)
+
+
+store = InMemoryStore()
+
+agent = create_agent(
+    model=ChatOpenAI(
+        model="gpt-4o-mini",
+        api_key="你的 API Key",
+    ),
+    tools=[save_user_info, get_user_info],
+    store=store,
+)
+
+# 第一次会话：保存
+agent.invoke(
+    {
+        "messages": [
+            {
+                "role": "user",
+                "content": "保存用户：user_id=abc123，name=Foo，age=25，email=foo@example.com",
+            }
+        ]
+    }
+)
+
+# 第二次会话：读取 没有传config，和第一次对话是不同的thread_id
+result = agent.invoke(
+    {
+        "messages": [
+            {
+                "role": "user",
+                "content": "查询用户 abc123 的信息",
+            }
+        ]
+    }
+)
+
+print(result["messages"][-1].content)
+</code></pre>
+<h2 id="section-4">四 护栏Guardrails</h2>
+<p>是Agent执行过程中的检查规则，使用中间件来实现</p>
+<p>可以在以下几种位置添加护栏：</p>
+<p>1.用户输入模型/Agent之前：对应的钩子 before_model / before_agent</p>
+<p>2.工具执行前 wrap_tool_call</p>
+<p>3.模型输出后/agent输出后：对应的钩子 afetr_model / after_agent</p>
+<p>比如langChain中内置的护栏 PII 消息脱敏</p>
+<p>PIIMiddleware内部实现了4类钩子：</p>
+<table>
+<thead>
+<tr>
+<th>同步钩子</th>
+<th>异步版本</th>
+<th>执行位置</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>before_model</code></td>
+<td><code>abefore_model</code></td>
+<td>模型调用前</td>
+</tr>
+<tr>
+<td><code>after_model</code></td>
+<td><code>aafter_model</code></td>
+<td>模型调用后</td>
+</tr>
+<tr>
+<td><code>wrap_model_call</code></td>
+<td><code>awrap_model_call</code></td>
+<td>包裹模型调用</td>
+</tr>
+<tr>
+<td><code>wrap_tool_call</code></td>
+<td><code>awrap_tool_call</code></td>
+<td>包裹工具调用</td>
+</tr>
+</tbody></table>
+<p>当钩子内部有I/O 或者异步调用时，写异步版本。</p>
+<h3 id="section-4-1">怎么写一个护栏？</h3>
+<p>①使用内置中间件，通过 apply_to_input、apply_to_output 等参数选择检查范围。</p>
+<pre><code class="language-python">return create_agent(
+        model=model,
+        tools=[get_demo_contact],
+        middleware=[
+            PIIMiddleware(
+                "email",
+                strategy=strategy,
+                apply_to_input=True, # 每次调用模型之前执行
+                apply_to_output=True, # 每次模型调用返回之后执行
+                apply_to_tool_results=True, # 工具执行完成之后，结果发送给模型之前。
+            ),
+            # 可叠加不同类型的规则，例如为银行卡号配置局部遮盖：
+            # PIIMiddleware("credit_card", strategy="mask", apply_to_input=True),
+            # 自定义类型必须提供 detector，例如匹配独立的中国大陆手机号：
+            # PIIMiddleware(
+            #     "phone", detector=r"(?&lt;!\d)1[3-9]\d{9}(?!\d)", strategy="redact"
+            # ),
+        ]
+    )
+</code></pre>
+<p>② 使用类自定义中间件</p>
+<p>继承 AgentMiddleware，直接定义 before_model()、after_model() 等方法。一个类可以实现多个钩子，注册一次实例即可</p>
+<pre><code class="language-python">from collections.abc import Callable
+from typing import Any
+
+from langchain.agents import create_agent
+from langchain.agents.middleware import (
+    AgentMiddleware,
+    AgentState,
+    ModelRequest,
+    ModelResponse,
+)
+from langchain.messages import ToolMessage
+from langchain.tools.tool_node import ToolCallRequest
+from langgraph.runtime import Runtime
+from langgraph.types import Command
+
+
+class DemoMiddleware(AgentMiddleware):
+    """演示：一个类实现多个钩子。"""
+
+    def before_model(
+        self,
+        state: AgentState,
+        runtime: Runtime,
+    ) -&gt; dict[str, Any] | None:
+        """每次调用模型前执行。"""
+        print(f"[before_model] 消息数量：{len(state['messages'])}")
+        return None
+
+    def after_model(
+        self,
+        state: AgentState,
+        runtime: Runtime,
+    ) -&gt; dict[str, Any] | None:
+        """每次模型返回后执行。"""
+        last_message = state["messages"][-1]
+        print(f"[after_model] 模型返回：{last_message.content}")
+        return None
+
+    def wrap_model_call(
+        self,
+        request: ModelRequest,
+        handler: Callable[[ModelRequest], ModelResponse],
+    ) -&gt; ModelResponse:
+        """包裹模型调用，可以修改请求、重试或短路。"""
+        print("[wrap_model_call] 准备调用模型")
+
+        response = handler(request)
+
+        print("[wrap_model_call] 模型调用完成")
+        return response
+
+    def wrap_tool_call(
+        self,
+        request: ToolCallRequest,
+        handler: Callable[[ToolCallRequest], ToolMessage | Command],
+    ) -&gt; ToolMessage | Command:
+        """包裹工具调用，可以监控、修改或重试工具。"""
+        tool_name = request.tool_call["name"]
+        print(f"[wrap_tool_call] 开始调用工具：{tool_name}")
+
+        result = handler(request)
+
+        print(f"[wrap_tool_call] 工具执行完成：{tool_name}")
+        return result
+
+
+def get_demo_contact() -&gt; str:
+    """示例工具。"""
+    return "联系人：Alice，邮箱：alice@example.com"
+
+
+agent = create_agent(
+    model="openai:gpt-4o-mini",
+    tools=[get_demo_contact],
+    middleware=[
+        DemoMiddleware(),
+    ],
+    system_prompt="你是一个学习助手，请用中文简短回答。",
+)
+</code></pre>
+<p>③ 使用函数自定义中间件</p>
+<p>用 @before_model 或 @after_model 装饰对应的函数，再把装饰后的函数分别放进 middleware 列表。</p>
+<p>在中间件钩子中，可以通过AgentState获取当前 Agent 的状态数据。</p>
+<p><code>runtime</code> 是运行时工具箱，提供 <code>context</code>、<code>store</code>、<code>stream_writer</code> 等资源。
+通用 <code>Runtime</code> <strong>没有 <code>state</code> 属性</strong>，所以中间件里一般写 <code>state["messages"]</code>，而不是 <code>runtime.state</code>。
+<code>runtime.state</code> 主要出现在工具的 <code>ToolRuntime</code> 中。</p>
+<pre><code class="language-python">from typing import Any
+
+from langchain.agents import create_agent
+from langchain.agents.middleware import (
+    AgentState,
+    after_model,
+    before_model,
+)
+from langgraph.runtime import Runtime
+
+
+@before_model
+def log_before_model(
+    state: AgentState,
+    runtime: Runtime,
+) -&gt; dict[str, Any] | None:
+    """每次调用模型前执行。"""
+    print(f"[before_model] 当前消息数：{len(state['messages'])}")
+    return None
+
+
+@after_model
+def log_after_model(
+    state: AgentState,
+    runtime: Runtime,
+) -&gt; dict[str, Any] | None:
+    """每次模型返回后执行。"""
+    last_message = state["messages"][-1]
+    print(f"[after_model] 模型返回：{last_message.content}")
+    return None
+
+
+def get_demo_contact() -&gt; str:
+    """示例工具。"""
+    return "联系人：Alice，邮箱：alice@example.com"
+
+
+agent = create_agent(
+    model="openai:gpt-4o-mini",
+    tools=[get_demo_contact],
+    middleware=[
+        log_before_model,
+        log_after_model,
+    ],
+    system_prompt="你是一个学习助手，请用中文简短回答。",
+)
+
+
+result = agent.invoke(
+    {
+        "messages": [
+            {
+                "role": "user",
+                "content": "帮我查一下演示联系人",
+            }
+        ]
+    }
+)
+
+print(result["messages"][-1].content)
+</code></pre>
 </div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
