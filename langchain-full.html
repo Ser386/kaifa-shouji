@@ -468,4 +468,18 @@ def my_wrap_model_call(request: ModelRequest, handler):
 <p>一个智能体（“控制器”）将其他智能体视为在需要时调用的工具。控制器管理编排，而工具智能体执行特定任务并返回结果。</p>
 <p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/multi_agent_system.html">查看代码：多智能体系统：主 Agent 调度子 Agent</a></p>
 <h2 id="section-7">skill</h2>
+<p>为了防止上下文爆炸，在使用skill时，可以执行<strong>渐进式披露</strong></p>
+<p><strong>不是一开始把 Skill 的全部内容都塞给模型，而是先给一个简短入口；模型真正需要时，再逐层读取更详细的说明、脚本和参考资料。</strong></p>
+<p>skill目录</p>
+<pre><code class="language-plaintext">my-skill/
+├── SKILL.md              # 第一层：入口说明，通常较短
+├── references/
+│   ├── api.md            # 第二层：详细 API 说明
+│   ├── examples.md       # 第二层：示例
+│   └── troubleshooting.md
+├── scripts/
+│   └── setup.py          # 第三层：需要执行时才使用
+└── assets/
+    └── template.json     # 第三层：需要生成文件时才使用
+</code></pre>
 </div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
