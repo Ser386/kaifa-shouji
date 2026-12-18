@@ -68,6 +68,32 @@
         {
           "title": "动态系统提示词（dynamic_prompt）",
           "href": "./code-examples/langchain/dynamic_system_prompt.py"
+        },
+        {
+          "title": "人工审批（Human-in-the-loop）",
+          "href": "./code-examples/langchain/human_in_the_loop.py"
+        }
+      ]
+    },
+    {
+      "name": "MCP",
+      "files": [
+        {
+          "title": "使用 MCPAdapter 连接 MCP 服务",
+          "href": "./code-examples/langchain/mcp_adapter.py"
+        },
+        {
+          "title": "使用 MultiServerMCPClient 连接 MCP 服务",
+          "href": "./code-examples/langchain/multi_server_mcp_client.py"
+        }
+      ]
+    },
+    {
+      "name": "多智能体系统",
+      "files": [
+        {
+          "title": "多智能体系统：主 Agent 调度子 Agent",
+          "href": "./code-examples/langchain/multi_agent_system.py"
         }
       ]
     }
