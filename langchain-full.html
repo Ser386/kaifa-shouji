@@ -29,31 +29,7 @@ agent = create_agent(
 </code></pre>
 <p><strong>③直接实例化厂商模型</strong> </p>
 <p>不同的厂商使用不同的方法 比如openAI: ChatOpenAI, Google Gemini: ChatGoogleGenerativeAI</p>
-<pre><code class="language-python">from langchain_openai import ChatOpenAI
-
-model = ChatOpenAI(
-    model="gpt-4o",
-    temperature=0.2,
-    max_tokens=2048,
-    api_key="sk-xxx",
-    base_url="https://api.example.com/v1",
-    timeout=30,
-)
-
-from langchain_google_genai import ChatGoogleGenerativeAI
-
-model2 = ChatGoogleGenerativeAI(
-    model="gemini-3.6-flash",
-    temperature=0.2,
-    max_output_tokens=2048,
-)
-
-
-agent = create_agent(
-    model=model,
-    tools=[],
-)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/provider_model_classes.html">查看代码：直接使用模型供应商类</a></p>
 <h3 id="section-1-2"><strong>模型调用的三种方法：</strong></h3>
 <p>① 向 invoke() 传入一条消息</p>
 <pre><code class="language-python">response = model.invoke("为什么鹦鹉的羽毛色彩鲜艳？")
@@ -112,100 +88,11 @@ print(response)  # AIMessage("J'adore créer des applications.")
 <td>实现逐字显示，观察工具参数生成</td>
 </tr>
 </tbody></table>
-<pre><code class="language-python">import os
-from pathlib import Path
-
-from dotenv import load_dotenv
-from langchain.agents import create_agent
-from langchain_core.tools import tool
-from langchain_openai import ChatOpenAI
-
-
-@tool
-def multiply(a: int, b: int) -&gt; int:
-    """计算两个整数的乘积。"""
-    return a * b
-
-
-load_dotenv(Path(__file__).with_name(".env"))
-
-agent = create_agent(
-    model=ChatOpenAI(
-        model="deepseek-flash",
-        base_url=os.environ["DEEPSEEK_URL"],
-        api_key=os.environ["DEEPSEEK_API_KEY"],
-    ),
-    tools=[multiply],
-    system_prompt="计算乘法时必须调用 multiply 工具。",
-)
-
-prompt = "计算 23 × 19"
-
-# 1. values：每一步的完整状态
-for state in agent.stream(
-    {"messages": [{"role": "user", "content": prompt}]},
-    stream_mode="values",
-    version="v1",
-):
-    print(state["messages"][-1])
-
-# 2. updates：每个节点更新了什么
-for event in agent.stream(
-    {"messages": [{"role": "user", "content": prompt}]},
-    stream_mode="updates",
-    version="v1",
-):
-    print(event)
-
-# 3. messages：消息片段和元数据
-for chunk, metadata in agent.stream(
-    {"messages": [{"role": "user", "content": prompt}]},
-    stream_mode="messages",
-    version="v1",
-):
-    print(chunk, metadata)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/streaming_modes.html">查看代码：流式输出：values、updates、messages</a></p>
 <h3 id="section-1-4">结构化输出</h3>
 <p>可以使用json schema 、 pydantic实现</p>
 <p><strong>对象，字典，字符串：</strong></p>
-<pre><code class="language-python">from langchain.messages import SystemMessage
-
-msg = SystemMessage(content="你是一个助手")  # msg是一个对象
-msg.content # 使用.访问属性
-
-# msg1是一个字典
-msg1 = {
-    "role": "system",
-    "content": "你是一个助手",
-}
-msg["role"] # 使用方括号+key访问
-
-
-# 对象--&gt;字典
-# 方法一：对象转换为字典实际上就是属性的读取
-data = {
-    "role": msg.role,
-    "content": msg.content,
-}
-# 方法二：使用pydantic的model_dump()
-data = msg.model_dump()
-# 方法三：
-from langchain_core.load import dumpd
-data = dumpd(msg)
-
-# 字典--&gt;对象
-from langchain_core.load import dumpd, load
-new_msg = load(data)
-
-# 对象--&gt;json
-#方法一：使用pydantic的model_dump_json
-json_text = msg.model_dump_json()
-
-# 字典--&gt;json
-#方法一： python中在字典和json比较像，可以使用json.dumps()把字典转化为json字符串
-import json
-json_text = json.dumps({"messages": msg1}, ensure_ascii=False)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/message_serialization.html">查看代码：消息对象、字典与 JSON 转换</a></p>
 <h3 id="section-1-5">批处理</h3>
 <p>使用 <code>batch()</code> 或 <code>batch_as_completed()</code></p>
 <p>batch() 只会返回整个批次的最终输出， batch_as_completed() 流式接收结果</p>
@@ -228,36 +115,7 @@ agent = create_agent(model=model, tools=[get_weather])
 <p>①基于中间件的方式</p>
 <p>用中间件拦截模型请求然后再发给大模型</p>
 <p>用 @wrap_model_call 在每次模型调用前读取 request.runtime.context，再用 request.override(tools=...) 传入筛选后的列表。一次 agent.invoke() 里可能经历多次模型调用，所以工具列表也可以随会话阶段变化。</p>
-<pre><code class="language-python">from dataclasses import dataclass
-from langchain.agents.middleware import wrap_model_call
-
-@dataclass(frozen=True)
-class WeatherContext:
-    can_view_alerts: bool = False
-
-@wrap_model_call
-def select_tools(request, handler):
-    context = request.runtime.context
-    allowed = context is not None and context.can_view_alerts
-
-    visible_tools = [
-        item for item in request.tools
-        if item.name != "get_weather_alerts" or allowed
-    ]
-    return handler(request.override(tools=visible_tools))
-
-agent = create_agent(
-    model=model,
-    tools=[get_weather, get_weather_alerts],
-    middleware=[select_tools], #添加中间件
-    context_schema=WeatherContext,
-)
-
-result = agent.invoke(
-    {"messages": [{"role": "user", "content": "北京有天气预警吗？"}]},
-    context=WeatherContext(can_view_alerts=False),
-)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/dynamic_tools.html">查看代码：动态选择工具</a></p>
 <p>②mcp</p>
 <p>MCP 服务提供工具，LangChain Agent 决定把哪些工具交给模型。 所以，MCP 工具既可以在启动时固定注册，也可以在运行时按需加载。</p>
 <h3 id="section-2-3">错误处理</h3>
@@ -286,29 +144,7 @@ def get_weather(city: str) -&gt; str:
 <li>告诉用户失败原因；</li>
 <li>停止继续调用。</li>
 </ul>
-<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><pre><code class="language-python">from langgraph.types import ToolRequest, ToolResponse
-from langgraph.wrappers import wrap_tool_call
-
-
-@wrap_tool_call
-def handle_tool_error(request: ToolRequest, handler) -&gt; ToolResponse:
-    """统一处理工具调用异常。"""
-    try:
-        return handler(request)
-    except TimeoutError as e:
-        # 可以返回错误消息，让模型继续决策
-        return ToolResponse(
-            content=f"工具调用超时：{e}，请稍后重试或更换工具。"
-        )
-    except PermissionError as e:
-        return ToolResponse(
-            content=f"工具调用失败：权限不足，{e}"
-        )
-    except Exception as e:
-        return ToolResponse(
-            content=f"工具调用发生未知错误：{e}"
-        )
-</code></pre>
+<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/tool_error_middleware.html">查看代码：中间件统一处理工具异常</a></p>
 <div>工具调用异常处理一般分为四层：第一，工具内部使用 `try/except` 捕获参数错误、超时、权限错误和未知异常；第二，对超时、网络抖动等可恢复错误做有限次数重试和退避；第三，使用 `@wrap_tool_call` 中间件统一拦截、记录日志并把异常转换成模型可读的工具结果；第四，根据错误类型决定让模型修正参数、换工具、重试还是告知用户。同时要避免把堆栈、密钥和内部地址直接暴露给用户。</div><h3 id="section-2-4">runtime</h3>
 <p>runtime 是框架在执行时传给工具、中间件或节点的对象</p>
 <p><strong>context:</strong> 创建时声明 context_schema，调用时传 context=...，执行时读 runtime.context</p>
@@ -318,62 +154,7 @@ def handle_tool_error(request: ToolRequest, handler) -&gt; ToolResponse:
 <li><strong>调用 Agent 时传 <code>context=...</code></strong></li>
 <li><strong>工具 / 中间件执行时读取 <code>runtime.context</code></strong></li>
 </ol>
-<pre><code class="language-python">from dataclasses import dataclass
-
-from langchain.agents import create_agent
-from langchain_core.tools import tool
-from langgraph.checkpoint.memory import InMemorySaver
-from langgraph.runtime import Runtime
-
-
-# 1. 定义上下文结构
-@dataclass
-class Context:
-    user_id: str
-    role: str = "user"
-
-
-# 2. 工具中读取 runtime.context
-@tool
-def get_user_info(runtime: Runtime[Context]) -&gt; str:
-    """获取当前用户信息。"""
-    ctx = runtime.context
-
-    return f"当前用户 ID：{ctx.user_id}，角色：{ctx.role}"
-
-
-# 3. 创建 Agent 时声明 context_schema
-agent = create_agent(
-    model="google_genai:gemini-3.6-flash",
-    tools=[get_user_info],
-    context_schema=Context,
-    checkpointer=InMemorySaver(),
-)
-
-
-# 4. 调用时传入 context
-result = agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "帮我查一下当前用户信息",
-            }
-        ]
-    },
-    config={
-        "configurable": {
-            "thread_id": "thread-001",
-        }
-    },
-    context=Context(
-        user_id="user-123",
-        role="admin",
-    ),
-)
-
-print(result["messages"][-1].content)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/runtime_context.html">查看代码：读取 Runtime Context</a></p>
 <p><strong>state:</strong> 在工具里可读 runtime.state，在中间件里可读 request.state</p>
 <p><strong>在工具内部拿到当前 Agent 图的状态快照，也就是这次对话 / 流程目前已经积累的数据。</strong></p>
 <p>适合存放：执行中会变化的数据，如消息历史、工具结果、任务阶段</p>
@@ -415,28 +196,7 @@ def show_runtime_config(runtime: ToolRuntime) -&gt; str:
 </code></pre>
 <p><strong>store:</strong> 创建 Agent 时传 store=...，运行时读写 runtime.store</p>
 <p>适合存放：跨会话共享的数据，如用户偏好或长期记忆</p>
-<pre><code class="language-python">from langchain.tools import tool, ToolRuntime
-
-
-@tool
-def save_user_preference(
-    preference_name: str,
-    preference_value: str,
-    runtime: ToolRuntime,
-) -&gt; str:
-    """保存用户偏好到长期存储。"""
-    if runtime.store is None:
-        return "未配置 Store，无法保存"
-
-    # namespace 是命名空间，key 是键
-    runtime.store.put(
-        ("user_preferences",),
-        preference_name,
-        {"value": preference_value},
-    )
-
-    return f"已保存偏好：{preference_name} = {preference_value}"
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/runtime_store.html">查看代码：工具写入 Store</a></p>
 <h2 id="section-3">三 记忆</h2>
 <h3 id="section-3-1">短期记忆</h3>
 <p>短期记忆就是在同一个会话线程thread_id中，记住之前的消息。</p>
@@ -516,118 +276,11 @@ def delete_messages(state):
 <p>摘要：
 直接裁剪或删除消息会丢失被移除内容中的信息。更完整的做法是先用聊天模型摘要较早的消息，再用摘要替换原始历史。</p>
 <p>可以使用内置的 SummarizationMiddleware 自动摘要消息历史</p>
-<pre><code class="language-python">from langchain.agents import create_agent
-from langchain.agents.middleware import SummarizationMiddleware
-from langgraph.checkpoint.memory import InMemorySaver
-from langchain_core.runnables import RunnableConfig
-
-
-checkpointer = InMemorySaver()
-
-agent = create_agent(
-    model="gpt-5.5",
-    tools=[...],
-    middleware=[
-        SummarizationMiddleware(
-            model="gpt-5.4-mini",
-            trigger=("tokens", 4000),
-            keep=("messages", 20)
-        )
-    ],
-    checkpointer=checkpointer,
-)
-
-config: RunnableConfig = {"configurable": {"thread_id": "1"}}
-agent.invoke({"messages": "hi, my name is bob"}, config)
-agent.invoke({"messages": "write a short poem about cats"}, config)
-agent.invoke({"messages": "now do the same but for dogs"}, config)
-final_response = agent.invoke({"messages": "what's my name?"}, config)
-
-final_response["messages"][-1].pretty_print()
-"""
-================================== Ai Message ==================================
-
-Your name is Bob!
-"""
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/summarization_middleware.html">查看代码：自动摘要历史消息</a></p>
 <h3 id="section-3-2">长期记忆</h3>
 <p>长期记忆就是同一个用户不同的thread_id也可以读取，一个thread_id就是一次对话。</p>
 <p>工具可以使用store来读取长期记忆。</p>
-<pre><code class="language-python">from langchain.agents import create_agent
-from langchain.tools import tool, ToolRuntime
-from langchain_openai import ChatOpenAI
-from langgraph.store.memory import InMemoryStore
-
-
-@tool
-def save_user_info(
-    user_id: str,
-    name: str,
-    age: int,
-    email: str,
-    runtime: ToolRuntime,
-) -&gt; str:
-    """保存用户信息到长期记忆。"""
-    runtime.store.put(
-        ("users",),
-        user_id,
-        {
-            "name": name,
-            "age": age,
-            "email": email,
-        },
-    )
-    return f"已保存用户 {user_id} 的信息"
-
-
-@tool
-def get_user_info(user_id: str, runtime: ToolRuntime) -&gt; str:
-    """从长期记忆中读取用户信息。"""
-    item = runtime.store.get(("users",), user_id)
-
-    if item is None:
-        return "未找到该用户"
-
-    return str(item.value)
-
-
-store = InMemoryStore()
-
-agent = create_agent(
-    model=ChatOpenAI(
-        model="gpt-4o-mini",
-        api_key="你的 API Key",
-    ),
-    tools=[save_user_info, get_user_info],
-    store=store,
-)
-
-# 第一次会话：保存
-agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "保存用户：user_id=abc123，name=Foo，age=25，email=foo@example.com",
-            }
-        ]
-    }
-)
-
-# 第二次会话：读取 没有传config，和第一次对话是不同的thread_id
-result = agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "查询用户 abc123 的信息",
-            }
-        ]
-    }
-)
-
-print(result["messages"][-1].content)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/long_term_store.html">查看代码：长期记忆：跨会话保存与读取</a></p>
 <h2 id="section-4">四 护栏Guardrails</h2>
 <p>是Agent执行过程中的检查规则，使用中间件来实现</p>
 <p>可以在以下几种位置添加护栏：</p>
@@ -728,175 +381,16 @@ def my_wrap_model_call(request: ModelRequest, handler):
 </code></pre>
 <p>② 使用类自定义中间件</p>
 <p>继承 AgentMiddleware，直接定义 before_model()、after_model() 等方法。一个类可以实现多个钩子，注册一次实例即可</p>
-<pre><code class="language-python">from collections.abc import Callable
-from typing import Any
-
-from langchain.agents import create_agent
-from langchain.agents.middleware import (
-    AgentMiddleware,
-    AgentState,
-    ModelRequest,
-    ModelResponse,
-)
-from langchain.messages import ToolMessage
-from langchain.tools.tool_node import ToolCallRequest
-from langgraph.runtime import Runtime
-from langgraph.types import Command
-
-
-class DemoMiddleware(AgentMiddleware):
-    """演示：一个类实现多个钩子。"""
-
-    def before_model(
-        self,
-        state: AgentState,
-        runtime: Runtime,
-    ) -&gt; dict[str, Any] | None:
-        """每次调用模型前执行。"""
-        print(f"[before_model] 消息数量：{len(state['messages'])}")
-        return None
-
-    def after_model(
-        self,
-        state: AgentState,
-        runtime: Runtime,
-    ) -&gt; dict[str, Any] | None:
-        """每次模型返回后执行。"""
-        last_message = state["messages"][-1]
-        print(f"[after_model] 模型返回：{last_message.content}")
-        return None
-
-    def wrap_model_call(
-        self,
-        request: ModelRequest,
-        handler: Callable[[ModelRequest], ModelResponse],
-    ) -&gt; ModelResponse:
-        """包裹模型调用，可以修改请求、重试或短路。"""
-        print("[wrap_model_call] 准备调用模型")
-
-        response = handler(request)
-
-        print("[wrap_model_call] 模型调用完成")
-        return response
-
-    def wrap_tool_call(
-        self,
-        request: ToolCallRequest,
-        handler: Callable[[ToolCallRequest], ToolMessage | Command],
-    ) -&gt; ToolMessage | Command:
-        """包裹工具调用，可以监控、修改或重试工具。"""
-        tool_name = request.tool_call["name"]
-        print(f"[wrap_tool_call] 开始调用工具：{tool_name}")
-
-        result = handler(request)
-
-        print(f"[wrap_tool_call] 工具执行完成：{tool_name}")
-        return result
-
-
-def get_demo_contact() -&gt; str:
-    """示例工具。"""
-    return "联系人：Alice，邮箱：alice@example.com"
-
-
-agent = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[get_demo_contact],
-    middleware=[
-        DemoMiddleware(),
-    ],
-    system_prompt="你是一个学习助手，请用中文简短回答。",
-)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/guardrail_middleware_class.html">查看代码：使用类自定义中间件（AgentMiddleware）</a></p>
 <p>③ 使用函数自定义中间件</p>
 <p>用 @before_model 或 @after_model 装饰对应的函数，再把装饰后的函数分别放进 middleware 列表。</p>
 <p>在中间件钩子中，可以通过AgentState获取当前 Agent 的状态数据。</p>
 <p><code>runtime</code> 是运行时工具箱，提供 <code>context</code>、<code>store</code>、<code>stream_writer</code> 等资源。
 通用 <code>Runtime</code> <strong>没有 <code>state</code> 属性</strong>，所以中间件里一般写 <code>state["messages"]</code>，而不是 <code>runtime.state</code>。
 <code>runtime.state</code> 主要出现在工具的 <code>ToolRuntime</code> 中。</p>
-<pre><code class="language-python">from typing import Any
-
-from langchain.agents import create_agent
-from langchain.agents.middleware import (
-    AgentState,
-    after_model,
-    before_model,
-)
-from langgraph.runtime import Runtime
-
-
-@before_model
-def log_before_model(
-    state: AgentState,
-    runtime: Runtime,
-) -&gt; dict[str, Any] | None:
-    """每次调用模型前执行。"""
-    print(f"[before_model] 当前消息数：{len(state['messages'])}")
-    return None
-
-
-@after_model
-def log_after_model(
-    state: AgentState,
-    runtime: Runtime,
-) -&gt; dict[str, Any] | None:
-    """每次模型返回后执行。"""
-    last_message = state["messages"][-1]
-    print(f"[after_model] 模型返回：{last_message.content}")
-    return None
-
-
-def get_demo_contact() -&gt; str:
-    """示例工具。"""
-    return "联系人：Alice，邮箱：alice@example.com"
-
-
-agent = create_agent(
-    model="openai:gpt-4o-mini",
-    tools=[get_demo_contact],
-    middleware=[
-        log_before_model,
-        log_after_model,
-    ],
-    system_prompt="你是一个学习助手，请用中文简短回答。",
-)
-
-
-result = agent.invoke(
-    {
-        "messages": [
-            {
-                "role": "user",
-                "content": "帮我查一下演示联系人",
-            }
-        ]
-    }
-)
-
-print(result["messages"][-1].content)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/guardrail_middleware_functions.html">查看代码：使用函数自定义中间件（before_model / after_model）</a></p>
 <h3 id="section-4-3">动态系统提示词</h3>
 <p>在模型调用之前，根据历史消息动态构建系统提示词，本质上还是使用中间件</p>
 <p>使用@dynamic_prompt</p>
-<pre><code class="language-python">from langchain.agents import create_agent
-from langchain.agents.middleware import dynamic_prompt, ModelRequest
-
-@dynamic_prompt
-def state_aware_prompt(request: ModelRequest) -&gt; str:
-    # request.messages 是 request.state["messages"] 的快捷方式
-    message_count = len(request.messages)
-
-    base = "你是一名乐于助人的助手。"
-
-    if message_count &gt; 10:
-        base += "\n这是一段较长的对话，请格外简洁。"
-
-    return base
-
-agent = create_agent(
-    model="gpt-5.5",
-    tools=[...],
-    middleware=[state_aware_prompt] # 添加中间件
-)
-</code></pre>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/dynamic_system_prompt.html">查看代码：动态系统提示词（dynamic_prompt）</a></p>
 </div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>

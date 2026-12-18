@@ -1,5 +1,3 @@
-import os
-
 from langchain.agents import create_agent
 from langchain.tools import tool, ToolRuntime
 from langchain_openai import ChatOpenAI
@@ -43,7 +41,7 @@ store = InMemoryStore()
 agent = create_agent(
     model=ChatOpenAI(
         model="gpt-4o-mini",
-        api_key=os.environ["OPENAI_API_KEY"],
+        api_key="你的 API Key",
     ),
     tools=[save_user_info, get_user_info],
     store=store,

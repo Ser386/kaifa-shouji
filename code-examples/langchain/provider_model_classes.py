@@ -1,12 +1,10 @@
-import os
-
 from langchain_openai import ChatOpenAI
 
 model = ChatOpenAI(
     model="gpt-4o",
     temperature=0.2,
     max_tokens=2048,
-    api_key=os.environ["OPENAI_API_KEY"],
+    api_key="sk-xxx",
     base_url="https://api.example.com/v1",
     timeout=30,
 )

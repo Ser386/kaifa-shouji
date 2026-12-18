@@ -1,34 +1,14 @@
 {
   "title": "LangChain 开发流程代码示例",
   "article": "./langchain-full.html",
-  "intro": "部分文件是原文中的教学片段，需配合对应章节的模型或工具配置使用，不一定能单独运行。",
+  "intro": "20 行及以上的示例单独展示，较短的代码直接保留在原文。部分文件是教学片段，需配合相应章节的模型或工具配置使用，不一定能单独运行。",
   "groups": [
     {
       "name": "模型",
       "files": [
         {
-          "title": "用字符串指定 Agent 模型",
-          "href": "./code-examples/langchain/agent_model_string.py"
-        },
-        {
-          "title": "用 init_chat_model 初始化模型",
-          "href": "./code-examples/langchain/init_chat_model.py"
-        },
-        {
           "title": "直接使用模型供应商类",
           "href": "./code-examples/langchain/provider_model_classes.py"
-        },
-        {
-          "title": "调用模型：单条文本",
-          "href": "./code-examples/langchain/invoke_text.py"
-        },
-        {
-          "title": "调用模型：消息字典列表",
-          "href": "./code-examples/langchain/invoke_message_dicts.py"
-        },
-        {
-          "title": "调用模型：消息对象列表",
-          "href": "./code-examples/langchain/invoke_message_objects.py"
         },
         {
           "title": "流式输出：values、updates、messages",
@@ -44,16 +24,8 @@
       "name": "工具与 Runtime",
       "files": [
         {
-          "title": "静态工具",
-          "href": "./code-examples/langchain/static_tools.py"
-        },
-        {
           "title": "动态选择工具",
           "href": "./code-examples/langchain/dynamic_tools.py"
-        },
-        {
-          "title": "工具内部异常处理",
-          "href": "./code-examples/langchain/tool_try_except.py"
         },
         {
           "title": "中间件统一处理工具异常",
@@ -62,14 +34,6 @@
         {
           "title": "读取 Runtime Context",
           "href": "./code-examples/langchain/runtime_context.py"
-        },
-        {
-          "title": "读取 Runtime State",
-          "href": "./code-examples/langchain/runtime_state.py"
-        },
-        {
-          "title": "读取 Runtime Config",
-          "href": "./code-examples/langchain/runtime_config.py"
         },
         {
           "title": "工具写入 Store",
@@ -81,32 +45,29 @@
       "name": "记忆",
       "files": [
         {
-          "title": "配置 InMemorySaver",
-          "href": "./code-examples/langchain/in_memory_checkpointer.py"
-        },
-        {
-          "title": "用 thread_id 恢复会话",
-          "href": "./code-examples/langchain/thread_id.py"
-        },
-        {
-          "title": "在工具中读取短期记忆",
-          "href": "./code-examples/langchain/read_message_state.py"
-        },
-        {
-          "title": "裁剪历史消息",
-          "href": "./code-examples/langchain/trim_messages.py"
-        },
-        {
-          "title": "删除历史消息",
-          "href": "./code-examples/langchain/delete_messages.py"
-        },
-        {
           "title": "自动摘要历史消息",
           "href": "./code-examples/langchain/summarization_middleware.py"
         },
         {
           "title": "长期记忆：跨会话保存与读取",
           "href": "./code-examples/langchain/long_term_store.py"
+        }
+      ]
+    },
+    {
+      "name": "护栏与中间件",
+      "files": [
+        {
+          "title": "使用类自定义中间件（AgentMiddleware）",
+          "href": "./code-examples/langchain/guardrail_middleware_class.py"
+        },
+        {
+          "title": "使用函数自定义中间件（before_model / after_model）",
+          "href": "./code-examples/langchain/guardrail_middleware_functions.py"
+        },
+        {
+          "title": "动态系统提示词（dynamic_prompt）",
+          "href": "./code-examples/langchain/dynamic_system_prompt.py"
         }
       ]
     }
