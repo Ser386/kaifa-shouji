@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口"><title>LangChain开发流程 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script><style>.reading > .prose > p:not(.standalone-link) { text-indent: 2em; }</style></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">langChain中创建聊天模型的三种方式：</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">模型调用的三种方法：</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1.静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三 记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">长期记忆</a></li></ul></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">四 护栏Guardrails</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-4-1" data-heading="section-4-1">@wrap_model_call用法</a></li><li><a class="rail-link outline-link" href="#section-4-2" data-heading="section-4-2">怎么写一个护栏？</a></li><li><a class="rail-link outline-link" href="#section-4-3" data-heading="section-4-3">动态系统提示词</a></li><li><a class="rail-link outline-link" href="#section-4-4" data-heading="section-4-4">human in the loop</a></li></ul></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">五 MCP</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-5-1" data-heading="section-5-1">https 和 stdio</a></li></ul></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">langChain中创建聊天模型的三种方式：</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">模型调用的三种方法：</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1.静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三 记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">长期记忆</a></li></ul></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">四 护栏Guardrails</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-4-1" data-heading="section-4-1">@wrap_model_call用法</a></li><li><a class="rail-link outline-link" href="#section-4-2" data-heading="section-4-2">怎么写一个护栏？</a></li><li><a class="rail-link outline-link" href="#section-4-3" data-heading="section-4-3">动态系统提示词</a></li><li><a class="rail-link outline-link" href="#section-4-4" data-heading="section-4-4">human in the loop</a></li></ul></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">五 MCP</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-5-1" data-heading="section-5-1">https 和 stdio</a></li></ul></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>LangChain开发流程</h1><p>LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口</p><div class="meta"><time datetime="2026-12-15">2026.12.15</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><p>LangChain 提供模型、消息、工具、检索器、<code>create_agent</code>、中间件等标准化接口。 langGraph 负责状态管理、持久化、流式输出、人机交互（HITL）、中断恢复、循环与分支。</p>
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口"><title>LangChain开发流程 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script><style>.reading > .prose > p:not(.standalone-link) { text-indent: 2em; }</style></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">langChain中创建聊天模型的三种方式：</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">模型调用的三种方法：</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1.静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三 记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">长期记忆</a></li></ul></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">四 护栏Guardrails</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-4-1" data-heading="section-4-1">@wrap_model_call用法</a></li><li><a class="rail-link outline-link" href="#section-4-2" data-heading="section-4-2">怎么写一个护栏？</a></li><li><a class="rail-link outline-link" href="#section-4-3" data-heading="section-4-3">动态系统提示词</a></li><li><a class="rail-link outline-link" href="#section-4-4" data-heading="section-4-4">human in the loop</a></li></ul></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">五 MCP</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-5-1" data-heading="section-5-1">https 和 stdio</a></li><li><a class="rail-link outline-link" href="#section-5-2" data-heading="section-5-2">langchain中关于mcp的使用</a></li></ul></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">多智能体系统</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">一 模型</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-1-1" data-heading="section-1-1">langChain中创建聊天模型的三种方式：</a></li><li><a class="rail-link outline-link" href="#section-1-2" data-heading="section-1-2">模型调用的三种方法：</a></li><li><a class="rail-link outline-link" href="#section-1-3" data-heading="section-1-3">流式输出</a></li><li><a class="rail-link outline-link" href="#section-1-4" data-heading="section-1-4">结构化输出</a></li><li><a class="rail-link outline-link" href="#section-1-5" data-heading="section-1-5">批处理</a></li></ul></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">二 工具</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-2-1" data-heading="section-2-1">1.静态工具</a></li><li><a class="rail-link outline-link" href="#section-2-2" data-heading="section-2-2">2. 动态工具</a></li><li><a class="rail-link outline-link" href="#section-2-3" data-heading="section-2-3">错误处理</a></li><li><a class="rail-link outline-link" href="#section-2-4" data-heading="section-2-4">runtime</a></li></ul></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">三 记忆</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-3-1" data-heading="section-3-1">短期记忆</a></li><li><a class="rail-link outline-link" href="#section-3-2" data-heading="section-3-2">长期记忆</a></li></ul></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">四 护栏Guardrails</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-4-1" data-heading="section-4-1">@wrap_model_call用法</a></li><li><a class="rail-link outline-link" href="#section-4-2" data-heading="section-4-2">怎么写一个护栏？</a></li><li><a class="rail-link outline-link" href="#section-4-3" data-heading="section-4-3">动态系统提示词</a></li><li><a class="rail-link outline-link" href="#section-4-4" data-heading="section-4-4">human in the loop</a></li></ul></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">五 MCP</a><ul class="rail-nested"><li><a class="rail-link outline-link" href="#section-5-1" data-heading="section-5-1">https 和 stdio</a></li><li><a class="rail-link outline-link" href="#section-5-2" data-heading="section-5-2">langchain中关于mcp的使用</a></li></ul></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">多智能体系统</a></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>LangChain开发流程</h1><p>LangChain 提供模型、消息、工具、检索器、create_agent、中间件等标准化接口</p><div class="meta"><time datetime="2026-12-15">2026.12.15</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>5 分钟阅读</span></div></div></header><div class="prose"><p>LangChain 提供模型、消息、工具、检索器、<code>create_agent</code>、中间件等标准化接口。 langGraph 负责状态管理、持久化、流式输出、人机交互（HITL）、中断恢复、循环与分支。</p>
 <p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/langchain-demo.html">一个简单的langChain代码示例</a></p>
 <figure style="width:68%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-6e6bfac72a8c96c901e60f3f39e588c2b46e6fc49a3f7324cd78d6b691be9b7a.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1689" height="789" style="width:100%;display:block;height:auto" /><br /></figure><h2 id="section-1">一 模型</h2>
 <p>模型可以分为<a href="https://ser386.github.io/kaifa-shouji/static-dynamic-model.html">静态模型和动态模型</a>，也就是说，静态模型是在这个Agent中始终使用一个模型。动态模型会根据不同的情况来动态选择当前要调用哪个模型，比如如果输入的是文字则选择处理文字优秀的模型，如果输入的是图片，则选择可以处理图片的模型，如果输入的字数较多，逻辑较复杂，则选择能力较强的模型，如果输入的问题比较简短和简单，则选择能力一般的模型，控制费用。</p>
@@ -952,6 +952,11 @@ def build_agent(model=None, *, standalone: bool = True):
     )
 </code></pre>
 <h2 id="section-5">五 MCP</h2>
+<ul>
+<li><strong>宿主（Host）</strong>：用户真正打开、直接操作的应用，比如 Codex、Claude Desktop、VS Code、ChatGPT 客户端。</li>
+<li><strong>客户端（Client）</strong>：宿主里面负责和 MCP Server 通信的协议组件，负责发现工具、发送 JSON-RPC 请求、接收结果。</li>
+<li><strong>服务端（Server）</strong>：提供能力的后端程序,暴露工具 / 资源 / 提示词并执行逻辑。</li>
+</ul>
 <ol>
 <li><p>fastMCP: <strong>Python 里用来构建 / 连接 MCP Server 的框架</strong>。<strong>LangChain 新版的 MCP 接入层 <code>MCPAdapter</code> 底层就是基于 FastMCP</strong></p>
 </li>
@@ -968,5 +973,301 @@ def build_agent(model=None, *, standalone: bool = True):
 <h3 id="section-5-1">https 和 stdio</h3>
 <p>mcp通信方式有两种：</p>
 <p>streamable HTTP 传输：使用 HTTP POST 发送客户端到服务器的消息，并可选用 Server-Sent Events 提供流式能力。该传输支持<strong>远程服务器通信</strong>，以及持有者令牌、API 密钥和自定义 HTTP 标头等标准身份验证方式。MCP 建议使用 OAuth 获取身份验证令牌。</p>
+<p>这种方式的MCP Server是远程服务器或本地，通过url连接调用。</p>
 <figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-dafe0211f1090c15f340c9d867bc9621630496514c6d84d752b518598b4b5e14.png" alt="粘贴的图片" loading="lazy" decoding="async" width="954" height="561" style="width:100%;display:block;height:auto" /></figure><p>Stdio 传输：使用标准输入/输出流在<strong>同一台计算机的本地进程之间</strong>直接通信，没有网络开销，可提供最佳性能。</p>
-<figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-60c3112b7ea5bfa71c1e9f1857ea6a2be40d5796ec51373e221eea0c0f2b42a2.png" alt="粘贴的图片" loading="lazy" decoding="async" width="936" height="561" style="width:100%;display:block;height:auto" /></figure></div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
+<p>这种方式的MCP server是本机启动的子进程，通过命令行方式。</p>
+<figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-60c3112b7ea5bfa71c1e9f1857ea6a2be40d5796ec51373e221eea0c0f2b42a2.png" alt="粘贴的图片" loading="lazy" decoding="async" width="936" height="561" style="width:100%;display:block;height:auto" /></figure><pre><code class="language-python">    if args.transport == "http":
+        # FastMCP 服务端的 transport="http" 对应适配器的 streamable_http。
+        # 需要提前启动：python mcp_http_server.py。
+        connection = {"transport": "streamable_http", "url": args.url}
+    else:
+        # 使用 PATH 中的 python 启动服务，cwd 指定服务脚本所在目录。
+        connection = {
+            "transport": "stdio",
+            "command": "python",
+            "args": ["mcp_stdio_server.py"],
+            "cwd": PROJECT_DIR,
+            "env": {"PYTHONIOENCODING": "utf-8"},
+        }
+</code></pre>
+<h3 id="section-5-2">langchain中关于mcp的使用</h3>
+<p>① 连接单个MCP Server可以使用langchain中的MCPAdapter</p>
+<pre><code class="language-python">from langchain.mcp import MCPAdapter
+from langchain.agents import create_agent
+
+async def main():
+    async with MCPAdapter(
+        {
+            "files": {
+                "command": "python",
+                "args": ["/path/to/file_server.py"],
+            }
+        }
+    ) as adapter:
+        tools = await adapter.list_tools() #获取可用工具
+
+        agent = create_agent(
+            model="openai:gpt-4o",
+            tools=tools,
+        )
+
+        result = await agent.ainvoke(
+            {"messages": [{"role": "user", "content": "读取 test.txt"}]}
+        )
+
+        print(result["messages"][-1].content)
+</code></pre>
+<p>② 连接多个MCP Server可以使用MultiServerMCPClient</p>
+<pre><code class="language-python">from langchain_mcp_adapters.client import MultiServerMCPClient
+from langchain.agents import create_agent
+
+async def main():
+    client = MultiServerMCPClient(
+        {
+            "files": {
+                "command": "python",
+                "args": ["/path/to/file_server.py"],
+                "transport": "stdio",
+            },
+            "tavily": {
+                "url": "https://mcp.tavily.com/mcp/",
+                "transport": "streamable_http",
+                "headers": {
+                    "Authorization": "Bearer YOUR_TOKEN"
+                },
+            },
+        }
+    )
+
+    # 从所有 MCP Server 加载工具
+    tools = await client.get_tools()
+
+    agent = create_agent(
+        model="openai:gpt-4o",
+        tools=tools,
+    )
+
+    result = await agent.ainvoke(
+        {"messages": [{"role": "user", "content": "读取 test.txt 并搜索一下 LangChain MCP"}]}
+    )
+
+    print(result["messages"][-1].content)
+</code></pre>
+<p>完整流程：</p>
+<ol>
+<li><p>客户端连接 MCP Server</p>
+</li>
+<li><p>客户端调用 tools/list 发现工具</p>
+</li>
+<li><p>服务端返回 weather_current 及其 inputSchema</p>
+</li>
+<li><p>模型决定调用 weather_current</p>
+</li>
+<li><p>客户端发送 tools/call 请求</p>
+<ul>
+<li><p>name：工具名</p>
+</li>
+<li><p>arguments：参数</p>
+</li>
+<li><p>_meta：协议元信息</p>
+</li>
+<li><p>id：请求编号</p>
+</li>
+</ul>
+</li>
+<li><p>服务端执行工具并返回 JSON-RPC 响应</p>
+</li>
+<li><p>客户端把结果交给模型继续处理</p>
+</li>
+</ol>
+<h2 id="section-6">多智能体系统</h2>
+<p>一个智能体（“控制器”）将其他智能体视为在需要时调用的工具。控制器管理编排，而工具智能体执行特定任务并返回结果。</p>
+<pre><code class="language-python">import asyncio
+import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+from langchain.agents import create_agent
+from langchain.tools import tool
+from langchain_openai import ChatOpenAI
+
+
+# ------------------------------
+# 1. 定义子 Agent 可用的工具
+# ------------------------------
+
+@tool
+def search_web(query: str) -&gt; str:
+    """搜索网络信息，返回简要结果。"""
+    # 实际项目中可以替换成 Tavily、SerpAPI 等
+    return f"搜索结果：关于「{query}」的相关资料摘要。"
+
+
+@tool
+def calculate(expression: str) -&gt; str:
+    """计算数学表达式，例如 12 * 8 + 3。"""
+    try:
+        # 仅用于演示；生产环境建议使用安全表达式解析器
+        result = eval(expression, {"__builtins__": {}}, {})
+        return f"计算结果：{expression} = {result}"
+    except Exception as e:
+        return f"计算失败：{e}"
+
+
+@tool
+def write_article(topic: str, material: str) -&gt; str:
+    """根据素材撰写一篇简短文章。"""
+    return f"文章主题：{topic}\n\n基于以下素材撰写：\n{material}"
+
+
+# ------------------------------
+# 2. 创建多个子 Agent
+# ------------------------------
+
+load_dotenv(Path(__file__).resolve().with_name(".env"))
+missing = [
+    key for key in ("DEEPSEEK_URL", "DEEPSEEK_API_KEY") if not os.getenv(key)
+]
+if missing:
+    raise ValueError("请在 .env 或环境变量中配置：" + ", ".join(missing))
+
+model = ChatOpenAI(
+    model="deepseek-flash",
+    base_url=os.environ["DEEPSEEK_URL"],
+    api_key=os.environ["DEEPSEEK_API_KEY"],
+)
+
+research_agent = create_agent(
+    model=model,
+    tools=[search_web],
+    system_prompt=(
+        "你是研究子 Agent。"
+        "只负责根据用户任务搜索和整理资料，不要负责最终回答。"
+        "输出要简洁、结构化。"
+    ),
+)
+
+math_agent = create_agent(
+    model=model,
+    tools=[calculate],
+    system_prompt=(
+        "你是计算子 Agent。"
+        "只负责数学计算，必须使用 calculate 工具，不要心算。"
+        "返回计算过程和结果。"
+    ),
+)
+
+writing_agent = create_agent(
+    model=model,
+    tools=[write_article],
+    system_prompt=(
+        "你是写作子 Agent。"
+        "根据输入素材撰写简短文章，不要自行编造事实。"
+    ),
+)
+
+
+# ------------------------------
+# 3. 把每个子 Agent 包装成主 Agent 可调用的工具
+# ------------------------------
+
+@tool
+async def call_research_agent(task: str) -&gt; str:
+    """调用研究子 Agent，用于搜索和整理资料。输入应为明确的研究任务。"""
+    result = await research_agent.ainvoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": task,
+                }
+            ]
+        }
+    )
+    return result["messages"][-1].content
+
+
+@tool
+async def call_math_agent(task: str) -&gt; str:
+    """调用计算子 Agent，用于数学计算。输入应包含完整表达式。"""
+    result = await math_agent.ainvoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": task,
+                }
+            ]
+        }
+    )
+    return result["messages"][-1].content
+
+
+@tool
+async def call_writing_agent(topic: str, material: str) -&gt; str:
+    """调用写作子 Agent，根据主题和素材生成文章。"""
+    result = await writing_agent.ainvoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": f"主题：{topic}\n素材：{material}",
+                }
+            ]
+        }
+    )
+    return result["messages"][-1].content
+
+
+# ------------------------------
+# 4. 创建主 Agent
+# ------------------------------
+
+main_agent = create_agent(
+    model=model,
+    tools=[
+        call_research_agent,
+        call_math_agent,
+        call_writing_agent,
+    ],
+    system_prompt=(
+        "你是主 Agent，负责调度多个子 Agent。\n"
+        "1. 先理解用户任务，判断需要调用哪个子 Agent；\n"
+        "2. 研究类任务调用 call_research_agent；\n"
+        "3. 数学计算任务调用 call_math_agent；\n"
+        "4. 写作任务调用 call_writing_agent；\n"
+        "5. 子 Agent 返回结果后，由你整合并给出最终回答。\n"
+        "不要让子 Agent 直接面向用户，最终答案由你统一输出。"
+    ),
+)
+
+
+# ------------------------------
+# 5. 运行
+# ------------------------------
+
+async def main():
+    user_input = (
+        "帮我查一下 LangChain 多 Agent 的核心概念，"
+        "然后计算 128 * 6，最后写一段 100 字左右的介绍。"
+    )
+
+    result = await main_agent.ainvoke(
+        {
+            "messages": [
+                {
+                    "role": "user",
+                    "content": user_input,
+                }
+            ]
+        }
+    )
+
+    print("=" * 60)
+    print(result["messages"][-1].content)
+
+
+if __name__ == "__main__":
+    asyncio.run(main())
+</code></pre>
+</div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
