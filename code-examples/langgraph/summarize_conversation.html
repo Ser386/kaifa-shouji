@@ -1,0 +1,158 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="LangChain 开发流程代码示例"><title>长对话摘要与旧消息清理完整示例 | 代码示例 · 开发手记</title><link rel="stylesheet" href="../../style.css?v=wide-1"><link rel="icon" href="../../icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="../../app.js?v=wide-1" defer></script><link rel="stylesheet" href="../../code-highlight.css?v=1"><script src="../../highlight.min.js?v=11.12.0" defer></script><script src="../../code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="../../"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="../../">首页</a><a class="nav-columns" href="../../#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="../../#articles">文章</a><a href="../../about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="../../"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="../../column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="../../column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link is-ancestor" href="../../column-agent.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="../../column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="../../column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="../../column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="../../column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="../../#articles">全部文章</a></li><li><a class="rail-link" href="../../about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="../../"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="../../column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="../../column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link is-ancestor" href="../../column-agent.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="../../column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="../../column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="../../column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="../../column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="../../#articles">全部文章</a></li><li><a class="rail-link" href="../../about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#exampleTitle" data-heading="exampleTitle">长对话摘要与旧消息清理完整示例</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#exampleTitle" data-heading="exampleTitle">长对话摘要与旧消息清理完整示例</a></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="../../#columns">全部专栏</a></li><li><a href="../../column-agent.html">Agent 开发</a></li><li><a href="../../column-agent-examples.html">代码示例</a></li></ol></nav><div class="intro"><p class="eyebrow">CODE EXAMPLE / PYTHON</p><h1 id="exampleTitle">长对话摘要与旧消息清理完整示例</h1><p><code>summarize_conversation.py</code></p></div></header><div class="prose"><pre><code class="language-python">&quot;&quot;&quot;对话太长，使用摘要的写法&quot;&quot;&quot;
+import os
+from dotenv import load_dotenv
+from langchain_openai import ChatOpenAI
+from langgraph.graph import MessagesState,StateGraph,START,END
+from langgraph.checkpoint.memory import InMemorySaver
+from langchain_core.messages import (
+    HumanMessage,
+    BaseMessage,
+    SystemMessage,
+    RemoveMessage
+
+)
+from typing import Annotated
+from typing_extensions import TypedDict
+from langgraph.checkpoint.memory import MemorySaver
+load_dotenv()
+
+llm = ChatOpenAI(
+
+    model=os.getenv(&quot;DEEPSEEK_MODEL&quot;),
+    openai_api_key=os.getenv(&quot;DEEPSEEK_API_KEY&quot;),
+    openai_api_base=os.getenv(&quot;DEEPSEEK_URL&quot;),
+    temperature=0,
+)
+class State(MessagesState):
+    summary:str
+#触发摘要的消息条数
+SUMMARY_TRIGGER=4
+#最近保留多少条原始消息
+KEEP_RECENT=2
+
+# 判断是否需要进行摘要
+def should_summmary(state:State)-&gt;bool:
+    return len(state[&quot;messages&quot;])&gt;SUMMARY_TRIGGER
+
+def summarize_coversation(state:State):
+    &quot;&quot;&quot;
+    1. 取出需要压缩的旧消息
+    2. 调用模型生成/更新摘要
+    3. 返回 RemoveMessage 删除旧消息
+    &quot;&quot;&quot;
+
+    existing_summary=state.get(&quot;summary&quot;,&quot;&quot;)
+    messages=state[&quot;messages&quot;]
+
+    #保留最近的keep_recent条，其他的进入摘要
+    old_messages = messages[:-KEEP_RECENT]
+
+    # 把旧消息转成文本，避免直接把复杂对象塞给prompt
+    conversation_text=[]
+    for msg in old_messages:
+        role=msg.type
+        content=msg.content
+        if isinstance(content,list):
+            content= &quot; &quot;.join(  #两段文本之间使用空格进行连接
+                part.get(&quot;text&quot;,&quot;&quot;) #取出 `text` 字段，没有就返回空字符串 `&quot;&quot;`
+                for part in content
+                if isinstance(part,dict) and part.get(&quot;type&quot;)==&quot;text&quot;
+            )
+        conversation_text.append(f&quot;{role}:{content}&quot;)
+    summary_prompt=f&quot;&quot;&quot;
+        你是对话摘要助手。请把下面的历史对话压缩成简洁但信息完整的摘要。
+
+        已有摘要：
+        {existing_summary or &quot;无&quot;}
+
+        需要压缩的历史对话：
+        {chr(10).join(conversation_text)}
+
+        要求：
+        1. 保留用户的关键需求、已确认的事实、重要参数和结论。
+        2. 不要遗漏尚未解决的问题。
+        3. 输出新的完整摘要，不要只输出增量。
+
+    &quot;&quot;&quot;
+
+    summary_response =llm.invoke([HumanMessage(content=summary_prompt)])
+    new_summary = summary_response.content
+
+    #为每条消息生成RemoveMessage
+    delete_messages =[RemoveMessage(id=msg.id) for msg in old_messages]
+
+    # summary写入State messages中的旧消息被删除
+    return{
+        &quot;summary&quot;:new_summary,
+        &quot;messages&quot;:delete_messages #返回更新状态
+    }
+def call_model(state:State):
+    &quot;&quot;&quot;
+    调用模型时，把摘要作为 SystemMessage 注入。
+    注意：摘要不是普通聊天消息，而是放在系统提示里
+    &quot;&quot;&quot;
+    #从当前状态 `state` 中取出 `summary` 字段；如果没有这个字段，就使用默认值空字符串 `&quot;&quot;`
+    summary =state.get(&quot;summary&quot;,&quot;&quot;)
+    system_messages=SystemMessage(
+        content=(
+            &quot;你说一个helpful 助手\n&quot;
+          +  f&quot;以下是之前的对话摘要：\n{summary}&quot;
+            if summary
+            else &quot;暂无历史摘要&quot;
+        )
+    )
+    messages =[system_messages]+state[&quot;messages&quot;]
+    response =llm.invoke(messages)
+
+    # 追加新的回复
+    return {&quot;messages&quot;:[response]}
+
+# 路由选择
+def route_after_model(state:State):
+    if should_summmary(state):
+        return &quot;summarize_conversation&quot;
+    return END
+
+builder =StateGraph(State)
+builder.add_node(&quot;call_model&quot;,call_model)
+builder.add_node(&quot;summarize_conversation&quot;,summarize_coversation)
+builder.add_edge(START,&quot;call_model&quot;)
+builder.add_conditional_edges(
+    &quot;call_model&quot;,
+    route_after_model,
+    {
+        &quot;summarize_conversation&quot;:&quot;summarize_conversation&quot;,
+        END:END
+    }
+)
+builder.add_edge(&quot;summarize_conversation&quot;,END)
+graph = builder.compile(checkpointer=MemorySaver())
+
+
+if __name__ == &quot;__main__&quot;:
+    questions = [
+        &quot;我在用 LangGraph 做一个叫“青禾”的客服助手。每次回答最多 80 字，无法确认时转人工。请记住这三点。&quot;,
+        &quot;如果需要隔离不同用户的对话历史，thread_id 应该怎么设置？请简答。&quot;,
+        &quot;消息超过 4 条时，我想总结旧消息并保留最近 2 条。摘要应该记录哪些内容？&quot;,
+        &quot;回顾一下，我最初给客服助手定的名称、字数限制和转人工条件分别是什么？&quot;,
+        &quot;如果我后来放宽了回复字数限制，更新摘要时该如何处理新旧要求？&quot;,
+        &quot;我们还没有改变原要求。请用一句话复述客服助手的名称、字数限制和转人工条件。&quot;,
+    ]
+    config = {&quot;configurable&quot;: {&quot;thread_id&quot;: &quot;user-001&quot;}}
+    previous_summary = &quot;&quot;
+
+    for question in questions:
+        print(f&quot;[用户] {question}&quot;)
+        result = graph.invoke(
+            {&quot;messages&quot;: [HumanMessage(content=question)]},
+            config=config,
+        )
+        print(f&quot;[助手] {result[&#39;messages&#39;][-1].content}&quot;)
+
+        summary = result.get(&quot;summary&quot;, &quot;&quot;)
+        if summary and summary != previous_summary:
+            print(f&quot;[更新摘要] {summary}&quot;)
+            print(f&quot;[保留原始消息] {len(result[&#39;messages&#39;])} 条&quot;)
+            previous_summary = summary
+        print()
+</code></pre></div><div class="end"><a class="readlink" href="../../column-agent-examples.html#examplesTitle">返回代码示例</a><a class="readlink" href="../../langgraph-dev.html">返回原文</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>

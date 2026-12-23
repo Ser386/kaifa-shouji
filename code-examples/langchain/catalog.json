@@ -136,6 +136,10 @@
         {
           "title": "仅裁剪模型输入、保留完整对话历史示例",
           "href": "./code-examples/langgraph/trim_model_input_only.py"
+        },
+        {
+          "title": "长对话摘要与旧消息清理完整示例",
+          "href": "./code-examples/langgraph/summarize_conversation.py"
         }
       ]
     }
