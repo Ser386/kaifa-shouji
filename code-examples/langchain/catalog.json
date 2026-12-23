@@ -140,6 +140,10 @@
         {
           "title": "长对话摘要与旧消息清理完整示例",
           "href": "./code-examples/langgraph/summarize_conversation.py"
+        },
+        {
+          "title": "Stream 流式输出三种模式完整示例（messages / updates / values）",
+          "href": "./code-examples/langgraph/stream_modes.py"
         }
       ]
     }
