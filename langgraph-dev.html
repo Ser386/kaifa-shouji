@@ -1,6 +1,6 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="langGraph开发流程"><title>langGraph开发流程 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">1 图结构</a></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">节点</a></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">Edge边</a></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">2 状态管理</a></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">State</a></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">Schema</a></li><li><a class="rail-link outline-link" href="#section-7" data-heading="section-7">Reducer</a></li><li><a class="rail-link outline-link" href="#section-8" data-heading="section-8">公共状态/私有状态</a></li><li><a class="rail-link outline-link" href="#section-9" data-heading="section-9">3 流程控制</a></li><li><a class="rail-link outline-link" href="#section-10" data-heading="section-10">工具调用</a></li><li><a class="rail-link outline-link" href="#section-11" data-heading="section-11">4 记忆与持久化</a></li><li><a class="rail-link outline-link" href="#section-12" data-heading="section-12">5 运行时管理</a></li><li><a class="rail-link outline-link" href="#section-13" data-heading="section-13">6 高级功能</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">1 图结构</a></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">节点</a></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">Edge边</a></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">2 状态管理</a></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">State</a></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">Schema</a></li><li><a class="rail-link outline-link" href="#section-7" data-heading="section-7">Reducer</a></li><li><a class="rail-link outline-link" href="#section-8" data-heading="section-8">公共状态/私有状态</a></li><li><a class="rail-link outline-link" href="#section-9" data-heading="section-9">3 流程控制</a></li><li><a class="rail-link outline-link" href="#section-10" data-heading="section-10">工具调用</a></li><li><a class="rail-link outline-link" href="#section-11" data-heading="section-11">4 记忆与持久化</a></li><li><a class="rail-link outline-link" href="#section-12" data-heading="section-12">5 运行时管理</a></li><li><a class="rail-link outline-link" href="#section-13" data-heading="section-13">6 高级功能</a></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>langGraph开发流程</h1><p>langGraph开发流程</p><div class="meta"><time datetime="2026-12-22">2026.12.22</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>20 分钟阅读</span></div></div></header><div class="prose"><h2 id="section-1">1 图结构</h2>
 <p>Node节点，Edge边，START/END起始节点，StateGraph图构建器</p>
-<p><a href="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/simple_state_graph.html" style="color:#cf222e;text-decoration:underline">查看代码：StateGraph 图结构完整示例</a></p>
+<p><a href="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/simple_state_graph.html" style="color:rgb(207, 34, 46);text-decoration:underline;text-decoration-line:underline">查看代码：StateGraph 图结构完整示例</a></p>
 <h2 id="section-2">节点</h2>
 <p>节点就是自定义的可执行单元。</p>
 <p>①普通函数节点</p>
@@ -70,7 +70,7 @@ builder.add_edge("node_a", END)
 )
 </code></pre>
 <p>完整实例：</p>
-<p><a href="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/conditional_edges.html" style="color:#cf222e;text-decoration:underline">查看代码：条件边与动态路由完整示例</a></p>
+<p><a href="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/conditional_edges.html" style="color:rgb(207, 34, 46);text-decoration:underline;text-decoration-line:underline">查看代码：条件边与动态路由完整示例</a></p>
 <h2 id="section-4">2 状态管理</h2>
 <p>State状态，Schema状态，Reducer状态合并器，MessageState消息状态，Channel通道，公共状态/私有状态。</p>
 <p>Channel是更底层的概念，状态中的每个 key 对应一个 Channel，Channel 负责保存这个字段的值，并根据 Reducer 处理写入。日常写业务代码时，大多数情况下不需要直接操作 Channel，使用 <code>Annotated[..., reducer]</code> 就够了。</p>
@@ -132,8 +132,96 @@ class State(TypedDict):
 <p>此时节点只需要返回新消息,LangGraph 会自动执行：旧列表 + 新列表</p>
 <p>当并行节点同时更新state状态时，会报错InvalidUpdateError
 报错代码示例：</p>
-<p><a href="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/parallel_reducer_conflict.html" style="color:#cf222e;text-decoration:underline">查看代码：并行节点状态冲突示例（含报错输出）</a></p>
-<p>可以使用reducer解决上述问题：</p>
+<p><a href="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/parallel_reducer_conflict.html" style="color:rgb(207, 34, 46);text-decoration:underline;text-decoration-line:underline">查看代码：并行节点状态冲突示例（含报错输出）</a>
+可以使用reducer解决上述问题：
+使用Annotated补充额外规则，results: Annotated[list[str], add]
+也可以在reducer中定义排序规则，说明更新顺序</p>
+<pre><code class="language-python">from operator import add
+from typing import Annotated, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class DemoState(TypedDict):
+    # results 这个字段的类型是 list[str]，并且附带了一个元数据 add
+    # add 会被识别为这个字段的 Reducer，
+    results: Annotated[list[str], add]
+
+
+def left_node(_state: DemoState) -&gt; dict:
+    return {"results": ["来自左节点"]}
+
+
+def right_node(_state: DemoState) -&gt; dict:
+    return {"results": ["来自右节点"]}
+
+
+builder = StateGraph(DemoState)
+builder.add_node("left", left_node)
+builder.add_node("right", right_node)
+builder.add_edge(START, "left")
+builder.add_edge(START, "right")
+builder.add_edge("left", END)
+builder.add_edge("right", END)
+graph = builder.compile()
+
+
+if __name__ == "__main__":
+    # 两个节点在同一步写入 results，reducer 会拼接它们返回的列表。
+    result = graph.invoke({"results": []})
+    print(result)
+==================================
+输出：
+{'results': ['来自左节点', '来自右节点']}
+</code></pre>
+<p>添加排序规则之后的示例：</p>
+<pre><code class="language-python">from typing import Annotated, TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+LEFT_RESULT = "来自左节点"
+RIGHT_RESULT = "来自右节点"
+RESULT_ORDER = {RIGHT_RESULT: 0, LEFT_RESULT: 1}
+
+
+def merge_sorted_results(current: list[str], update: list[str]) -&gt; list[str]:
+    return sorted(
+        current + update,
+        key=lambda item: (RESULT_ORDER.get(item, len(RESULT_ORDER)), item),
+    )
+
+
+class DemoState(TypedDict):
+    results: Annotated[list[str], merge_sorted_results]
+
+
+def left_node(_state: DemoState) -&gt; dict:
+    return {"results": [LEFT_RESULT]}
+
+
+def right_node(_state: DemoState) -&gt; dict:
+    return {"results": [RIGHT_RESULT]}
+
+
+builder = StateGraph(DemoState)
+builder.add_node("left", left_node)
+builder.add_node("right", right_node)
+builder.add_edge(START, "left")
+builder.add_edge(START, "right")
+builder.add_edge("left", END)
+builder.add_edge("right", END)
+graph = builder.compile()
+
+
+if __name__ == "__main__":
+    # 两个节点在同一步写入 results，reducer 合并列表后按优先级排序。
+    result = graph.invoke({"results": []})
+    print(result)
+==================================
+输出：
+{'results': ['来自右节点', '来自左节点']}
+</code></pre>
 <h2 id="section-8">公共状态/私有状态</h2>
 <div><br /></div><pre><code class="language-python">class OverallState(TypedDict):
     foo: int
