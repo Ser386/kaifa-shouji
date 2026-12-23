@@ -237,3 +237,7 @@ body { background:radial-gradient(ellipse at 15% 0%,color-mix(in srgb,var(--stic
 .rail-mobile > summary { cursor:pointer; color:var(--accent); font-size:.9rem; font-weight:720; padding:9px 12px; }
 .rail-mobile[open] > summary { border-bottom:1px solid var(--line); }
 .rail-mobile nav { padding:4px 0 8px; }
+
+/* LangGraph long example links in article and author preview. */
+.prose a[href^="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/"] { color:#cf222e; text-decoration:underline; }
+[data-theme="dark"] .prose a[href^="https://ser386.github.io/kaifa-shouji/code-examples/langgraph/"] { color:#ff777d !important; }

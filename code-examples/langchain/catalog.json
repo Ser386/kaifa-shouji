@@ -1,7 +1,7 @@
 {
   "title": "LangChain 开发流程代码示例",
   "article": "./langchain-full.html",
-  "intro": "20 行及以上的示例单独展示，较短的代码直接保留在原文。部分文件是教学片段，需配合相应章节的模型或工具配置使用，不一定能单独运行。",
+  "intro": "LangChain 中 20 行及以上、LangGraph 中超过 20 行的示例单独展示，较短的代码直接保留在原文。部分文件是教学片段，需配合相应章节的模型或工具配置使用，不一定能单独运行。",
   "groups": [
     {
       "name": "模型",
@@ -96,6 +96,25 @@
           "href": "./code-examples/langchain/multi_agent_system.py"
         }
       ]
+    },
+    {
+      "name": "LangGraph 开发流程",
+      "article": "./langgraph-dev.html",
+      "files": [
+        {
+          "title": "StateGraph 图结构完整示例",
+          "href": "./code-examples/langgraph/simple_state_graph.py"
+        },
+        {
+          "title": "条件边与动态路由完整示例",
+          "href": "./code-examples/langgraph/conditional_edges.py"
+        },
+        {
+          "title": "并行节点状态冲突示例（含报错输出）",
+          "href": "./code-examples/langgraph/parallel_reducer_conflict.py"
+        }
+      ]
     }
-  ]
+  ],
+  "heading": "Agent 开发代码示例"
 }
