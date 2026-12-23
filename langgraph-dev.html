@@ -1,0 +1,376 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="langGraph开发流程"><title>langGraph开发流程 | 开发手记</title><link rel="stylesheet" href="./style.css?v=wide-1"><link rel="icon" href="./icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="./app.js?v=wide-1" defer></script><link rel="stylesheet" href="./code-highlight.css?v=1"><script src="./highlight.min.js?v=11.12.0" defer></script><script src="./code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="./"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="./">首页</a><a class="nav-columns" href="./#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="./#articles">文章</a><a href="./about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="./"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="./column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="./column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link" href="./column-agent.html" aria-current="location"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="./column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="./column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="./column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="./column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="./column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="./#articles">全部文章</a></li><li><a class="rail-link" href="./about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">1 图结构</a></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">节点</a></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">Edge边</a></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">2 状态管理</a></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">State</a></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">Schema</a></li><li><a class="rail-link outline-link" href="#section-7" data-heading="section-7">Reducer</a></li><li><a class="rail-link outline-link" href="#section-8" data-heading="section-8">公共状态/私有状态</a></li><li><a class="rail-link outline-link" href="#section-9" data-heading="section-9">3 流程控制</a></li><li><a class="rail-link outline-link" href="#section-10" data-heading="section-10">工具调用</a></li><li><a class="rail-link outline-link" href="#section-11" data-heading="section-11">4 记忆与持久化</a></li><li><a class="rail-link outline-link" href="#section-12" data-heading="section-12">5 运行时管理</a></li><li><a class="rail-link outline-link" href="#section-13" data-heading="section-13">6 高级功能</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#section-1" data-heading="section-1">1 图结构</a></li><li><a class="rail-link outline-link" href="#section-2" data-heading="section-2">节点</a></li><li><a class="rail-link outline-link" href="#section-3" data-heading="section-3">Edge边</a></li><li><a class="rail-link outline-link" href="#section-4" data-heading="section-4">2 状态管理</a></li><li><a class="rail-link outline-link" href="#section-5" data-heading="section-5">State</a></li><li><a class="rail-link outline-link" href="#section-6" data-heading="section-6">Schema</a></li><li><a class="rail-link outline-link" href="#section-7" data-heading="section-7">Reducer</a></li><li><a class="rail-link outline-link" href="#section-8" data-heading="section-8">公共状态/私有状态</a></li><li><a class="rail-link outline-link" href="#section-9" data-heading="section-9">3 流程控制</a></li><li><a class="rail-link outline-link" href="#section-10" data-heading="section-10">工具调用</a></li><li><a class="rail-link outline-link" href="#section-11" data-heading="section-11">4 记忆与持久化</a></li><li><a class="rail-link outline-link" href="#section-12" data-heading="section-12">5 运行时管理</a></li><li><a class="rail-link outline-link" href="#section-13" data-heading="section-13">6 高级功能</a></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="./#columns">全部专栏</a></li><li><a href="./column-agent.html">Agent 开发</a></li></ol></nav><div class="intro"><span class="tag lime">Agent 开发</span><h1>langGraph开发流程</h1><p>langGraph开发流程</p><div class="meta"><time datetime="2026-12-22">2026.12.22</time><span><svg class="icon clock" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5v5l3 1.8"/></svg>20 分钟阅读</span></div></div></header><div class="prose"><h2 id="section-1">1 图结构</h2>
+<p>Node节点，Edge边，START/END起始节点，StateGraph图构建器</p>
+<pre><code class="language-python">from langgraph.graph import StateGraph,START,END
+from pathlib import Path
+from typing import TypedDict
+
+#state类型定义，继承TypeDict
+class SimpleState(TypedDict):
+    message:str
+    processed:bool
+#节点1
+def greed_node(state:SimpleState)-&gt;dict:
+    print(f"[greed_node] 收到消息：{state['message']}")
+    return {"message":f"你好！{state['message']}"}
+#节点2
+def process_node(state:SimpleState)-&gt;dict:
+    print(f"[process_node] 处理消息：{state['message']}")
+    return {"processed":True}
+
+# 构建图 传入类型定义
+builder=StateGraph(SimpleState)
+
+#添加节点
+builder.add_node("greet",greed_node)
+builder.add_node("process",process_node)
+
+# 添加边
+builder.add_edge(START,"greet")
+builder.add_edge("greet","process")
+builder.add_edge("process",END)
+
+# 编译图
+graph=builder.compile()
+
+result=graph.invoke({
+    "message":"世界",
+    "processed":False
+})
+print(f"\n结果：{result}")
+</code></pre>
+<h2 id="section-2">节点</h2>
+<p>节点就是自定义的可执行单元。</p>
+<p>①普通函数节点</p>
+<pre><code class="language-python">def simple_node(state: AgentState) -&gt; dict:
+    # 读取状态
+    last_message = state["messages"][-1]
+    
+    # 执行操作
+    response = f"收到: {last_message.content}"
+    
+    # 返回部分状态更新
+    return {
+        "messages": [{"role": "assistant", "content": response}]
+    }
+</code></pre>
+<p>②异步节点</p>
+<pre><code class="language-python">import asyncio
+
+async def async_node(state: AgentState) -&gt; dict:
+    """异步节点，适合 I/O 密集型操作"""
+    # 模拟异步操作（如 API 调用、数据库查询）
+    await asyncio.sleep(0.1)
+    
+    result = await some_async_api_call(state["messages"][-1].content)
+    return {"messages": [{"role": "assistant", "content": result}]}
+
+# 使用异步图
+result = await graph.ainvoke({"messages": [...]})
+</code></pre>
+<p>③ 使用类实例作为节点</p>
+<p>当节点需要持有配置，依赖或者内部状态的时候，可以定义一个类，然后使用类实例作为节点</p>
+<pre><code class="language-python">class RouterNode:
+    def __init__(self, llm, system_prompt: str):
+        self.llm = llm
+        self.system_prompt = system_prompt
+    
+    def __call__(self, state: AgentState) -&gt; dict:
+        """类实例可以作为节点使用"""
+        messages = [
+            SystemMessage(content=self.system_prompt),
+            *state["messages"]
+        ]
+        response = self.llm.invoke(messages)
+        return {"messages": [response]}
+
+# 添加类节点
+router = RouterNode(llm, "你是一个专业的路由助手。")
+builder.add_node("router", router)
+</code></pre>
+<h2 id="section-3">Edge边</h2>
+<p>①普通边</p>
+<pre><code class="language-python">#开始
+builder.add_edge("STAET","node_a")
+
+# 固定路径：node_a 完成后始终执行 node_b
+builder.add_edge("node_a", "node_b")
+
+# 结束：node_a 完成后图结束
+builder.add_edge("node_a", END)
+</code></pre>
+<p>②条件边</p>
+<p>根据当前 State 动态决定下一步</p>
+<pre><code class="language-plaintext">graph.add_conditional_edges(
+    source_node,       # 从哪个节点出发
+    router_function,   # 路由函数，接收 state，返回下一个节点名
+    mapping            # 路由返回值 -&gt; 实际节点名
+)
+</code></pre>
+<p>完整实例：</p>
+<pre><code class="language-python">import os
+from dotenv import load_dotenv
+from langgraph.graph import StateGraph, START, END, MessagesState
+from langchain_openai import ChatOpenAI
+from langchain_core.messages import SystemMessage, HumanMessage
+
+load_dotenv()
+
+# 初始化 LLM
+llm = ChatOpenAI(
+    model=os.getenv('DEEPSEEK_MODEL', 'deepseek-v4-pro'),
+    openai_api_key=os.getenv('DEEPSEEK_API_KEY'),
+    openai_api_base=os.getenv('DEEPSEEK_BASE_URL', 'https://api.deepseek.com'),
+    temperature=0.7
+)
+
+# 路由函数
+def classify_intent(state: MessagesState) -&gt; str:
+    """根据用户意图路由到不同的 Agent"""
+    last_message = state["messages"][-1]
+    content = last_message.content.lower()
+    
+    if "天气" in content or "温度" in content:
+        return "weather_agent"
+    elif "代码" in content or "编程" in content:
+        return "code_agent"
+    elif "再见" in content or "退出" in content:
+        return "farewell"
+    else:
+        return "general_agent"
+
+# 定义各个 Agent 节点
+def router_node(state: MessagesState) -&gt; dict:
+    """路由节点：不做处理，只用于触发路由判断"""
+    return {}
+
+def weather_node(state: MessagesState) -&gt; dict:
+    """天气 Agent"""
+    response = llm.invoke([
+        SystemMessage(content="你是一个天气助手，友好地回答天气相关问题。如果没有实时数据，可以给出一般性建议。"),
+        *state["messages"]
+    ])
+    return {"messages": [response]}
+
+def code_node(state: MessagesState) -&gt; dict:
+    """代码 Agent"""
+    response = llm.invoke([
+        SystemMessage(content="你是一个编程助手，擅长解答代码问题并给出清晰的代码示例。"),
+        *state["messages"]
+    ])
+    return {"messages": [response]}
+
+def general_node(state: MessagesState) -&gt; dict:
+    """通用 Agent"""
+    response = llm.invoke([
+        SystemMessage(content="你是一个友善的 AI 助手，可以回答各种问题。"),
+        *state["messages"]
+    ])
+    return {"messages": [response]}
+
+def farewell_node(state: MessagesState) -&gt; dict:
+    """告别节点"""
+    return {"messages": [{"role": "assistant", "content": "再见！期待下次与你交流。"}]}
+
+# 构建图
+builder = StateGraph(MessagesState)
+
+# 添加节点
+builder.add_node("router", router_node)
+builder.add_node("weather_agent", weather_node)
+builder.add_node("code_agent", code_node)
+builder.add_node("general_agent", general_node)
+builder.add_node("farewell", farewell_node)
+
+# 添加边
+builder.add_edge(START, "router")
+builder.add_conditional_edges(
+    "router",
+    classify_intent,
+    {
+        "weather_agent": "weather_agent",
+        "code_agent": "code_agent",
+        "general_agent": "general_agent",
+        "farewell": "farewell",
+    }
+)
+
+# 所有 agent 节点处理完后结束
+for node in ["weather_agent", "code_agent", "general_agent", "farewell"]:
+    builder.add_edge(node, END)
+
+# 编译图
+graph = builder.compile()
+
+# 测试不同意图
+test_inputs = [
+    "北京今天天气怎么样？",
+    "帮我写一个 Python 快速排序",
+    "你好，介绍一下你自己",
+    "再见啦！"
+]
+
+for user_input in test_inputs:
+    print(f"\n用户: {user_input}")
+    result = graph.invoke({"messages": [HumanMessage(content=user_input)]})
+    print(f"助手: {result['messages'][-1].content[:100]}...")
+    print("-" * 50)
+</code></pre>
+<h2 id="section-4">2 状态管理</h2>
+<p>State状态，Schema状态，Reducer状态合并器，MessageState消息状态，Channel通道，公共状态/私有状态。</p>
+<p>Channel是更底层的概念，状态中的每个 key 对应一个 Channel，Channel 负责保存这个字段的值，并根据 Reducer 处理写入。日常写业务代码时，大多数情况下不需要直接操作 Channel，使用 <code>Annotated[..., reducer]</code> 就够了。</p>
+<h2 id="section-5">State</h2>
+<p><code>State</code> 就是图运行时节点之间共享的数据。点读取它、返回部分更新，LangGraph 再更新它。</p>
+<h2 id="section-6">Schema</h2>
+<p>Schema 是状态的 “模板”，用来定义状态包含哪些字段。</p>
+<p>有三种写法：</p>
+<p>①TypeDict</p>
+<pre><code class="language-python">from typing_extensions import TypedDict
+
+class SimpleState(TypedDict):
+    message: str
+    count: int
+</code></pre>
+<p>②dataClass</p>
+<pre><code class="language-python">from dataclasses import dataclass
+
+@dataclass
+class SimpleState:
+    message: str
+    count: int
+</code></pre>
+<p>③Pydantic</p>
+<p>运行时可以做类型校验</p>
+<pre><code class="language-python">from pydantic import BaseModel
+
+class SimpleState(BaseModel):
+    message: str
+    count: int
+</code></pre>
+<p>④MessageState</p>
+<p><code>MessagesState</code> 是 LangGraph 内置的状态 Schema，专门用于聊天消息。</p>
+<pre><code class="language-python">from langgraph.graph import MessagesState
+
+class AgentState(MessagesState):
+    # 可以继续扩展自己的字段
+    user_name: str
+</code></pre>
+<p>它内部已经定义了：</p>
+<pre><code class="language-python">messages: Annotated[list[AnyMessage], add_messages]
+</code></pre>
+<p>所以 <code>MessagesState</code> 本质上是：</p>
+<blockquote>
+<p>预置好的、带 <code>messages</code> 字段和消息 Reducer 的状态 Schema。</p>
+</blockquote>
+<h2 id="section-7">Reducer</h2>
+<p>reducer 不是定义状态结构，而是定义某个字段收到更新后怎么合并。</p>
+<p>默认情况下，节点返回的值会直接覆盖旧值,如果想让列表自动追加，就要给字段加 Reducer.</p>
+<pre><code class="language-python">from typing import Annotated
+from typing_extensions import TypedDict
+
+def append_list(left: list[str], right: list[str]) -&gt; list[str]:
+    return left + right
+
+class State(TypedDict):
+    messages: Annotated[list[str], append_list]
+</code></pre>
+<p>此时节点只需要返回新消息,LangGraph 会自动执行：旧列表 + 新列表</p>
+<p>当并行节点同时更新state状态时，会报错InvalidUpdateError
+报错代码示例：</p>
+<pre><code class="language-python">from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+
+class DemoState(TypedDict):
+    results: list[str]
+
+
+def left_node(_state: DemoState) -&gt; dict:
+    return {"results": ["来自左节点"]}
+
+
+def right_node(_state: DemoState) -&gt; dict:
+    return {"results": ["来自右节点"]}
+
+
+builder = StateGraph(DemoState)
+builder.add_node("left", left_node)
+builder.add_node("right", right_node)
+builder.add_edge(START, "left")
+builder.add_edge(START, "right")
+builder.add_edge("left", END)
+builder.add_edge("right", END)
+graph = builder.compile()
+
+
+if __name__ == "__main__":
+    # 两个节点在同一步写入 results。字段没有 reducer，调用会抛出 InvalidUpdateError。
+    graph.invoke({"results": []})
+==================================================
+line 62, in update
+    raise InvalidUpdateError(msg)
+langgraph.errors.InvalidUpdateError: At key 'results': Can receive only one value per step. Use an Annotated key to handle multiple values.
+</code></pre>
+<p>可以使用reducer解决上述问题：</p>
+<h2 id="section-8">公共状态/私有状态</h2>
+<div><br /></div><pre><code class="language-python">class OverallState(TypedDict):
+    foo: int
+
+class PrivateState(TypedDict):
+    baz: int
+
+def node_1(state: OverallState) -&gt; PrivateState:
+    print("---Node 1---")
+    return {"baz": state["foo"] + 1}
+
+def node_2(state: PrivateState) -&gt; OverallState:
+    print("---Node 2---")
+    return {"foo": state["baz"] + 1}
+</code></pre>
+<pre><code class="language-plaintext">图初始状态：{"foo": 1}
+        ↓
+node_1 读取 foo，计算 baz = foo + 1
+        ↓
+node_1 返回 {"baz": 2}
+        ↓
+node_2 读取 baz，计算 foo = baz + 1
+        ↓
+node_2 返回 {"foo": 3}
+        ↓
+图最终输出：{"foo": 3}
+</code></pre>
+<ul>
+<li><code>foo</code>：公共字段，属于 <code>OverallState</code>，图的输入和输出都能看到</li>
+<li><code>baz</code>：私有 / 中间字段，只在 <code>node_1</code> 和 <code>node_2</code> 之间传递，不作为最终图输出</li>
+</ul>
+<p>为什么这样设计？</p>
+<p>因为有些字段是属于中间字段，输入/输出时并不需要这个字段，所以就可以采用这种方式。</p>
+<p>因此引出了输入状态和输出状态</p>
+<pre><code class="language-python">class InputState(TypedDict):
+    user_input: str
+
+class OutputState(TypedDict):
+    graph_output: str
+
+class OverallState(TypedDict):
+    user_input: str
+    graph_output: str
+    intermediate: str
+builder = StateGraph(
+    state_schema=OverallState, #图运行过程中可以使用哪些字段
+    input_schema=InputState, #调用图时允许传入哪些字段
+    output_schema=OutputState #图结束后最终返回哪些字段
+)
+
+</code></pre>
+<h2 id="section-9">3 流程控制</h2>
+<p>Conditional Edge条件边，Command命令，Send动态分支，Parallel并行，Loop循环</p>
+<h2 id="section-10">工具调用</h2>
+<p>ReAct（Reason + Act）是最常见的 Agent 模式：LLM 思考 -&gt; 选择工具 -&gt; 执行工具 -&gt; 观察结果 -&gt; 继续思考</p>
+<figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-7fb539ef29f7d766c3d5720ba6a02c76425d2928491ed83d1de153f8884ad27e.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1401" height="410" style="width:100%;display:block;height:auto" /></figure><h2 id="section-11">4 记忆与持久化</h2>
+<p>Thread线程，Checkpoint检查点，Short-term Memory短期记忆，Store长期记忆</p>
+<h2 id="section-12">5 运行时管理</h2>
+<p>Runtime运行时，context上下文，config运行配置，Super-step超级步，compile编译</p>
+<h2 id="section-13">6 高级功能</h2>
+<p>Streaming 流式输出，Interrupt中断，HUman-in-the-loop人工介入，Time Travel时间旅行，Retry重试与容错，Cache缓存</p>
+</div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
