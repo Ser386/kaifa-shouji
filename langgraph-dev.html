@@ -242,6 +242,35 @@ builder = StateGraph(
 <p>Streaming 流式输出，Interrupt中断，HUman-in-the-loop人工介入，Time Travel时间旅行，Retry重试与容错，Cache缓存</p>
 <h2 id="section-15">stream流式输出</h2>
 <p>messages 逐段显示回答（按照token逐个输出），updates 拿到节点返回的完整答案（只有回答），values 查看包含问题、资料和答案的完整状态。</p>
+<table>
+<thead>
+<tr>
+<th>方法</th>
+<th>如何接收结果</th>
+<th>常见场景</th>
+</tr>
+</thead>
+<tbody><tr>
+<td><code>graph.invoke()</code></td>
+<td>函数返回后拿到结果</td>
+<td>同步执行，只关心结果</td>
+</tr>
+<tr>
+<td><code>await graph.ainvoke()</code></td>
+<td>异步等待结果</td>
+<td>在异步接口中执行，只关心结果</td>
+</tr>
+<tr>
+<td><code>graph.stream()</code></td>
+<td>用 <code>for</code> 逐条接收</td>
+<td>命令行演示、同步脚本</td>
+</tr>
+<tr>
+<td><code>graph.astream()</code></td>
+<td>用 <code>async for</code> 逐条接收</td>
+<td>异步 Web 接口、聊天页面</td>
+</tr>
+</tbody></table>
 <pre><code class="language-python">import os
 from typing import Annotated,TypedDict
 
