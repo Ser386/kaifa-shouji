@@ -112,6 +112,30 @@
         {
           "title": "并行节点状态冲突示例（含报错输出）",
           "href": "./code-examples/langgraph/parallel_reducer_conflict.py"
+        },
+        {
+          "title": "Reducer 合并并行节点更新示例",
+          "href": "./code-examples/langgraph/parallel_reducer_add.py"
+        },
+        {
+          "title": "自定义 Reducer 按指定顺序合并示例",
+          "href": "./code-examples/langgraph/parallel_reducer_sorted.py"
+        },
+        {
+          "title": "ReAct 工具调用完整示例",
+          "href": "./code-examples/langgraph/react_tool_calling.py"
+        },
+        {
+          "title": "RemoveMessage 保留最近 N 条消息示例",
+          "href": "./code-examples/langgraph/trim_recent_messages.py"
+        },
+        {
+          "title": "trim_messages 按 Token 数量裁剪示例",
+          "href": "./code-examples/langgraph/trim_messages_token_limit.py"
+        },
+        {
+          "title": "仅裁剪模型输入、保留完整对话历史示例",
+          "href": "./code-examples/langgraph/trim_model_input_only.py"
         }
       ]
     }
