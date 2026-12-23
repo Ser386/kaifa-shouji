@@ -29,7 +29,7 @@ agent = create_agent(
 </code></pre>
 <p><strong>③直接实例化厂商模型</strong> </p>
 <p>不同的厂商使用不同的方法 比如openAI: ChatOpenAI, Google Gemini: ChatGoogleGenerativeAI</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/provider_model_classes.html">查看代码：直接使用模型供应商类</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/provider_model_classes.html" style="color:#cf222e;text-decoration:underline">查看代码：直接使用模型供应商类</a></p>
 <h3 id="section-1-2"><strong>模型调用的三种方法：</strong></h3>
 <p>① 向 invoke() 传入一条消息</p>
 <pre><code class="language-python">response = model.invoke("为什么鹦鹉的羽毛色彩鲜艳？")
@@ -88,11 +88,11 @@ print(response)  # AIMessage("J'adore créer des applications.")
 <td>实现逐字显示，观察工具参数生成</td>
 </tr>
 </tbody></table>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/streaming_modes.html">查看代码：流式输出：values、updates、messages</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/streaming_modes.html" style="color:#cf222e;text-decoration:underline">查看代码：流式输出：values、updates、messages</a></p>
 <h3 id="section-1-4">结构化输出</h3>
 <p>可以使用json schema 、 pydantic实现</p>
 <p><strong>对象，字典，字符串：</strong></p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/message_serialization.html">查看代码：消息对象、字典与 JSON 转换</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/message_serialization.html" style="color:#cf222e;text-decoration:underline">查看代码：消息对象、字典与 JSON 转换</a></p>
 <h3 id="section-1-5">批处理</h3>
 <p>使用 <code>batch()</code> 或 <code>batch_as_completed()</code></p>
 <p>batch() 只会返回整个批次的最终输出， batch_as_completed() 流式接收结果</p>
@@ -115,7 +115,7 @@ agent = create_agent(model=model, tools=[get_weather])
 <p>①基于中间件的方式</p>
 <p>用中间件拦截模型请求然后再发给大模型</p>
 <p>用 @wrap_model_call 在每次模型调用前读取 request.runtime.context，再用 request.override(tools=...) 传入筛选后的列表。一次 agent.invoke() 里可能经历多次模型调用，所以工具列表也可以随会话阶段变化。</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/dynamic_tools.html">查看代码：动态选择工具</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/dynamic_tools.html" style="color:#cf222e;text-decoration:underline">查看代码：动态选择工具</a></p>
 <p>②mcp</p>
 <p>MCP 服务提供工具，LangChain Agent 决定把哪些工具交给模型。 所以，MCP 工具既可以在启动时固定注册，也可以在运行时按需加载。</p>
 <h3 id="section-2-3">错误处理</h3>
@@ -144,7 +144,7 @@ def get_weather(city: str) -&gt; str:
 <li>告诉用户失败原因；</li>
 <li>停止继续调用。</li>
 </ul>
-<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/tool_error_middleware.html">查看代码：中间件统一处理工具异常</a></p>
+<div><b>对于网络抖动、超时、服务暂时不可用的异常，可以重试。</b></div><div><b><br /></b></div><div><b>②</b>工具比较多的话，可以使用中间件统一处理</div><div><br /></div><p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/tool_error_middleware.html" style="color:#cf222e;text-decoration:underline">查看代码：中间件统一处理工具异常</a></p>
 <div>工具调用异常处理一般分为四层：第一，工具内部使用 `try/except` 捕获参数错误、超时、权限错误和未知异常；第二，对超时、网络抖动等可恢复错误做有限次数重试和退避；第三，使用 `@wrap_tool_call` 中间件统一拦截、记录日志并把异常转换成模型可读的工具结果；第四，根据错误类型决定让模型修正参数、换工具、重试还是告知用户。同时要避免把堆栈、密钥和内部地址直接暴露给用户。</div><h3 id="section-2-4">runtime</h3>
 <p>runtime 是框架在执行时传给工具、中间件或节点的对象</p>
 <p><strong>context:</strong> 创建时声明 context_schema，调用时传 context=...，执行时读 runtime.context</p>
@@ -154,7 +154,7 @@ def get_weather(city: str) -&gt; str:
 <li><strong>调用 Agent 时传 <code>context=...</code></strong></li>
 <li><strong>工具 / 中间件执行时读取 <code>runtime.context</code></strong></li>
 </ol>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/runtime_context.html">查看代码：读取 Runtime Context</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/runtime_context.html" style="color:#cf222e;text-decoration:underline">查看代码：读取 Runtime Context</a></p>
 <p><strong>state:</strong> 在工具里可读 runtime.state，在中间件里可读 request.state</p>
 <p><strong>在工具内部拿到当前 Agent 图的状态快照，也就是这次对话 / 流程目前已经积累的数据。</strong></p>
 <p>适合存放：执行中会变化的数据，如消息历史、工具结果、任务阶段</p>
@@ -196,7 +196,7 @@ def show_runtime_config(runtime: ToolRuntime) -&gt; str:
 </code></pre>
 <p><strong>store:</strong> 创建 Agent 时传 store=...，运行时读写 runtime.store</p>
 <p>适合存放：跨会话共享的数据，如用户偏好或长期记忆</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/runtime_store.html">查看代码：工具写入 Store</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/runtime_store.html" style="color:#cf222e;text-decoration:underline">查看代码：工具写入 Store</a></p>
 <h2 id="section-3">三 记忆</h2>
 <h3 id="section-3-1">短期记忆</h3>
 <p>短期记忆就是在同一个会话线程thread_id中，记住之前的消息。</p>
@@ -275,11 +275,11 @@ def delete_messages(state):
 </code></pre>
 <p>摘要： 直接裁剪或删除消息会丢失被移除内容中的信息。更完整的做法是先用聊天模型摘要较早的消息，再用摘要替换原始历史。</p>
 <p>可以使用内置的 SummarizationMiddleware 自动摘要消息历史</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/summarization_middleware.html">查看代码：自动摘要历史消息</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/summarization_middleware.html" style="color:#cf222e;text-decoration:underline">查看代码：自动摘要历史消息</a></p>
 <h3 id="section-3-2">长期记忆</h3>
 <p>长期记忆就是同一个用户不同的thread_id也可以读取，一个thread_id就是一次对话。</p>
 <p>工具可以使用store来读取长期记忆。</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/long_term_store.html">查看代码：长期记忆：跨会话保存与读取</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/long_term_store.html" style="color:#cf222e;text-decoration:underline">查看代码：长期记忆：跨会话保存与读取</a></p>
 <h2 id="section-4">四 护栏Guardrails</h2>
 <p>是Agent执行过程中的检查规则，使用中间件来实现</p>
 <p>可以在以下几种位置添加护栏：</p>
@@ -380,19 +380,19 @@ def my_wrap_model_call(request: ModelRequest, handler):
 </code></pre>
 <p>② 使用类自定义中间件</p>
 <p>继承 AgentMiddleware，直接定义 before_model()、after_model() 等方法。一个类可以实现多个钩子，注册一次实例即可</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/guardrail_middleware_class.html">查看代码：使用类自定义中间件（AgentMiddleware）</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/guardrail_middleware_class.html" style="color:#cf222e;text-decoration:underline">查看代码：使用类自定义中间件（AgentMiddleware）</a></p>
 <p>③ 使用函数自定义中间件</p>
 <p>用 @before_model 或 @after_model 装饰对应的函数，再把装饰后的函数分别放进 middleware 列表。</p>
 <p>在中间件钩子中，可以通过AgentState获取当前 Agent 的状态数据。</p>
 <p><code>runtime</code> 是运行时工具箱，提供 <code>context</code>、<code>store</code>、<code>stream_writer</code> 等资源。 通用 <code>Runtime</code> <strong>没有 <code>state</code> 属性</strong>，所以中间件里一般写 <code>state["messages"]</code>，而不是 <code>runtime.state</code>。 <code>runtime.state</code> 主要出现在工具的 <code>ToolRuntime</code> 中。</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/guardrail_middleware_functions.html">查看代码：使用函数自定义中间件（before_model / after_model）</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/guardrail_middleware_functions.html" style="color:#cf222e;text-decoration:underline">查看代码：使用函数自定义中间件（before_model / after_model）</a></p>
 <h3 id="section-4-3">动态系统提示词</h3>
 <p>在模型调用之前，根据历史消息动态构建系统提示词，本质上还是使用中间件</p>
 <p>使用@dynamic_prompt</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/dynamic_system_prompt.html">查看代码：动态系统提示词（dynamic_prompt）</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/dynamic_system_prompt.html" style="color:#cf222e;text-decoration:underline">查看代码：动态系统提示词（dynamic_prompt）</a></p>
 <h3 id="section-4-4">human in the loop</h3>
 <p>在 AI Agent 自动执行任务的过程中，保留人工参与和干预的环节.</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/human_in_the_loop.html">查看代码：人工审批（Human-in-the-loop）</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/human_in_the_loop.html" style="color:#cf222e;text-decoration:underline">查看代码：人工审批（Human-in-the-loop）</a></p>
 <h2 id="section-5">五 MCP</h2>
 <ul>
 <li><strong>宿主（Host）</strong>：用户真正打开、直接操作的应用，比如 Codex、Claude Desktop、VS Code、ChatGPT 客户端。</li>
@@ -434,9 +434,9 @@ def my_wrap_model_call(request: ModelRequest, handler):
 </code></pre>
 <h3 id="section-5-2">langchain中关于mcp的使用</h3>
 <p>① 连接单个MCP Server可以使用langchain中的MCPAdapter</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/mcp_adapter.html">查看代码：使用 MCPAdapter 连接 MCP 服务</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/mcp_adapter.html" style="color:#cf222e;text-decoration:underline">查看代码：使用 MCPAdapter 连接 MCP 服务</a></p>
 <p>② 连接多个MCP Server可以使用MultiServerMCPClient</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/multi_server_mcp_client.html">查看代码：使用 MultiServerMCPClient 连接 MCP 服务</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/multi_server_mcp_client.html" style="color:#cf222e;text-decoration:underline">查看代码：使用 MultiServerMCPClient 连接 MCP 服务</a></p>
 <p>完整流程：</p>
 <ol>
 <li><p>客户端连接 MCP Server</p>
@@ -466,7 +466,7 @@ def my_wrap_model_call(request: ModelRequest, handler):
 </ol>
 <h2 id="section-6">六 多智能体系统</h2>
 <p>一个智能体（“控制器”）将其他智能体视为在需要时调用的工具。控制器管理编排，而工具智能体执行特定任务并返回结果。</p>
-<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/multi_agent_system.html">查看代码：多智能体系统：主 Agent 调度子 Agent</a></p>
+<p class="standalone-link"><a href="https://ser386.github.io/kaifa-shouji/code-examples/langchain/multi_agent_system.html" style="color:#cf222e;text-decoration:underline">查看代码：多智能体系统：主 Agent 调度子 Agent</a></p>
 <h2 id="section-7">七 skill</h2>
 <p>为了防止上下文爆炸，在使用skill时，可以执行<strong>渐进式披露</strong></p>
 <p><strong>不是一开始把 Skill 的全部内容都塞给模型，而是先给一个简短入口；模型真正需要时，再逐层读取更详细的说明、脚本和参考资料。</strong></p>
