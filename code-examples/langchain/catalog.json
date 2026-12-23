@@ -144,6 +144,14 @@
         {
           "title": "Stream 流式输出三种模式完整示例（messages / updates / values）",
           "href": "./code-examples/langgraph/stream_modes.py"
+        },
+        {
+          "title": "静态断点：interrupt_before 暂停与恢复完整示例",
+          "href": "./code-examples/langgraph/static_interrupt.py"
+        },
+        {
+          "title": "动态断点：interrupt() 与 Command(resume=...) 人工审批完整示例",
+          "href": "./code-examples/langgraph/dynamic_interrupt.py"
         }
       ]
     }
