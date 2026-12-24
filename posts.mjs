@@ -34,8 +34,7 @@ export const posts = [
   "minutes": 20,
   "title": "LlamaIndex",
   "summary": "提供了RAG非常完善的模块化组件，开源社区发展完善，具有较好的数据集成能力，支持多种索引类型。",
-  "body": "<p><a href=\"https://docs.llamaindex.org.cn/\"> 国内汉化的中文文档</a></p>\n",
-  "markdown": "[ 国内汉化的中文文档](<https://docs.llamaindex.org.cn/>)"
+  "body": "<p><a href=\"https://docs.llamaindex.org.cn/\" style=\"color:rgb(184, 46, 66)\"> 国内汉化的中文文档</a></p>\n"
 },
 {
   "slug": "langgraph-dev",
