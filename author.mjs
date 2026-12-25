@@ -232,7 +232,9 @@ async function publish(input) {
         }
       }
       await run(process.execPath,['build.mjs'],dir);
-      await run('git',['diff','--check'],dir);
+      // Blog content may include intentional trailing whitespace, blank lines and indentation.
+      // Retain Git's conflict-marker check without rejecting user-authored whitespace.
+      await run('git',['-c','core.whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab','diff','--check'],dir);
       const changed=(await run('git',['status','--porcelain=v1','-z'],dir)).stdout.split('\0').filter(Boolean).map(s=>s.slice(3));
       if (!changed.length||changed.some(f=>!assets.has(f)&&!(/^(?:[-a-z0-9]+\.html|posts\.mjs)$/.test(f)))) throw new Error('Build produced unexpected changes');
       await run('git',['add','--',...changed],dir);
@@ -266,7 +268,9 @@ async function deletePost(input) {
       await rm(page,{force:true});
       await run(process.execPath,['build.mjs'],dir);
       if (await access(page).then(()=>true,()=>false)) throw new Error('Build recreated the deleted page');
-      await run('git',['diff','--check'],dir);
+      // Blog content may include intentional trailing whitespace, blank lines and indentation.
+      // Retain Git's conflict-marker check without rejecting user-authored whitespace.
+      await run('git',['-c','core.whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab','diff','--check'],dir);
       const entries=(await run('git',['status','--porcelain=v1','-z'],dir)).stdout.split('\0').filter(Boolean);
       const changed=entries.map(s=>s.slice(3));
       if (!changed.includes('posts.mjs') || changed.some(f=>!(/^(?:[-a-z0-9]+\.html|posts\.mjs)$/.test(f))) ||
