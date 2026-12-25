@@ -154,6 +154,20 @@
           "href": "./code-examples/langgraph/dynamic_interrupt.py"
         }
       ]
+    },
+    {
+      "name": "LlamaIndex",
+      "article": "./llamaindex-dev.html",
+      "files": [
+        {
+          "title": "LlamaIndex 新闻 RAG：FAISS、BM25 混合检索与 RRF 融合完整示例",
+          "href": "./code-examples/llamaindex/hybrid_rag.py"
+        },
+        {
+          "title": "Function Calling：天气查询与数学计算工具调用完整示例",
+          "href": "./code-examples/llamaindex/function_calling.py"
+        }
+      ]
     }
   ],
   "heading": "Agent 开发代码示例"

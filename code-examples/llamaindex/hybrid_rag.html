@@ -1,0 +1,138 @@
+<!DOCTYPE html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="description" content="LangChain 开发流程代码示例"><title>LlamaIndex 新闻 RAG：FAISS、BM25 混合检索与 RRF 融合完整示例 | 代码示例 · 开发手记</title><link rel="stylesheet" href="../../style.css?v=wide-1"><link rel="icon" href="../../icon.svg" type="image/svg+xml"><script>try{let t=localStorage.getItem("dfn-theme");if(t)document.documentElement.dataset.theme=t}catch{}</script><script src="../../app.js?v=wide-1" defer></script><link rel="stylesheet" href="../../code-highlight.css?v=1"><script src="../../highlight.min.js?v=11.12.0" defer></script><script src="../../code-highlight.js?v=1" defer></script></head><body><a class="skip" href="#main">跳转至内容</a><header class="sitehead"><div class="shell bar"><a class="brand" href="../../"><span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32" width="28" height="28" fill="none"><path d="m12 10-5 6 5 6m8-12 5 6-5 6m-2-14-4 16" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>开发手记<small>DEV FIELD NOTES</small></span></a><nav aria-label="主导航"><a href="../../">首页</a><a class="nav-columns" href="../../#columns"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg>专栏</a><a href="../../#articles">文章</a><a href="../../about.html">关于</a></nav><button type="button" id="theme" class="theme" aria-label="切换深色模式" title="切换外观"><svg class="icon moon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A8.6 8.6 0 0 1 11.2 3 8.6 8.6 0 1 0 21 12.8Z"/></svg></button></div></header><div class="site-frame"><aside class="side-rail side-rail--menu"><div class="rail-card rail-desktop"><nav aria-label="站内导航"><p class="rail-heading">站内导航</p><ul class="rail-list"><li><a class="rail-link" href="../../"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="../../column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="../../column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link is-ancestor" href="../../column-agent.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="../../column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="../../column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="../../column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="../../column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="../../#articles">全部文章</a></li><li><a class="rail-link" href="../../about.html">关于博客</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>站内导航</summary><nav aria-label="站内导航"><ul class="rail-list"><li><a class="rail-link" href="../../"><svg class="icon folder" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8a2 2 0 0 1 2-2h5l2 2h7a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2zM10 13h.02m4 0h.02m-3 2.5a1.5 1.5 0 0 0 2 0"/></svg><span>首页</span></a></li></ul><p class="rail-label">技术专栏</p><ul class="rail-list"><li><a class="rail-link" href="../../column-frontend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="14" rx="3"/><path d="M9 21h6m-6-3-.7 3m6-3 .7 3m-7-10h.02m7 0h.02m-5.5 2.5a2.25 2.25 0 0 0 3 0"/></svg><span>前端</span></a></li><li><a class="rail-link" href="../../column-backend.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="6" rx="7.5" ry="3"/><path d="M4.5 6v12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3V6M4.5 12c0 1.7 3.4 3 7.5 3s7.5-1.3 7.5-3M8 11.8h.02m0 6h.02"/></svg><span>后端</span></a></li><li><a class="rail-link is-ancestor" href="../../column-agent.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="7" width="15" height="13" rx="4"/><path d="M12 7V5m-9 8h1.5m15 0H21m-12-1h.02m5.98 0H15m-5 3.5a2.8 2.8 0 0 0 4 0"/><circle cx="12" cy="3.5" r="1.5"/></svg><span>Agent 开发</span></a></li><li><a class="rail-link" href="../../column-testing.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="14" height="16" rx="3"/><rect x="9" y="3" width="6" height="4" rx="1.3"/><path d="m8.5 13.5 2.4 2.5 4.7-5"/></svg><span>测试开发</span></a></li><li><a class="rail-link" href="../../column-fundamentals.html"><svg class="icon rail-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7c-2.6-2.1-6.3-2.2-9-1v12c2.7-1.2 6.4-1.1 9 1 2.6-2.1 6.3-2.2 9-1V6c-2.7-1.2-6.4-1.1-9 1zm0 0v12M6 10h2.5M6 13h2.5m7-3H18m-2.5 3H18"/></svg><span>计算机基础</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-networking.html"><span>计算机网络</span></a></li><li><a class="rail-link" href="../../column-operating-systems.html"><span>操作系统</span></a></li><li><a class="rail-link" href="../../column-data-structures.html"><span>数据结构</span></a><ul class="rail-nested"><li><a class="rail-link" href="../../column-sorting.html"><span>排序算法</span></a></li></ul></li></ul></li></ul><ul class="rail-list rail-secondary"><li><a class="rail-link" href="../../#articles">全部文章</a></li><li><a class="rail-link" href="../../about.html">关于博客</a></li></ul></nav></details></aside><aside class="side-rail side-rail--outline"><div class="rail-card rail-desktop"><nav aria-label="本页目录" data-scroll-outline><p class="rail-heading">本页目录</p><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#exampleTitle" data-heading="exampleTitle">LlamaIndex 新闻 RAG：FAISS、BM25 混合检索与 RRF 融合完整示例</a></li></ul></nav></div><details class="rail-card rail-mobile"><summary>本页目录</summary><nav aria-label="本页目录" data-scroll-outline><ul class="rail-list outline-list"><li><a class="rail-link outline-link" href="#exampleTitle" data-heading="exampleTitle">LlamaIndex 新闻 RAG：FAISS、BM25 混合检索与 RRF 融合完整示例</a></li></ul></nav></details></aside><main id="main" class="main-content" tabindex="-1"><article class="reading"><header class="article-top"><nav class="crumbs" aria-label="当前位置"><ol><li><a href="../../#columns">全部专栏</a></li><li><a href="../../column-agent.html">Agent 开发</a></li><li><a href="../../column-agent-examples.html">代码示例</a></li></ol></nav><div class="intro"><p class="eyebrow">CODE EXAMPLE / PYTHON</p><h1 id="exampleTitle">LlamaIndex 新闻 RAG：FAISS、BM25 混合检索与 RRF 融合完整示例</h1><p><code>hybrid_rag.py</code></p></div></header><div class="prose"><pre><code class="language-python">&quot;&quot;&quot;
+pip install llama_index
+pip install llama-index-embeddings-openai-like llama-index-llms-openai-like llama-index-vector-stores-faiss llama-index-retrievers-bm25
+
+新闻RAG步骤（LlamaIndex实现）：
+(1) 新闻文档读取(txt/pdf/csv/docx) -&gt; SimpleDirectoryReader（自动按扩展名选择解析器）
+(2) 文档分块 -&gt; SentenceSplitter-&gt;chunk(langchain)、node(llama-index)
+(3) 分块向量化存入FAISS -&gt; FaissVectorStore + VectorStoreIndex
+(4) 混合检索(向量+BM25) + RRF融合排序 -&gt; QueryFusionRetriever(mode=&quot;reciprocal_rerank&quot;)
+(5) 检索结果交给LLM生成 -&gt; RetrieverQueryEngine
+
+依赖安装：
+pip install llama-index-core llama-index-llms-openai-like llama-index-embeddings-openai-like \
+    llama-index-vector-stores-faiss llama-index-retrievers-bm25 \
+    faiss-cpu pypdf docx2txt
+&quot;&quot;&quot;
+import os
+import re
+from llama_index.core import (
+    SimpleDirectoryReader,
+    VectorStoreIndex,
+    StorageContext,
+    Settings,
+    load_index_from_storage,
+)
+from llama_index.core.node_parser import SentenceSplitter
+from llama_index.core.retrievers import QueryFusionRetriever
+from llama_index.core.query_engine import RetrieverQueryEngine
+from llama_index.embeddings.openai_like import OpenAILikeEmbedding
+from llama_index.llms.openai_like import OpenAILike
+from llama_index.vector_stores.faiss import FaissVectorStore
+from llama_index.retrievers.bm25 import BM25Retriever
+import faiss
+from config import settings
+
+# ========== 全局配置：百炼 embedding + qwen-plus（LlamaIndex通过Settings统一注入，无需自己封装模型类） ==========
+Settings.embed_model = OpenAILikeEmbedding(
+    model_name=settings.EMBEDDING_MODEL,          # text-embedding-v4
+    api_key=settings.BAILIAN_API_KEY,
+    api_base=settings.BAILIAN_BASE_URL,
+    dimensions=settings.EMBEDDING_DIM,       # 1024维
+    embed_batch_size=5,  # 向量化时支持批次向量化
+)
+Settings.llm = OpenAILike(
+    model=settings.LLM_MODEL,
+    api_key=settings.BAILIAN_API_KEY,
+    api_base=settings.BAILIAN_BASE_URL,
+    is_chat_model=True #对话补全接口 chat completion
+)
+# 分块器
+Settings.node_parser = SentenceSplitter(
+    chunk_size=settings.CHUNK_SIZE,
+    chunk_overlap=settings.CHUNK_OVERLAP,
+)
+
+# ========== step1: 文档读取（一个Reader替代原来4个Loader的if-else） ==========
+def load_documents(file_dir: str):
+    &quot;&quot;&quot;SimpleDirectoryReader自动根据扩展名选择解析器(txt/pdf/docx/csv)&quot;&quot;&quot;
+    documents = SimpleDirectoryReader(
+        input_dir=file_dir, recursive=True, filename_as_id=True
+    ).load_data()
+    # 修正metadata中的来源：完整路径 -&gt; 文件名(如 news4)
+    for doc in documents:
+        source = doc.metadata.get(&quot;file_path&quot;, &quot;&quot;) #从元数据拿 `file_path`（完整文件路径）
+        doc.metadata[&quot;source&quot;] = re.split(r&quot;[\\/]&quot;, source)[-1].rsplit(&quot;.&quot;, 1)[0] #正则分割，同时兼容 Windows 的反斜杠 `\` 和 Linux / Mac 的斜杠 `/`
+    print(f&quot;[文档读取] 成功加载，一共{len(documents)}个文档片段&quot;)
+    return documents
+
+
+# ========== step2+step3: 分块 -&gt; 向量化 -&gt; 存入FAISS（有本地索引则直接加载） ==========
+def get_index(documents=None):
+    os.makedirs(settings.FAISS_INDEX_DIR, exist_ok=True)
+    # 本地已有索引：直接加载（faiss索引+docstore元数据）
+    if documents is None:
+        if os.path.exists(os.path.join(settings.FAISS_INDEX_DIR, &quot;docstore.json&quot;)):
+            print(&quot;[向量库] 加载本地存储的FAISS索引&quot;)
+            vector_store = FaissVectorStore.from_persist_dir(settings.FAISS_INDEX_DIR) #构建vector_store对象
+            storage_context = StorageContext.from_defaults(
+                persist_dir=settings.FAISS_INDEX_DIR, vector_store=vector_store
+            )
+            #一次性加载storage_context: 将向量、元数据、id.... 一切持久化存储的数据都一次性加载到内存向量库中
+            return load_index_from_storage(storage_context) # index
+        raise ValueError(&quot;本地无索引，请先传入documents执行入库&quot;)
+    print(&quot;====&quot;)
+    # 新建索引：node_parser先分块 -&gt; VectorStoreIndex内部自动调用embed_model向量化 -&gt; 写入FAISS
+    nodes = Settings.node_parser.get_nodes_from_documents(documents,show_progress=True)
+    print(&quot;nodes:&quot;,nodes)
+    # 创建faiss向量数据库对象,IndexFlatL2不用任何优化算法做向量持久化和检索  HNSW --
+    vector_store = FaissVectorStore(faiss_index=faiss.IndexFlatL2(settings.EMBEDDING_DIM))
+    print(&quot;vector_store:&quot;,vector_store)
+    # 构建存储
+    &quot;&quot;&quot;
+    StorageContext 是 LlamaIndex 里统一管理“索引数据存到哪”的容器。它内部装着三块存储：
+        docstore —— 按 node_id 保存分块后的 Node，包括文本、source 等元数据
+        index_store —— 存索引结构本身（比如向量 ID 和 node ID 的对应关系）
+        vector_store —— 存向量和检索逻辑
+    &quot;&quot;&quot;
+    storage_context = StorageContext.from_defaults(vector_store=vector_store)
+    print(&quot;storage_context:&quot;,storage_context)
+    #按照storage_context提供的格式构建索引，打印进度
+    index = VectorStoreIndex(nodes, storage_context=storage_context,show_progress=True)
+    print(&quot;index:&quot;,index)
+    # 将构建完的索引持久化到磁盘上，供下次直接加载
+    index.storage_context.persist(persist_dir=settings.FAISS_INDEX_DIR)  # 持久化到磁盘
+    print(f&quot;[向量库] 成功将{len(nodes)}个文本块存入向量库&quot;)
+    return index
+
+
+# ========== step4+step5: 混合检索(RRF融合) -&gt; LLM生成 ==========
+def build_query_engine(index, top_k: int = 5):
+    # 实例化一个向量检索器
+    vector_retriever = index.as_retriever(similarity_top_k=top_k)
+    # 实例化一个BM25检索器（基于索引中的全部节点）
+    bm25_retriever = BM25Retriever.from_defaults(index=index, similarity_top_k=top_k)
+    # RRF融合：mode=&quot;reciprocal_rerank&quot;即倒数排名融合，无需手写融合公式
+    # num_queries=1表示不改写query；改为&gt;1可让LLM自动生成多个变体query提升召回
+    # 实例化混合检索器对象，包含稀疏检索+稠密检索
+    fusion_retriever = QueryFusionRetriever(
+        [vector_retriever, bm25_retriever],
+        llm=Settings.llm, #指定生成模型
+        similarity_top_k=top_k,
+        num_queries=1,
+        mode=&quot;reciprocal_rerank&quot;,
+    )
+    # 检索结果自动拼装成context上下文交给LLM生成答案
+    return RetrieverQueryEngine.from_args(fusion_retriever) #llm怎么生成？
+
+
+if __name__ == &quot;__main__&quot;:
+    file_dir = r&quot;D:\zsy\Documents\lecture24-llamaindex\data\uploads&quot; #替换成你自己的文件路径
+    # 入库阶段：读取 -&gt; 分块 -&gt; 向量化
+    documents = load_documents(file_dir)
+    index = get_index(documents=None)  #index = get_index(documents)--从头文档分块-&gt;向量化-&gt;检索
+    # 检索问答阶段（已有索引时可只执行: index = get_index()）
+    query_engine = build_query_engine(index)
+    response = query_engine.query(&quot;2026年7月份，新能源汽车月度新车销量&quot;) #7月中国汽车产销情况如何？
+    print(response)
+</code></pre></div><div class="end"><a class="readlink" href="../../column-agent-examples.html#examplesTitle">返回代码示例</a><a class="readlink" href="../../llamaindex-dev.html">返回原文</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
