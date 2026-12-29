@@ -168,6 +168,20 @@
           "href": "./code-examples/llamaindex/function_calling.py"
         }
       ]
+    },
+    {
+      "name": "多模态 RAG",
+      "article": "./multimodal-rag-workflow.html",
+      "files": [
+        {
+          "title": "LangChain 多格式文档读取完整示例",
+          "href": "./code-examples/rag/langchain_document_loaders.py"
+        },
+        {
+          "title": "LangChain 自定义 Qwen Embeddings 向量化示例",
+          "href": "./code-examples/rag/qwen_embeddings.py"
+        }
+      ]
     }
   ],
   "heading": "Agent 开发代码示例"
