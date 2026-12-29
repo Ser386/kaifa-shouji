@@ -2,10 +2,10 @@
 <p>多模态 RAG（检索增强生成）要做的就是让系统先从这些不同格式的资料里找证据，再交给大模型回答。本文讲的是一种好入门的做法：<strong>先把不同模态转成带出处的文本，然后走同一套文本检索流程。</strong></p>
 <figure style="width:56%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./rag-original-workflow.png" width="1114" height="1398" decoding="async" style="width:100%;display:block;height:auto;background:#fff;border:1px solid var(--line);border-radius:0" alt="多模态 RAG 总流程：解析音频、视频、文档、文本和图片，统一成文本后切分并向量化入库；在线将问题向量化，检索相关片段，拼接成 Prompt 后生成带引用的回答。" loading="lazy" /><figcaption style="margin-top:0.45rem;color:var(--muted);font-size:0.9rem;line-height:1.5">图 1｜原版总流程图。图中画的是直接使用 Top-K 的简化链路；本文第四节会在召回与拼 Prompt 之间补上去重、精排和证据选择。 <a href="./rag-original-workflow.png" style="color:var(--accent);text-decoration:underline;text-decoration-line:underline">查看原图<span class="sr-only">：多模态 RAG 总流程：解析音频、视频、文档、文本和图片，统一成文本后切分并向量化入库；在线将问题向量化，检索相关片段，拼接成 Prompt 后生成带引用的回答。</span></a></figcaption></figure><h2 id="ingestion">一、离线建库：不同资料，怎样变成一套可查的文本？</h2><ul>
 <li>音频：用 ASR（自动语音识别）转写老师的讲解，记录每段的起止时间。命中一段话，就能把读者带回录音对应的位置。</li>
-<li>视频：**音轨交给 ASR，关键帧用 OCR 读字幕或幻灯片。老师只说「看这里」时，语音里没有指代对象，就需要补一句画面描述，并用时间戳把画面和语音对齐。</li>
-<li>**Word / PDF：**提取标题、段落和表格，记下页码或章节。扫描件先做 OCR。表格如果只留下某个数值、不保留表头，就看不出它代表什么。</li>
-<li>**纯文本：**统一编码和格式，保留标题、列表和代码块边界。笔记能直接读取，但混乱的换行仍可能把一个例子拆散。</li>
-<li>**图片：**OCR 负责读图中写了什么；多模态模型可以补充图中箭头指向哪里、曲线走势等。描述不清的细节可以回看原图。</li>
+<li>视频：音轨交给 ASR，关键帧用 OCR 读字幕或幻灯片。老师只说「看这里」时，语音里没有指代对象，就需要补一句画面描述，并用时间戳把画面和语音对齐。</li>
+<li>Word / PDF：提取标题、段落和表格，记下页码或章节。扫描件先做 OCR。表格如果只留下某个数值、不保留表头，就看不出它代表什么。</li>
+<li>纯文本：统一编码和格式，保留标题、列表和代码块边界。笔记能直接读取，但混乱的换行仍可能把一个例子拆散。</li>
+<li>图片：OCR 负责读图中写了什么；多模态模型可以补充图中箭头指向哪里、曲线走势等。描述不清的细节可以回看原图。</li>
 </ul>
 <p>首先要读取不同格式的文件，比如langchain中可以在langchain_community中导入不用的加载器，然后使用if-else判断当前是什么类型的文本，再进行读取。</p>
 <p><a href="https://ser386.github.io/kaifa-shouji/code-examples/rag/langchain_document_loaders.html" style="color:rgb(207, 34, 46);text-decoration:underline;text-decoration-line:underline">查看代码：LangChain 多格式文档读取完整示例</a>
