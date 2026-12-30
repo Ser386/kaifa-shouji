@@ -487,6 +487,13 @@ def my_wrap_model_call(request: ModelRequest, handler):
 <li>普通商用 / 轻量模型：常见 128K、256K；</li>
 <li>旗舰主流：普遍 <strong>1M（100 万 token）</strong>，换算成中文大概66万</li>
 </ul>
-<figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-13f8a9205762b527a14885a714d76277c64ae918438d04a1bd5e311c93af7b21.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1113" height="609" style="width:100%;display:block;height:auto" /></figure><p>超长上下文窗口会有注意力衰减的问题: <strong>Lost in the Middle</strong> </p>
+<figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-13f8a9205762b527a14885a714d76277c64ae918438d04a1bd5e311c93af7b21.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1113" height="609" style="width:100%;display:block;height:auto" /></figure><p>工具定义的信息也占据了窗口中较多部分，以及工具返回的信息。</p>
+<p>如果工具返回的信息较多时，不能直接返回给大模型，需要进行精简控制。</p>
+<p>① 比如在调用工具的时候，例如数据库查询，在调用工具时就限制查询的数量，避免一次查询返回太多。</p>
+<p>② 在工具返回之后，进行模型之前进行裁剪，可以按照token数量进行裁剪。</p>
+<p>③ 另一种是进行摘要总结，额外调用一次llm对这次工具返回的结果进行总结压缩，然后再返回给主llm。</p>
+<p>③更高级的解决方式是引用机制。工具返回的大结果不塞进上下文，而是存到一个临时存储里，只给模型一个引用ID和摘要。模型需要查看某个特定部分的详细内容，再通过引用ID去取。</p>
+<p>④流式处理，工具不一次性返回全部结果，流式输出，让Agent边看边判断，一旦找到需要的信息就提前终止，不用等数据全部跑完。</p>
+<figure style="width:80%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-b957783d68124678026c7f31c90359f21b3962549e119cc65a866ffa9f0aa3a1.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1140" height="504" style="width:100%;display:block;height:auto" /></figure><p>超长上下文窗口会有注意力衰减的问题: <strong>Lost in the Middle</strong> </p>
 <p>也就是中间部分的信息会被忽略，可以把最重要的信息放在上下文的开头和结尾，系统提示词放在开头，当前轮次的关键信息放在末尾。</p>
 </div><div class="end"><a class="readlink" href="./column-agent.html">回到专栏</a><a class="readlink" href="./#articles">浏览全部文章</a></div></article></main></div><footer class="shell foot"><span>开发手记 <span class="divider">/</span> 一个中文技术博客</span><span>示例内容 · 不含个人资料</span></footer></body></html>
