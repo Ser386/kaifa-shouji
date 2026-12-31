@@ -102,7 +102,7 @@ index = VectorStoreIndex(nodes, storage_context=storage_context,show_progress=Tr
 <p>余弦相似度计算就是计算两个向量之间的夹角余弦值，角度越小，值越接近1，语义越接近；</p>
 <p>欧式距离是计算两个向量在空间中的直线距离，距离越小越像；</p>
 <p>点积是两个向量对应位置相乘再相加，值越大越相似。如果向量提前做了归一化，那么点积和余弦相似度结果一样，但是点积少了除法操作，计算速度更快。</p>
-<p>**BM25（**关键词召回，稀疏向量）: 是Elasticsearch（ES）默认使用的全文检索评分算法，是基于关键词匹配的全文搜索，但是再语义方面比较弱，比如无法识别 运费=邮费。这个是直接对分块之后的chunks进行搜索，不是对向量进行搜索。</p>
+<p><b>BM25</b>（关键词召回，稀疏向量）: 是Elasticsearch（ES）默认使用的全文检索评分算法，是基于关键词匹配的全文搜索，但是再语义方面比较弱，比如无法识别 运费=邮费。这个是直接对分块之后的chunks进行搜索，不是对向量进行搜索。</p>
 <figure style="width:33%;max-width:100%;margin:1rem auto;margin-top:1rem"><img src="./blog-image-8288cb19f0921a820b5f3aa05f5ecaa6054a39c875e5838e5b3558294b85b8ee.png" alt="粘贴的图片" loading="lazy" decoding="async" width="416" height="458" style="width:100%;display:block;height:auto" /></figure><p>TF 词在文档中出现的次数越多，越高。</p>
 <p>IDF 词在文档中越稀有，区分度越高，权重越大。比如 “的，了”这一类的IDF就很低。</p>
 <p>BM25整体计算流程分为三步：</p>
@@ -129,7 +129,7 @@ index = VectorStoreIndex(nodes, storage_context=storage_context,show_progress=Tr
 <li>重复文本过滤：移除由 Chunk Overlap（相邻分块重叠）或重复文档产生的冗余文本。</li>
 <li>内容有效性过滤：过滤空文本、乱码和无意义的页眉页脚等内容。</li>
 </ul>
-<p>注意：相似度阈值不能随意设得太高，否则真正相关的文本可能在精排之前就被过滤掉。不同 Embedding 模型的分数分布也不相同，换模型后不要照搬旧阈值。</p>
+<p>注意：相似度阈值不能随意设得太高，否则真正相关的文本可能在精排之前就被过滤掉。不同 Embedding 模型的分数分布也不相同，换模型后不要照搬旧阈值。</p><p><br /></p><p><b>怎么设置相似度阈值？</b></p><p>      准备一批测试 query，分别用 0.5、0.6、0.7、0.8 跑一遍，看每个阈值下的召回率和答案质量，找到那个平衡点。上线之后还要做动态调整，比如检索到的文档少于 2 条就自动降阈值重试，超过 10 条就只取 top 几个或者收紧阈值。</p>
 <h3 id="section-4-2">2. Rerank：让模型同时读问题和候选原文</h3>
 <p>向量粗召回可以预先给资料编码，所以很快。常见的 Reranker（重排模型）会把<strong>问题和一个候选片段一起读</strong>，再打一个针对这道问题的相关性分数。「HashMap 的常用 API」和问题同属一个主题，但「并发写入可能覆盖更新」才直接解释原因。重排就是把第二种片段往前提。</p>
 <p>因为模型存在lost in the middle问题，所以精排要把最相关的几条放到最前面和最后面。</p>
