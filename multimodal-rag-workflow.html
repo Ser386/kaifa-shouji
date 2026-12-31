@@ -89,7 +89,7 @@ index = VectorStoreIndex(nodes, storage_context=storage_context,show_progress=Tr
 <p>1.精确索引：不做任何压缩、分组，查询时和库里全部向量挨个算距离</p>
 <p>2.近似索引 ANN</p>
 <p>① HNSW 建的是一张多层的图，从稀疏的顶层入口往下钻，顺着邻居一路走到最相似的点附近，查得快、召回也高，代价是建图占内存、写入慢一些，适合读多写少的场景</p>
-<p>② IVF 倒排索引：先把向量聚成一堆堆的簇，查询来了只在最近的几个簇里精算，跳过其余，建库快、省内存，召回效果跟着要查几个簇这个参数走，规模越大越划算。</p>
+<p>② IVF 倒排索引：先把向量聚成一堆堆的簇，查询来了只在最近的几个簇里精算，跳过其余，建库快、省内存，召回效果跟着要查几个簇这个参数走，规模越大越划算。</p><figure style="width:80%;max-width:100%;margin:1rem auto"><img src="./blog-image-4cd28d44373a6dd41dfa5d4575077185bb0044ce28c9afb311d3a863ae70f0d8.png" alt="粘贴的图片" loading="lazy" decoding="async" width="1656" height="753" style="display:block;width:100%;height:auto" /></figure>
 <h4>向量和原文本的存储方式</h4>
 <p>1.一体化存储：一条记录同时存：向量 + 标量字段 + 文本 / 元数据。</p>
 <p>2.<strong>向量库</strong>：只存向量 + 主键 id + 少量过滤字段（分类、时间等），负责相似度检索。</p>
